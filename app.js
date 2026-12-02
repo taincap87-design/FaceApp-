@@ -10,7 +10,47 @@ function navHtml(cls="nav"){return `<nav class="${cls}">${nav.map(([n,i])=>`<but
 function render(){if(!user){$("#app").innerHTML=`<div class="authwrap"><form class="authcard" id="auth"><div class="brand">FACE<span>APP</span></div><p class="muted">A place to connect for real.</p><h1 id="authtitle">Welcome back</h1><p class="muted small" id="authhint">Sign in to continue to your community.</p><input class="field" name="email" type="email" placeholder="Email address" required><input class="field" name="password" type="password" placeholder="Password (at least 6 characters)" minlength="6" required><div id="namefield" class="hidden"><input class="field" name="display_name" placeholder="Your display name"></div><button class="primary" id="authsubmit">Sign in</button><button class="switch" type="button" id="toggleauth">Create a new account</button><p class="muted small" id="authmsg"></p></form></div>`;$("#auth").onsubmit=authSubmit;$("#toggleauth").onclick=()=>{const signup=$("#namefield").classList.toggle("hidden")===false;$("#authtitle").textContent=signup?"Create your account":"Welcome back";$("#authhint").textContent=signup?"Join FaceApp and meet your people.":"Sign in to continue to your community." ;$("#authsubmit").textContent=signup?"Create account":"Sign in";$("#toggleauth").textContent=signup?"I already have an account":"Create a new account"};return}
 $("#app").innerHTML=`<div class="shell"><header class="top"><div class="brand">FACE<span>APP</span></div><div class="topright"><span class="muted small">${esc(profile?.display_name||"Member")}</span>${avatar(profile)}<button class="secondary" id="logout">Log out</button></div></header><div class="layout"><aside class="side">${navHtml()}<div class="panel" style="margin-top:20px"><h3>YOUR SPACE</h3><div class="muted small">Build genuine connections. Share moments. Find your people.</div></div></aside><main class="content" id="view"></main><aside class="rightside"><div class="panel"><h3>FACEAPP COMMUNITY</h3><p class="muted small">Your space to connect, communicate and express yourself.</p></div><div class="panel"><h3>YOUR ACCOUNT</h3><div class="person">${avatar(profile)}<div><b>${esc(profile?.display_name)}</b><div class="muted small">@${esc(profile?.username||"member")}</div></div></div><button class="secondary" data-nav="Menu">Account settings</button></div></aside></div>${navHtml("mobile-nav")}</div>`;
 $("#logout").onclick=async()=>{await db.auth.signOut();};document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{section=b.dataset.nav;loadSection()});loadSection()}
-async function authSubmit(e){e.preventDefault();const f=new FormData(e.target),email=f.get("email"),password=f.get("password"),signup=!$("#namefield").classList.contains("hidden");$("#authmsg").textContent="Please wait…";let r;if(signup)r=await db.auth.signUp({email,password,options:{data:{display_name:f.get("display_name")||"New member"}}});else r=await db.auth.signInWithPassword({email,password});$("#authmsg").textContent=r.error?r.error.message:(signup?"Account created. Check your email if confirmation is required.":"Signed in.");}
+async function authSubmit(e) {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const f = new FormData(form);
+  const email = String(f.get("email") || "").trim();
+  const password = String(f.get("password") || "");
+  const signup = !$("#namefield").classList.contains("hidden");
+  const message = $("#authmsg");
+  const submit = $("#authsubmit");
+  message.textContent = "Please wait…";
+  submit.disabled = true;
+  try {
+    let result;
+    if (signup) {
+      result = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { display_name: String(f.get("display_name") || "New member").trim() },
+          // Ensure confirmation links return to the deployed FaceApp site.
+          emailRedirectTo: `${window.location.origin}/`
+        }
+      });
+    } else {
+      result = await db.auth.signInWithPassword({ email, password });
+    }
+    if (result.error) {
+      message.textContent = result.error.message;
+    } else if (signup) {
+      message.textContent = result.data?.session
+        ? "Your account is ready. You are signed in."
+        : "Account created. Open the new confirmation email to verify your address. The link will return to FaceApp.";
+    } else {
+      message.textContent = "Signed in successfully.";
+    }
+  } catch (error) {
+    message.textContent = error?.message || "Something went wrong. Please try again.";
+  } finally {
+    submit.disabled = false;
+  }
+}
 async function loadProfile(){const {data}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();profile=data;if(!data){const {data:d}=await db.from("profiles").insert({id:user.id,display_name:user.email?.split("@")[0]||"New member"}).select().single();profile=d}}
 async function loadSection(){const v=$("#view");if(!v)return;v.innerHTML=`<div class="empty">Loading ${esc(section)}…</div>`;if(section==="Home")return home(v);if(section==="Friends")return friends(v);if(section==="Reels")return reels(v);if(section==="Messages")return messages(v);if(section==="Notifications")return notifications(v);return menu(v)}
 async function home(v){const {data:posts,error}=await db.from("posts").select("*,profiles:author_id(display_name,username,avatar_url,is_verified),post_reactions(count),comments(count)").order("created_at",{ascending:false}).limit(20);v.innerHTML=`<h1>Home</h1><div class="stories"><div class="story"><div class="storyring"><div>＋</div></div>Your story</div><div class="story"><div class="storyring"><div>◌</div></div>Stories</div></div><form class="composer" id="composer"><div class="composehead">${avatar(profile)}<textarea name="body" placeholder="What's happening? Share a moment…" required></textarea></div><div class="composefoot"><select class="select" name="audience"><option value="public">Public</option><option value="friends">Friends</option><option value="only_me">Only Me</option></select><button class="primary">Publish post</button></div></form><div id="posts">${error?`<div class="notice">${esc(error.message)}</div>`:(posts||[]).map(postHtml).join("")||`<div class="panel empty">No posts yet. Be the first to share something real.</div>`}</div>`;$("#composer").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await db.from("posts").insert({author_id:user.id,body:f.get("body"),audience:f.get("audience")});if(error)alert(error.message);else home(v)};document.querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>like(b.dataset.like));document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deletePost(b.dataset.delete));}

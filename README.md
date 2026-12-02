@@ -27,3 +27,7 @@ The Supabase schema and row-level security policies for the initial phase were a
 
 ## Important
 This is an initial functional foundation, not a finished production social network. Confirm your Supabase Auth email-confirmation settings and test privacy/RLS with separate test accounts before inviting real users.
+
+### Email confirmation redirect
+
+The signup flow sets `emailRedirectTo` to the current site origin. In Supabase Authentication → URL Configuration, set the Site URL to your deployed Netlify URL and add that URL (and its wildcard path) to Redirect URLs. After changing this, send a fresh confirmation email; older emails may still contain the old localhost destination.
