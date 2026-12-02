@@ -4,3 +4,24 @@
 @media(max-width:760px){.top{min-height:60px;padding:8px 12px;flex-wrap:wrap;gap:8px}.brand{font-size:19px}.searchbox{order:3;max-width:none;flex-basis:100%}.topnav{order:2;flex:1;justify-content:flex-end}.topnav button{padding:8px}.topright{margin-left:auto}.topright .muted{display:none}.layout{display:block;padding:15px 11px 82px}.rightside{display:block;position:static;margin-top:14px}.content h1{font-size:22px}.mobile-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#fff;border-top:1px solid #ddd;padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:25}.mobile-nav button{border:0;background:none;color:#666;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px}.mobile-nav button.active{color:#111;font-weight:800}.mobile-nav b{font-size:18px}.profile-cover{height:160px}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .verified-badge{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#111;color:#fff;font-size:11px;font-weight:800;vertical-align:middle;margin-left:3px}.verification-block{border-top:1px solid var(--line);margin-top:20px;padding-top:17px}.verification-block h3{margin-bottom:14px}.verify-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 5px;font-size:14px}.status-ok{color:#111}.status-pending{color:#777}.divider-line{height:1px;background:var(--line);margin:15px 0}
+
+/* FaceApp official blue + black identity */
+:root{color-scheme:dark;font-family:'DM Sans',sans-serif;color:#f8fafc;background:#070b14;--panel:#0d1422;--soft:#111c2d;--line:#1e2b40;--muted:#9aa9bd;--ink:#f8fafc}
+body{background:#070b14;color:#f8fafc}.top{background:#080d18ed;border-color:#1e2b40;color:#f8fafc}
+.brand{color:#f8fafc}.brand span{color:#3b82f6}.searchbox{background:#111c2d;border-color:#24344d}.searchbox input{color:#f8fafc}.searchbox input::placeholder{color:#8798af}
+.topnav button{color:#a9b7ca}.topnav button.active,.topnav button:hover{background:#2563eb;color:#fff}
+.panel,.post,.composer,.authcard,.profile-card,.story-card,.market-card{background:#0d1422;border-color:#1e2b40;color:#f8fafc}
+.layout{color:#f8fafc}.content h1,.panel h3,.postname{color:#f8fafc}.avatar{background:#17243a;color:#dbeafe}
+.composehead textarea,.field,.select{background:#0a1120;border-color:#263750;color:#f8fafc}.composehead textarea::placeholder,.field::placeholder{color:#8798af}
+.primary{background:#2563eb;border-color:#2563eb;color:#fff}.primary:hover{background:#1d4ed8}
+.secondary{background:#111c2d;border-color:#2a3c57;color:#dbeafe}.secondary:hover{background:#192943}
+.toolbtn,.postactions button{color:#a9b7ca}.toolbtn:hover,.postactions button:hover{background:#17243a;color:#fff}
+.postactions{border-color:#1e2b40}.notice{background:#111c2d;border-color:#2a3c57;color:#dbeafe}
+.authwrap{background:radial-gradient(ellipse at top,#10264b 0,#070b14 58%)}
+.menu-item{background:#0d1422;border-color:#1e2b40;color:#f8fafc}.menu-item:hover{background:#14213a}
+.trending-row{border-color:#1e2b40}.divider-line{background:#1e2b40}
+.verified-badge{background:#2563eb;color:#fff}.verification-block{border-color:#1e2b40}.status-ok{color:#60a5fa}.status-pending{color:#9aa9bd}
+.profile-cover,.story-card img,.story-card video,.market-card img,.postmedia{background:#111c2d}
+.mobile-nav{background:#080d18;border-color:#1e2b40}.mobile-nav button{color:#9aa9bd}.mobile-nav button.active{color:#60a5fa}
+.filelabel{color:#dbeafe}
+@media(max-width:760px){.top{background:#080d18}.mobile-nav{background:#080d18}}
