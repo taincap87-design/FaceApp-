@@ -1,3 +1,28 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#070b14"><meta name="description" content="FaceApp — connect, share and meet people."><title>FaceApp — Connect. Share. Belong.</title><link rel="stylesheet" href="/styles.css?v=faceapp-social-20261203-v2"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
-<body><div id="app"><div class="boot">FACEAPP</div></div><script src="/app.js?v=faceapp-social-20261203-v2"></script></body></html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#070b14"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FaceApp"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/mobile/assets/faceapp-icon.png"><meta name="description" content="FaceApp — connect, share and meet people."><title>FaceApp — Connect. Share. Belong.</title><link rel="stylesheet" href="/styles.css?v=faceapp-social-20261203-v2"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><button id="pwa-install" type="button" hidden>Install FaceApp</button><div id="app"><div class="boot">FACEAPP</div></div><script src="/app.js?v=faceapp-social-20261203-v2"></script><script>
+(() => {
+  const installButton = document.getElementById("pwa-install");
+  let installPrompt = null;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (!standalone && isIOS) {
+    installButton.hidden = false;
+    installButton.addEventListener("click", () => alert("To install FaceApp: tap the Share button in Safari, then choose Add to Home Screen, and tap Add."));
+  }
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+  installButton.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    installButton.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => { installButton.hidden = true; });
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/service-worker.js").catch(() => {}));
+})();
+</script></body></html>
