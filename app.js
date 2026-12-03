@@ -14,6 +14,13 @@ let user=null,profile=null,profileSetupRequired=false,section="Home",searchTerm=
 const nav=[["Home","home"],["Friends","users"],["Reels","play"],["Messages","message"],["Notifications","bell"],["Menu","menu"]];
 function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',message:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};return '<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[name]||'')+'</svg>'}
 function navHtml(cls="topnav"){return `<nav class="${cls}" aria-label="${cls==="mobile-nav"?"Main mobile navigation":"Main navigation"}">${nav.map(([n,i])=>`<button type="button" data-nav="${n}" aria-label="${n}" ${section===n?'aria-current="page"':""} class="${section===n?"active":""}">${navIcon(i)}<span class="label">${n}</span>${(n==="Messages"||n==="Friends")?`<span class="nav-badge" data-nav-badge="${n}" hidden></span>`:""}</button>`).join("")}</nav>`}
+async function markConversationNotificationsRead(conversationId){
+ if(!user||!conversationId)return;
+ const {error}=await db.from('notifications').update({read_at:new Date().toISOString()})
+  .eq('user_id',user.id).eq('kind','new_message').eq('entity_id',conversationId).is('read_at',null);
+ if(error)console.warn('Could not mark conversation notifications as read:',error.message);
+ else refreshNavBadges();
+}
 async function refreshNavBadges(){
  if(!user)return;
  const [nr,rr]=await Promise.all([
@@ -356,6 +363,7 @@ async function openChat(id){
  try{participants=await loadChatParticipants(participantRows||[])}
  catch(profileError){view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div></section>';$('#dmErrorBack').onclick=()=>messages($('#view'));return}
  const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=people.length>2;
+ await markConversationNotificationsRead(id);
  const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(others[0]?.username?'@'+others[0].username:(others[0]?.display_name||'Member'));
  const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small></span></div>').join('');
  const primary=others[0]||people[0]||null;
@@ -364,9 +372,9 @@ async function openChat(id){
  $('#dmBack').onclick=()=>{if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;messages($('#view'))};
  const profileBtn=$('#dmPersonProfile');if(profileBtn&&primary)profileBtn.onclick=()=>openMemberProfile(primary.id,false);
  const box=$('#chatMessages');if(box)box.scrollTop=box.scrollHeight;
- $('#chatSend').onsubmit=async e=>{e.preventDefault();const body=String(new FormData(e.currentTarget).get('body')||'').trim();if(!body)return;const input=e.currentTarget.querySelector('input');input.value='';const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});if(error){alert(error.message);input.value=body}};
+ $('#chatSend').onsubmit=async e=>{e.preventDefault();const body=String(new FormData(e.currentTarget).get('body')||'').trim();if(!body)return;const input=e.currentTarget.querySelector('input');input.value='';const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});if(error){alert(error.message);input.value=body}else{await markConversationNotificationsRead(id)}};
  if(chatChannel)db.removeChannel(chatChannel);
- chatChannel=db.channel('web-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{if(activeChat!==id)return;const list=$('#chatMessages');if(list&&!list.querySelector('[data-message="'+payload.new.id+'"]')){list.insertAdjacentHTML('beforeend',messageHtml(payload.new));list.scrollTop=list.scrollHeight}}).subscribe();
+ chatChannel=db.channel('web-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{if(activeChat!==id)return;const list=$('#chatMessages');if(list&&!list.querySelector('[data-message="'+payload.new.id+'"]')){list.insertAdjacentHTML('beforeend',messageHtml(payload.new));list.scrollTop=list.scrollHeight}if(payload.new.sender_id!==user.id)markConversationNotificationsRead(id);}).subscribe();
 }
 function messageHtml(m){return '<div class="chat-bubble '+(m.sender_id===user.id?'mine':'')+'" data-message="'+m.id+'"><div>'+esc(m.body)+'</div><small>'+new Date(m.created_at).toLocaleTimeString()+'</small></div>'}
 let authStateInitialized=false;
