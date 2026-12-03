@@ -41,6 +41,7 @@ export default function App() {
  const [memberSearch,setMemberSearch] = useState('');
  const [memberResults,setMemberResults] = useState<any[]>([]);
  const [incomingRequests,setIncomingRequests] = useState<any[]>([]);
+ const [outgoingRequests,setOutgoingRequests] = useState<any[]>([]);
  const [likedPostIds,setLikedPostIds] = useState<string[]>([]);
  const [commentPost,setCommentPost] = useState<string|null>(null);
  const [commentDraft,setCommentDraft] = useState('');
@@ -60,8 +61,12 @@ export default function App() {
  async function resetPassword(){ if(!supabase||!email.trim()){Alert.alert('Reset password','Enter your email address first.');return;} setBusy(true); const {error}=await supabase.auth.resetPasswordForEmail(email.trim()); setBusy(false); Alert.alert(error?'Could not send reset link':'Check your email',error?.message||'If an account exists for this address, a password reset link has been sent.'); }
  async function loadFriendRequests(){
   if(!supabase||!session)return;
-  const {data,error}=await supabase.from('friend_requests').select('id,sender_id,created_at').eq('receiver_id',session.user.id).eq('status','pending').order('created_at',{ascending:false});
-  if(error){Alert.alert('Friends',error.message);return;}
+  const [{data,error},{data:sent,error:sentError}]=await Promise.all([
+   supabase.from('friend_requests').select('id,sender_id,created_at').eq('receiver_id',session.user.id).eq('status','pending').order('created_at',{ascending:false}),
+   supabase.from('friend_requests').select('id,receiver_id,status,created_at').eq('sender_id',session.user.id).in('status',['pending','accepted']).order('created_at',{ascending:false})
+  ]);
+  if(error||sentError){Alert.alert('Friends',(error||sentError)?.message||'Could not load requests.');return;}
+  setOutgoingRequests(sent||[]);
   const requests=data||[];
   const senderIds=[...new Set(requests.map((r:any)=>r.sender_id))];
   if(!senderIds.length){setIncomingRequests([]);return;}
@@ -73,7 +78,7 @@ export default function App() {
  async function searchMembers(){
   if(!supabase||!session||!memberSearch.trim())return;
   const term=memberSearch.trim().replace(/^@/,'');
-  const {data,error}=await supabase.from('profiles').select('id,username,display_name').ilike('username','%'+term+'%').neq('id',session.user.id).limit(20);
+  const {data,error}=await supabase.from('profiles').select('id,username,display_name').or('username.ilike.%'+term+'%,display_name.ilike.%'+term+'%').neq('id',session.user.id).limit(20);
   if(error){Alert.alert('Friends',error.message);return;}
   setMemberResults(data||[]);
  }
@@ -90,6 +95,7 @@ export default function App() {
    const {error}=await supabase.from('friend_requests').insert({sender_id:session.user.id,receiver_id:userId,status:'pending'});
    if(error){Alert.alert('Friend request',error.message);return;}
   }
+  setOutgoingRequests(old=>[...old.filter(r=>r.receiver_id!==userId),{id:existing?.id||'local-'+userId,receiver_id:userId,status:'pending'}]);
   Alert.alert('FaceApp','Friend request sent.');
  }
  async function answerFriendRequest(id:string,status:'accepted'|'declined'){
@@ -226,7 +232,7 @@ export default function App() {
  <View style={s.pageTitle}><Text style={s.heading}>{tab==='Home'?'Your world':tab}</Text><Text style={s.muted}>{tab==='Home'?'Discover what your people are sharing.':'Connect with people and communities.'}</Text></View>
  {tab==='Friends'?<ScrollView contentContainerStyle={{padding:16}}>
  <Text style={s.composerLabel}>Find people</Text><View style={{flexDirection:'row',gap:8,alignItems:'center'}}><TextInput value={memberSearch} onChangeText={setMemberSearch} placeholder="Search by username" autoCapitalize="none" style={[s.input,{flex:1,marginTop:10}]}/><TouchableOpacity onPress={searchMembers} style={[s.primary,{marginTop:10,paddingHorizontal:16}]}><Text style={s.primaryText}>Search</Text></TouchableOpacity></View>
- {memberResults.map(person=><View key={person.id} style={[s.post,{marginTop:10,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}]}><View><Text style={s.postName}>{person.display_name}</Text><Text style={s.muted}>@{person.username}</Text></View><TouchableOpacity onPress={()=>sendFriendRequest(person.id)} style={[s.primary,{marginTop:0,paddingHorizontal:12,paddingVertical:9}]}><Text style={s.primaryText}>Add</Text></TouchableOpacity></View>)}
+ {memberResults.map(person=>{const sent=outgoingRequests.find(r=>r.receiver_id===person.id);return <View key={person.id} style={[s.post,{marginTop:10,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}]}><View style={{flex:1}}><Text style={s.postName}>{person.display_name}</Text><Text style={s.muted}>@{person.username}</Text></View><TouchableOpacity disabled={!!sent} onPress={()=>sendFriendRequest(person.id)} style={[sent?s.secondary:s.primary,{marginTop:0,paddingHorizontal:12,paddingVertical:9}]}><Text style={sent?s.secondaryText:s.primaryText}>{sent?.status==='accepted'?'Friends':sent?'Requested':'Add'}</Text></TouchableOpacity></View>})}
  <Text style={[s.composerLabel,{marginTop:26,marginBottom:12}]}>Friend requests</Text>
  {incomingRequests.length===0?<Text style={s.muted}>No pending friend requests.</Text>:incomingRequests.map(req=><View key={req.id} style={[s.post,{marginBottom:9}]}><Text style={s.postName}>{req.sender?.display_name||req.sender?.username||'FaceApp member'}</Text><Text style={s.muted}>@{req.sender?.username||'member'}</Text><View style={{flexDirection:'row',gap:8}}><TouchableOpacity onPress={()=>answerFriendRequest(req.id,'accepted')} style={[s.primary,{flex:1}]}><Text style={s.primaryText}>Accept</Text></TouchableOpacity><TouchableOpacity onPress={()=>answerFriendRequest(req.id,'declined')} style={[s.secondary,{flex:1,marginTop:18}]}><Text style={s.secondaryText}>Decline</Text></TouchableOpacity></View></View>)}
  </ScrollView>:tab==='Notifications'?<ScrollView contentContainerStyle={{padding:16}}>{notifications.length===0?<Text style={s.muted}>You’re all caught up. New activity will appear here.</Text>:notifications.map(n=><View key={n.id} style={s.post}><Text style={s.postName}>{n.kind.replace(/_/g,' ')}</Text><Text style={s.postBody}>{n.body}</Text><Text style={s.muted}>{new Date(n.created_at).toLocaleString()}</Text></View>)}</ScrollView>:tab==='Messages'?(activeConversation?<View style={{flex:1,padding:14}}>
