@@ -13,9 +13,12 @@
     "android": {
       "package": "com.faceapp.social",
       "adaptiveIcon": {
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#ffffff",
+        "foregroundImage": "./assets/faceapp-icon.png",
+        "monochromeImage": "./assets/faceapp-icon.png"
       }
     },
-    "plugins": []
+    "plugins": [],
+    "icon": "./assets/faceapp-icon.png"
   }
 }
