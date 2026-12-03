@@ -307,10 +307,10 @@ async function openChat(id){
   db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),
   db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id)
  ]);
- if(error||peopleError){win.innerHTML='<div class="notice">'+esc(error?.message||peopleError?.message)+'</div>';return}
+ if(error||peopleError){view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(error?.message||peopleError?.message)+'</div></section>';$('#dmErrorBack').onclick=()=>messages($('#view'));return}
  let participants;
  try{participants=await loadChatParticipants(participantRows||[])}
- catch(profileError){win.innerHTML='<div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div>';return}
+ catch(profileError){view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div></section>';$('#dmErrorBack').onclick=()=>messages($('#view'));return}
  const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=people.length>2;
  const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(others[0]?.display_name||others[0]?.username||'Private chat');
  const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small></span></div>').join('');
