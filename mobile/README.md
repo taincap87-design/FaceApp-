@@ -2,11 +2,26 @@
 
 This is the Expo / React Native mobile client for FaceApp. The web app remains at the repository root.
 
-## Setup
+## Setup in Termux (Android)
 
-1. Install Node.js and run `cd mobile && npm install`.
-2. Optional: copy `.env.example` to `.env` to override the configured Supabase URL and publishable key.
-3. Run `npx expo start` and open the QR code with Expo Go.
+1. Install Termux from its official F-Droid or GitHub release (avoid outdated Play Store builds).
+2. In Termux run:
+
+   ```sh
+   pkg update -y && pkg upgrade -y
+   pkg install -y nodejs-lts git
+   git clone https://github.com/taincap87-design/FaceApp-.git
+   cd FaceApp-/mobile
+   npm install
+   npx expo start --tunnel
+   ```
+
+3. Install **Expo Go** on the Android phone and scan the QR code shown by Expo. If the tunnel is slow, try `npx expo start` while the phone and Termux share the same Wi-Fi.
+4. For later sessions, open Termux and run `cd FaceApp-/mobile && npx expo start --tunnel`.
+
+The project already contains the FaceApp Supabase project URL and public publishable key. Optional: copy `.env.example` to `.env` only if you need to override them. Never put a Supabase secret or service-role key in this app.
+
+To check TypeScript locally, run `npm run typecheck`.
 
 The client uses the FaceApp Supabase project and its public publishable key. Never put a Supabase secret or service-role key in this app.
 
