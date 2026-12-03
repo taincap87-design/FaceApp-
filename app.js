@@ -2,6 +2,14 @@ const SUPABASE_URL="https://fmwkjiuvablbsyxvawgz.supabase.co";
 const SUPABASE_KEY="sb_publishable_EgA3UtYBLXbkNC-ifOMNHQ_q7Xuw9Mu";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function avatar(person){
+ const name=String(person?.display_name||person?.username||'Member').trim();
+ const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]?.toUpperCase()||'').join('')||'M';
+ const photo=person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="'+esc(name)+'" loading="lazy">':esc(initials);
+ return '<div class="avatar" aria-label="'+esc(name)+'">'+photo+'</div>';
+}
+function verifiedBadge(person){return person?.is_verified?'<span class="verified-badge" title="Verified account" aria-label="Verified account">✓</span>':''}
+
 let user=null,profile=null,section="Home",searchTerm="",chatChannel=null,activeChat=null,feedOffset=0,feedHasMore=true,feedLoading=false,feedObserver=null;
 const nav=[["Home","home"],["Friends","users"],["Reels","play"],["Messages","message"],["Notifications","bell"],["Menu","menu"]];
 function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',message:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};return '<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[name]||'')+'</svg>'}
