@@ -248,3 +248,18 @@ body{background:#050505;color:#f5f5f5}
 
 /* Story ownership actions */
 .story-entry{display:flex;min-width:0;flex-direction:column;gap:7px}.story-entry .story-card{width:100%}.story-delete{width:100%;padding:8px 10px;border:1px solid #63343b;border-radius:9px;background:#211014;color:#ffb5bd;font-size:12px;font-weight:750;cursor:pointer}.story-delete:hover{background:#35151c;border-color:#b34a59}.story-delete:disabled{opacity:.6;cursor:wait}
+
+
+/* Conversation identities */
+.conversation-row{flex-direction:row;align-items:center;gap:10px;cursor:pointer}
+.conversation-avatars{display:flex;flex:0 0 auto;align-items:center}
+.conversation-avatars .avatar{width:42px;height:42px}
+.conversation-identity{display:flex;min-width:0;flex-direction:column;gap:3px}
+.conversation-identity b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-header{padding:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.chat-header-people{display:flex;flex-wrap:wrap;gap:10px}
+.chat-person{display:flex;align-items:center;gap:8px;min-width:0}
+.chat-person .avatar{width:42px;height:42px;flex:0 0 auto}
+.chat-person span{display:flex;flex-direction:column;min-width:0}
+.chat-person small{color:var(--muted);font-size:11px}
+.chat-header h3{margin:0;font-size:16px}
