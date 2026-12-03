@@ -23,7 +23,6 @@ function initAppHistory(){
  if(appHistoryReady)return;
  const state={...(history.state||{}),faceapp:true,section};
  history.replaceState(state,'',location.href);
- history.pushState(state,'',location.href);
  appHistoryReady=true;
 }
 function navigateTo(page){
