@@ -105,6 +105,7 @@ body{background:#050505;color:#f5f5f5}
 }
 
 /* Navigation icon refresh: crisp, consistent outline icon system */
+.topnav button,.mobile-nav button{position:relative}.nav-badge{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#e11d48;color:#fff;font:700 10px/17px system-ui;text-align:center;border:2px solid #050505;z-index:2}.nav-badge[hidden]{display:none}.mobile-nav .nav-badge{top:0;right:calc(50% - 22px);border-color:#fff}
 .nav-icon{width:21px;height:21px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease,stroke-width .18s ease}
 .topnav button{gap:8px}
 .topnav button:hover .nav-icon{transform:translateY(-1px)}
