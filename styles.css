@@ -112,3 +112,12 @@ body{background:#050505;color:#f5f5f5}
 .mobile-nav button{gap:4px}
 .mobile-nav .nav-icon{width:22px;height:22px;stroke-width:1.85}
 .mobile-nav button.active .nav-icon{stroke-width:2.25}
+
+
+/* Profile and cover photo viewing */
+.viewable-photo{cursor:zoom-in}
+.profile-avatar-large{width:88px;height:88px;object-fit:cover;border-radius:50%;border:3px solid #101010;display:block;margin-top:-42px;position:relative}
+.photo-viewer{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:24px}
+.photo-viewer img{display:block;max-width: min(96vw,1100px);max-height:88vh;width:auto;height:auto;object-fit:contain;border-radius:8px}
+.photo-viewer-close{position:absolute;top:18px;right:18px;width:44px;height:44px;border:1px solid #555;border-radius:50%;background:#111;color:#fff;font-size:30px;line-height:1;cursor:pointer}
+.profile-cover .viewable-photo{cursor:zoom-in}
