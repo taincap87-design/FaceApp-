@@ -103,3 +103,12 @@ body{background:#050505;color:#f5f5f5}
  .mobile-nav{display:flex;justify-content:space-around;gap:2px;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
  .mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 }
+
+/* Navigation icon refresh: crisp, consistent outline icon system */
+.nav-icon{width:21px;height:21px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease,stroke-width .18s ease}
+.topnav button{gap:8px}
+.topnav button:hover .nav-icon{transform:translateY(-1px)}
+.topnav button.active .nav-icon{stroke-width:2.1}
+.mobile-nav button{gap:4px}
+.mobile-nav .nav-icon{width:22px;height:22px;stroke-width:1.85}
+.mobile-nav button.active .nav-icon{stroke-width:2.25}
