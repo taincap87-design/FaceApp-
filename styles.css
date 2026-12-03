@@ -61,3 +61,5 @@ body{background:#070b14;color:#f8fafc}.top{background:#080d18ed;border-color:#1e
 .poll-option{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 12px;margin:5px 0;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);text-align:left}
 .poll-option:hover{border-color:#2563eb}
 .poll-option small{color:var(--muted)}
+
+.auth-label{display:block;font-size:12px;font-weight:800;color:#30343b;margin:8px 0 2px}.authcard .field{margin:5px 0 10px}.authcard .field:focus{border-color:#155EEF;box-shadow:0 0 0 3px #155EEF18}
