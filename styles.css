@@ -44,3 +44,12 @@ body{background:#070b14;color:#f8fafc}.top{background:#080d18ed;border-color:#1e
 .unread{background:var(--soft);padding:9px;border-radius:9px}
 .reel-card{max-width:520px;margin:0 auto 18px}
 @media(max-width:760px){.chat-layout{grid-template-columns:1fr}.chat-list{min-height:auto}.chat-window{min-height:400px}.chat-messages{height:320px}.chat-start{align-items:stretch;flex-direction:column}}
+
+
+.comments-area{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.comment-row{padding:8px 4px;border-bottom:1px solid var(--line);font-size:13px}
+.comment-row p{margin:5px 0;white-space:pre-wrap}
+.comment-row small{font-size:10px;color:var(--muted)}
+.comment-form{display:flex;gap:8px;margin-top:12px}
+.comment-form .field{margin:0;flex:1;min-width:0}
+.comment-form .primary{white-space:nowrap}
