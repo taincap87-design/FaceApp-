@@ -4,8 +4,8 @@ import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Saf
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, Session } from '@supabase/supabase-js';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
-const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://fmwkjiuvablbsyxvawgz.supabase.co';
+const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_EgA3UtYBLXbkNC-ifOMNHQ_q7Xuw9Mu';
 const supabase = url && key ? createClient(url, key, { auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false } }) : null;
 
 type Post = { id:string; body:string; created_at:string; author_id:string; media_url?:string|null; profiles?:{username?:string;display_name?:string;avatar_url?:string|null}|null };
