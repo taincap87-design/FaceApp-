@@ -62,7 +62,13 @@ export default function App() {
   if(!supabase||!session)return;
   const {data,error}=await supabase.from('friend_requests').select('id,sender_id,created_at').eq('receiver_id',session.user.id).eq('status','pending').order('created_at',{ascending:false});
   if(error){Alert.alert('Friends',error.message);return;}
-  setIncomingRequests(data||[]);
+  const requests=data||[];
+  const senderIds=[...new Set(requests.map((r:any)=>r.sender_id))];
+  if(!senderIds.length){setIncomingRequests([]);return;}
+  const {data:people, error:peopleError}=await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id',senderIds);
+  if(peopleError){setIncomingRequests(requests);return;}
+  const profilesById=new Map((people||[]).map((p:any)=>[p.id,p]));
+  setIncomingRequests(requests.map((r:any)=>({...r,sender:profilesById.get(r.sender_id)||null})));
  }
  async function searchMembers(){
   if(!supabase||!session||!memberSearch.trim())return;
@@ -72,9 +78,19 @@ export default function App() {
   setMemberResults(data||[]);
  }
  async function sendFriendRequest(userId:string){
-  if(!supabase||!session)return;
-  const {error}=await supabase.from('friend_requests').insert({sender_id:session.user.id,receiver_id:userId,status:'pending'});
-  if(error)Alert.alert('Friend request',error.message);else Alert.alert('FaceApp','Friend request sent.');
+  if(!supabase||!session||userId===session.user.id)return;
+  const {data:existing,error:checkError}=await supabase.from('friend_requests').select('id,status').eq('sender_id',session.user.id).eq('receiver_id',userId).maybeSingle();
+  if(checkError){Alert.alert('Friend request',checkError.message);return;}
+  if(existing?.status==='pending'){Alert.alert('FaceApp','You have already sent this request.');return;}
+  if(existing?.status==='accepted'){Alert.alert('FaceApp','You are already friends.');return;}
+  if(existing?.id){
+   const {error}=await supabase.from('friend_requests').update({status:'pending'}).eq('id',existing.id);
+   if(error){Alert.alert('Friend request',error.message);return;}
+  }else{
+   const {error}=await supabase.from('friend_requests').insert({sender_id:session.user.id,receiver_id:userId,status:'pending'});
+   if(error){Alert.alert('Friend request',error.message);return;}
+  }
+  Alert.alert('FaceApp','Friend request sent.');
  }
  async function answerFriendRequest(id:string,status:'accepted'|'declined'){
   if(!supabase)return;
@@ -212,7 +228,7 @@ export default function App() {
  <Text style={s.composerLabel}>Find people</Text><View style={{flexDirection:'row',gap:8,alignItems:'center'}}><TextInput value={memberSearch} onChangeText={setMemberSearch} placeholder="Search by username" autoCapitalize="none" style={[s.input,{flex:1,marginTop:10}]}/><TouchableOpacity onPress={searchMembers} style={[s.primary,{marginTop:10,paddingHorizontal:16}]}><Text style={s.primaryText}>Search</Text></TouchableOpacity></View>
  {memberResults.map(person=><View key={person.id} style={[s.post,{marginTop:10,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}]}><View><Text style={s.postName}>{person.display_name}</Text><Text style={s.muted}>@{person.username}</Text></View><TouchableOpacity onPress={()=>sendFriendRequest(person.id)} style={[s.primary,{marginTop:0,paddingHorizontal:12,paddingVertical:9}]}><Text style={s.primaryText}>Add</Text></TouchableOpacity></View>)}
  <Text style={[s.composerLabel,{marginTop:26,marginBottom:12}]}>Friend requests</Text>
- {incomingRequests.length===0?<Text style={s.muted}>No pending friend requests.</Text>:incomingRequests.map(req=><View key={req.id} style={[s.post,{marginBottom:9}]}><Text style={s.postName}>New friend request</Text><Text style={s.muted}>From member {req.sender_id.slice(0,8)}</Text><View style={{flexDirection:'row',gap:8}}><TouchableOpacity onPress={()=>answerFriendRequest(req.id,'accepted')} style={[s.primary,{flex:1}]}><Text style={s.primaryText}>Accept</Text></TouchableOpacity><TouchableOpacity onPress={()=>answerFriendRequest(req.id,'declined')} style={[s.secondary,{flex:1,marginTop:18}]}><Text style={s.secondaryText}>Decline</Text></TouchableOpacity></View></View>)}
+ {incomingRequests.length===0?<Text style={s.muted}>No pending friend requests.</Text>:incomingRequests.map(req=><View key={req.id} style={[s.post,{marginBottom:9}]}><Text style={s.postName}>{req.sender?.display_name||req.sender?.username||'FaceApp member'}</Text><Text style={s.muted}>@{req.sender?.username||'member'}</Text><View style={{flexDirection:'row',gap:8}}><TouchableOpacity onPress={()=>answerFriendRequest(req.id,'accepted')} style={[s.primary,{flex:1}]}><Text style={s.primaryText}>Accept</Text></TouchableOpacity><TouchableOpacity onPress={()=>answerFriendRequest(req.id,'declined')} style={[s.secondary,{flex:1,marginTop:18}]}><Text style={s.secondaryText}>Decline</Text></TouchableOpacity></View></View>)}
  </ScrollView>:tab==='Notifications'?<ScrollView contentContainerStyle={{padding:16}}>{notifications.length===0?<Text style={s.muted}>You’re all caught up. New activity will appear here.</Text>:notifications.map(n=><View key={n.id} style={s.post}><Text style={s.postName}>{n.kind.replace(/_/g,' ')}</Text><Text style={s.postBody}>{n.body}</Text><Text style={s.muted}>{new Date(n.created_at).toLocaleString()}</Text></View>)}</ScrollView>:tab==='Messages'?(activeConversation?<View style={{flex:1,padding:14}}>
  <TouchableOpacity onPress={()=>setActiveConversation(null)}><Text style={s.switch}>← All conversations</Text></TouchableOpacity>
  <FlatList style={{flex:1}} data={chatMessages} keyExtractor={m=>m.id} contentContainerStyle={{paddingVertical:14}} ListEmptyComponent={<Text style={s.muted}>No messages yet. Say hello.</Text>} renderItem={({item})=><View style={{alignSelf:item.sender_id===session.user.id?'flex-end':'flex-start',backgroundColor:item.sender_id===session.user.id?'#111111':'#fff',borderRadius:16,padding:12,marginVertical:5,maxWidth:'85%'}}><Text style={{color:item.sender_id===session.user.id?'#fff':'#15171b',fontSize:14}}>{item.body}</Text><Text style={{color:item.sender_id===session.user.id?'#eeeeee':'#9298a3',fontSize:9,marginTop:5}}>{new Date(item.created_at).toLocaleTimeString()}</Text></View>}/>
