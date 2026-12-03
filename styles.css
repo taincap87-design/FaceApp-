@@ -63,3 +63,20 @@ body{background:#070b14;color:#f8fafc}.top{background:#080d18ed;border-color:#1e
 .poll-option small{color:var(--muted)}
 
 .auth-label{display:block;font-size:12px;font-weight:800;color:#30343b;margin:8px 0 2px}.authcard .field{margin:5px 0 10px}.authcard .field:focus{border-color:#155EEF;box-shadow:0 0 0 3px #155EEF18}
+
+
+/* Official FaceApp identity: monochrome black and white */
+:root{color-scheme:dark;--panel:#101010;--soft:#1a1a1a;--line:#303030;--muted:#aaa;--ink:#fff}
+body{background:#050505;color:#fff}
+.brand span{color:#fff}
+.topnav button.active,.topnav button:hover{background:#fff;color:#050505}
+.primary{background:#fff;border-color:#fff;color:#050505}
+.primary:hover{background:#ddd;color:#050505}
+.mobile-nav button.active{color:#fff}
+.verified-badge{background:#fff;color:#050505}
+.status-ok{color:#fff}
+.chat-bubble.mine{background:#fff;color:#050505}
+.poll-option:hover{border-color:#aaa}
+.authcard .field:focus{border-color:#fff;box-shadow:0 0 0 3px #ffffff18}
+#pwa-install{background:#fff!important;border-color:#fff!important;color:#050505!important}
+.authwrap{background:radial-gradient(ellipse at top,#222 0,#050505 58%)}
