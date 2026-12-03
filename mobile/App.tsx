@@ -311,6 +311,11 @@ export default function App() {
   const channel=supabase.channel('faceapp-chat-'+activeConversation).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+activeConversation},(payload:any)=>setChatMessages((old:any[])=>old.some(m=>m.id===payload.new.id)?old:[...old,payload.new])).subscribe();
   return ()=>{supabase.removeChannel(channel);};
  },[activeConversation]);
+ useEffect(()=>{
+  if(!supabase||!session||tab!=='Messages'||activeConversation)return;
+  const channel=supabase.channel('faceapp-inbox-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},()=>{loadConversations();}).subscribe();
+  return ()=>{supabase.removeChannel(channel);};
+ },[tab,activeConversation,session?.user.id]);
  async function chooseImage(){
   const permission=await ImagePicker.requestMediaLibraryPermissionsAsync();
   if(!permission.granted){Alert.alert('Permission needed','Allow FaceApp to access your photos to attach an image.');return;}
