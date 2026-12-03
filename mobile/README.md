@@ -5,12 +5,22 @@ This is the Expo / React Native mobile client for FaceApp. The existing web star
 ## Setup
 
 1. Install Node.js and run `cd mobile && npm install`.
-2. Copy `.env.example` to `.env`.
-3. Set `EXPO_PUBLIC_SUPABASE_URL` to the FaceApp Supabase project URL and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to its publishable key. Never put a Supabase secret or service-role key in this app.
-4. Run `npx expo start` and open the QR code with Expo Go.
+2. Optional: copy `.env.example` to `.env` to override the configured Supabase URL and publishable key.
+3. Run `npx expo start` and open the QR code with Expo Go.
 
-The first implementation includes email sign-up/sign-in, persisted sessions, a live posts feed, text posting, and the six primary navigation destinations. Friends, Reels, chat threads, media uploads, and full notification workflows are staged for subsequent implementation against the existing database and storage policies.
+The client uses the existing FaceApp Supabase project and its public publishable key. Never put a Supabase secret or service-role key in this app.
+
+## Implemented foundation
+
+- Email sign-up/sign-in with persisted sessions.
+- Automatic member profile setup and a unique username handle.
+- Real member posts feed and text posting.
+- Private direct-message conversations with message history and Realtime message updates.
+- Username-based direct chat creation.
+- Six primary destinations: Home, Friends, Reels, Messages, Notifications, Menu.
 
 ## Backend
 
-Uses the existing FaceApp Supabase project. The app expects the existing `profiles` and `posts` tables. No database schema is changed by this client starter.
+The messaging migration creates `conversations`, `conversation_members`, and `messages`, with Row Level Security enabled. Conversation and message access is restricted to participants. The `messages` table is enabled for Supabase Realtime.
+
+The existing web starter at the repository root is not modified by the mobile client.
