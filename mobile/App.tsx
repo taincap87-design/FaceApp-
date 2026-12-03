@@ -210,7 +210,17 @@ export default function App() {
   if(!supabase||!session)return;
   const {data,error}=await supabase.from('notifications').select('id,kind,body,created_at,read_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(50);
   if(error){Alert.alert('Notifications',error.message);return;}
-  setNotifications(data||[]);
+  const rows=data||[];
+  const unreadIds=rows.filter((n:any)=>!n.read_at).map((n:any)=>n.id);
+  if(unreadIds.length){
+   const readAt=new Date().toISOString();
+   const {error:readError}=await supabase.from('notifications').update({read_at:readAt}).in('id',unreadIds).eq('user_id',session.user.id);
+   if(!readError){
+    setNotifications(rows.map((n:any)=>unreadIds.includes(n.id)?{...n,read_at:readAt}:n));
+    return;
+   }
+  }
+  setNotifications(rows);
  }
  async function toggleLike(postId:string){
   if(!supabase||!session)return;
@@ -332,7 +342,7 @@ export default function App() {
  {memberResults.map(person=>{const sent=outgoingRequests.find(r=>r.receiver_id===person.id);return <View key={person.id} style={[s.post,{marginTop:10,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12}]}><TouchableOpacity onPress={()=>openMemberProfile(person)} style={{flex:1,flexDirection:'row',alignItems:'center',gap:12}}>{person.avatar_url?<Image source={{uri:person.avatar_url}} style={{width:46,height:46,borderRadius:24,backgroundColor:'#111827'}}/>:<View style={{width:46,height:46,borderRadius:24,backgroundColor:'#155EEF',alignItems:'center',justifyContent:'center'}}><Text style={{color:'#fff',fontWeight:'900',fontSize:17}}>{(person.display_name||person.username||'F').slice(0,1).toUpperCase()}</Text></View>}<View style={{flex:1}}><Text style={s.postName}>{person.display_name||person.username||'FaceApp member'}</Text><Text style={s.muted}>@{person.username||'member'}</Text></View></TouchableOpacity><TouchableOpacity disabled={!!sent} onPress={()=>sendFriendRequest(person.id)} style={[sent?s.secondary:s.primary,{marginTop:0,paddingHorizontal:12,paddingVertical:9}]}><Text style={sent?s.secondaryText:s.primaryText}>{sent?.status==='accepted'?'Friends':sent?'Requested':'Add'}</Text></TouchableOpacity></View>})}</>}
  <Text style={[s.composerLabel,{marginTop:26,marginBottom:12}]}>Friend requests</Text>
  {incomingRequests.length===0?<Text style={s.muted}>No pending friend requests.</Text>:incomingRequests.map(req=><View key={req.id} style={[s.post,{marginBottom:9}]}><TouchableOpacity onPress={()=>req.sender&&openMemberProfile(req.sender)}><Text style={s.postName}>{req.sender?.display_name||req.sender?.username||'FaceApp member'}</Text><Text style={s.muted}>@{req.sender?.username||'member'}</Text></TouchableOpacity><View style={{flexDirection:'row',gap:8}}><TouchableOpacity onPress={()=>answerFriendRequest(req.id,'accepted')} style={[s.primary,{flex:1}]}><Text style={s.primaryText}>Accept</Text></TouchableOpacity><TouchableOpacity onPress={()=>answerFriendRequest(req.id,'declined')} style={[s.secondary,{flex:1,marginTop:18}]}><Text style={s.secondaryText}>Decline</Text></TouchableOpacity></View></View>)}
- </ScrollView>:tab==='Notifications'?<ScrollView contentContainerStyle={{padding:16}}>{notifications.length===0?<Text style={s.muted}>You’re all caught up. New activity will appear here.</Text>:notifications.map(n=><View key={n.id} style={s.post}><Text style={s.postName}>{n.kind.replace(/_/g,' ')}</Text><Text style={s.postBody}>{n.body}</Text><Text style={s.muted}>{new Date(n.created_at).toLocaleString()}</Text></View>)}</ScrollView>:tab==='Messages'?(activeConversation?<View style={{flex:1,padding:14}}>
+ </ScrollView>:tab==='Notifications'?<ScrollView contentContainerStyle={{padding:16}}>{notifications.length===0?<Text style={s.muted}>You’re all caught up. New activity will appear here.</Text>:notifications.map(n=><View key={n.id} style={[s.post,!n.read_at&&{borderColor:'#155EEF',borderWidth:1}]}><View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8}}><Text style={s.postName}>{n.kind.replace(/_/g,' ')}</Text>{!n.read_at?<Text style={{color:'#155EEF',fontSize:11,fontWeight:'700'}}>NEW</Text>:null}</View><Text style={s.postBody}>{n.body}</Text><Text style={s.muted}>{new Date(n.created_at).toLocaleString()}</Text></View>)}</ScrollView>:tab==='Messages'?(activeConversation?<View style={{flex:1,padding:14}}>
  <TouchableOpacity onPress={()=>setActiveConversation(null)}><Text style={s.switch}>← All conversations</Text></TouchableOpacity>
  <FlatList style={{flex:1}} data={chatMessages} keyExtractor={m=>m.id} contentContainerStyle={{paddingVertical:14}} ListEmptyComponent={<Text style={s.muted}>No messages yet. Say hello.</Text>} renderItem={({item})=><View style={{alignSelf:item.sender_id===session.user.id?'flex-end':'flex-start',backgroundColor:item.sender_id===session.user.id?'#111111':'#fff',borderRadius:16,padding:12,marginVertical:5,maxWidth:'85%'}}><Text style={{color:item.sender_id===session.user.id?'#fff':'#15171b',fontSize:14}}>{item.body}</Text><Text style={{color:item.sender_id===session.user.id?'#eeeeee':'#9298a3',fontSize:9,marginTop:5}}>{new Date(item.created_at).toLocaleTimeString()}</Text></View>}/>
  <View style={{flexDirection:'row',alignItems:'center',gap:8}}><TextInput value={chatDraft} onChangeText={setChatDraft} placeholder="Write a message…" style={[s.input,{flex:1,marginTop:0}]}/><TouchableOpacity onPress={sendMessage} style={[s.primary,{marginTop:0,paddingHorizontal:18}]}><Text style={s.primaryText}>Send</Text></TouchableOpacity></View>
