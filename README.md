@@ -3,7 +3,7 @@
 FaceApp is a social app for meeting people, building friendships, sharing posts and videos, messaging privately or in groups, and joining a community.
 
 ## Brand and navigation
-- Blue, black and white visual identity.
+- Official brand identity: black and white only.
 - Main navigation: Home, Friends, Reels, Messages, Notifications, Menu.
 - Responsive two-column desktop layout and compact mobile layout.
 - Stories are opened separately from Home; Settings and Account Center stay inside Menu.
