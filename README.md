@@ -19,6 +19,8 @@ FaceApp is a social app for meeting people, building friendships, sharing posts 
 - Private direct conversations and group conversations, message history and Supabase Realtime updates.
 - Notifications for friend requests, post likes, comments and reposts.
 - Reels discovery from member video posts.
+- Communities discovery, public membership and community-specific posting.
+- Automatic Home feed pagination as members scroll.
 - Stories with photo/video and optional audio.
 - Account Center with email and phone verification workflows and FaceApp badge requests.
 - Market Center listings.
