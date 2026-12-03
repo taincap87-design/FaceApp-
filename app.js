@@ -295,9 +295,10 @@ async function messages(v){
  const peopleFor=id=>participantRows.filter(x=>x.conversation_id===id).map(x=>x.profiles).filter(Boolean);
  const labelFor=x=>x.display_name||x.username||'FaceApp member';
  v.innerHTML='<section class="dm-inbox"><h1>Messages</h1><div class="panel chat-list"><div class="dm-inbox-heading"><h3>Your conversations</h3></div><div id="conversationRows">'+(conversations.map(x=>{
-  const others=peopleFor(x.id).filter(p=>p.id!==user.id),names=others.map(labelFor),title=x.kind==='group'?(x.title&&x.title!=='Group chat'?x.title:(names.join(', ')||'Group chat')):(names[0]||'Conversation');
+  const others=peopleFor(x.id).filter(p=>p.id!==user.id),names=others.map(labelFor),primary=others[0]||null;
+  const title=x.kind==='group'?(x.title&&x.title!=='Group chat'?x.title:(names.join(', ')||'Group chat')):(primary?.username?'@'+primary.username:(primary?.display_name||'Member'));
   const pics=others.slice(0,3).map(avatar).join('');
-  const subtitle=x.kind==='group'?names.join(', '):(others[0]?.username?'@'+others[0].username:'');
+  const subtitle=x.kind==='group'?names.join(', '):(primary?.display_name||'');
   return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b>'+(subtitle?'<small>'+esc(subtitle)+'</small>':'')+'<small>'+new Date(x.updated_at).toLocaleString()+'</small></span><span class="dm-row-arrow">›</span></button>';
  }).join('')||'<p class="muted small">No conversations yet. Start a chat from someone's profile.</p>')+'</div></div></section>';
  document.querySelectorAll('[data-chat]').forEach(btn=>btn.onclick=()=>openChat(btn.dataset.chat));
@@ -313,11 +314,11 @@ async function openChat(id){
  try{participants=await loadChatParticipants(participantRows||[])}
  catch(profileError){view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div></section>';$('#dmErrorBack').onclick=()=>messages($('#view'));return}
  const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=people.length>2;
- const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(others[0]?.display_name||others[0]?.username||'Private chat');
+ const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(others[0]?.username?'@'+others[0].username:(others[0]?.display_name||'Member'));
  const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small></span></div>').join('');
  const primary=others[0]||people[0]||null;
  const headerIdentity=isGroup?'<div class="dm-group-people">'+identity+'</div>':(primary?'<button class="dm-person-link" id="dmPersonProfile" type="button">'+avatar(primary)+'<span><b>'+esc(primary.display_name||primary.username||'FaceApp member')+'</b><small>@'+esc(primary.username||'member')+'</small></span></button>':'');
- view.innerHTML='<section class="dm-screen"><header class="dm-topbar"><button class="dm-back" id="dmBack" type="button" aria-label="Back to messages">‹</button><div class="dm-top-identity">'+headerIdentity+'<h3>'+esc(isGroup?(title||'Group chat'):(primary?.display_name||primary?.username||'Private chat'))+'</h3></div><span class="dm-top-spacer"></span></header><div class="dm-chat-messages" id="chatMessages">'+(data||[]).map(messageHtml).join('')+'</div><form class="dm-chat-send" id="chatSend"><input class="field" name="body" autocomplete="off" placeholder="Message…" required><button class="primary" aria-label="Send message">Send</button></form></section>';
+ view.innerHTML='<section class="dm-screen"><header class="dm-topbar"><button class="dm-back" id="dmBack" type="button" aria-label="Back to messages">‹</button><div class="dm-top-identity">'+headerIdentity+'<h3>'+esc(isGroup?(title||'Group chat'):(primary?.username?'@'+primary.username:(primary?.display_name||'Member')))+'</h3></div><span class="dm-top-spacer"></span></header><div class="dm-chat-messages" id="chatMessages">'+(data||[]).map(messageHtml).join('')+'</div><form class="dm-chat-send" id="chatSend"><input class="field" name="body" autocomplete="off" placeholder="Message…" required><button class="primary" aria-label="Send message">Send</button></form></section>';
  $('#dmBack').onclick=()=>{if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;messages($('#view'))};
  const profileBtn=$('#dmPersonProfile');if(profileBtn&&primary)profileBtn.onclick=()=>openMemberProfile(primary.id,false);
  const box=$('#chatMessages');if(box)box.scrollTop=box.scrollHeight;
