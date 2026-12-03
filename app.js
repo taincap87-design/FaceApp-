@@ -270,18 +270,27 @@ async function savedPosts(v){const {data,error}=await db.from('saved_posts').sel
 async function market(v){let {data,error}=await db.from('market_listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(40);v.innerHTML=`<div class="section-head"><h1>Market Center</h1><button class="secondary" data-nav="Home">Back to Home</button></div><div class="panel"><h3>Sell an item</h3><form id="listingForm"><input class="field" name="title" placeholder="Product name" required><input class="field" name="price" type="number" min="0" step="0.01" placeholder="Price in NGN" required><textarea class="field" name="description" placeholder="Description"></textarea>${fileInput('listingImage','image/*')}<label class="secondary filelabel" for="listingImage">Add product photo</label><button class="primary">Publish listing</button><p class="hint" id="marketHint"></p></form></div><h3>Discover products</h3><div class="market-grid">${error?esc(error.message):(data||[]).map(x=>`<article class="market-card">${x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.title)}">`:`<div style="height:145px;background:#f4f4f4;display:grid;place-items:center">Product</div>`}<div><b>${esc(x.title)}</b><p class="muted small">${esc(x.description)}</p><b>₦${Number(x.price).toLocaleString()}</b></div></article>`).join('')||'<div class="muted small">No listings yet.</div>'}</div>`;bindNav();$('#listingForm').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.currentTarget),file=$('#listingImage').files[0],hint=$('#marketHint');try{hint.textContent='Publishing…';let image_url=file?await upload(file,'market'):null,{error}=await db.from('market_listings').insert({seller_id:user.id,title:String(f.get('title')).trim(),price:Number(f.get('price')),description:String(f.get('description')||''),currency:'NGN',image_url});if(error)throw error;market(v)}catch(x){hint.textContent=x.message}}}
 async function notifications(v){let {data,error}=await db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);v.innerHTML='<h1>Notifications</h1><div class="panel">'+(error?esc(error.message):(data||[]).map(n=>'<div class="person '+(n.read_at?'':'unread')+'"><div class="grow"><b>'+esc(n.body||n.kind)+'</b><div class="muted small">'+new Date(n.created_at).toLocaleString()+'</div></div>'+(n.read_at?'':'<button class="secondary" data-read="'+n.id+'">Mark read</button>')+'</div>').join('')||'<div class="empty">No notifications.</div>')+'</div>';document.querySelectorAll('[data-read]').forEach(b=>b.onclick=async()=>{await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.read);notifications(v)})}
 async function reels(v){let {data,error}=await db.from('posts').select('*,profiles:author_id(display_name,username,avatar_url,is_verified)').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(30);v.innerHTML='<h1>Reels</h1>'+(error?'<div class="notice">'+esc(error.message)+'</div>':(data||[]).map(p=>postHtml(p)).join('')||'<div class="panel empty">No videos yet. Share a video post and it will appear here.</div>');bindPostActions(v)}
+async function loadChatParticipants(rows){
+ const userIds=[...new Set((rows||[]).map(x=>x.user_id).filter(Boolean))];
+ if(!userIds.length)return [];
+ const {data,error}=await db.from('profiles').select('id,display_name,username,avatar_url').in('id',userIds);
+ if(error)throw error;
+ const byId=new Map((data||[]).map(p=>[p.id,p]));
+ return (rows||[]).map(row=>({...row,profiles:byId.get(row.user_id)||null}));
+}
 async function messages(v){
  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;
- const {data:members,error}=await db.from('conversation_members').select('conversation_id,user_id,profiles:user_id(id,display_name,username,avatar_url)').eq('user_id',user.id);
+ const {data:members,error}=await db.from('conversation_members').select('conversation_id,user_id').eq('user_id',user.id);
  if(error){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(error.message)+'</div>';return}
  const ids=(members||[]).map(x=>x.conversation_id);let conversations=[],participantRows=[];
  if(ids.length){
   const [cr,pr]=await Promise.all([
    db.from('conversations').select('id,kind,title,updated_at').in('id',ids).order('updated_at',{ascending:false}),
-   db.from('conversation_members').select('conversation_id,user_id,profiles:user_id(id,display_name,username,avatar_url)').in('conversation_id',ids)
+   db.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids)
   ]);
   if(cr.error||pr.error){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(cr.error?.message||pr.error?.message)+'</div>';return}
-  conversations=cr.data||[];participantRows=pr.data||[];
+  try{conversations=cr.data||[];participantRows=await loadChatParticipants(pr.data||[])}
+  catch(profileError){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div>';return}
  }
  const peopleFor=id=>participantRows.filter(x=>x.conversation_id===id).map(x=>x.profiles).filter(Boolean);
  const labelFor=x=>x.display_name||x.username||'FaceApp member';
@@ -294,11 +303,14 @@ async function messages(v){
 }
 async function openChat(id){
  activeChat=id;const win=$('#chatWindow');if(!win)return;win.innerHTML='<div class="empty">Loading conversation…</div>';
- const [{data,error},{data:participants, error:peopleError}]=await Promise.all([
+ const [{data,error},{data:participantRows, error:peopleError}]=await Promise.all([
   db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),
-  db.from('conversation_members').select('conversation_id,user_id,profiles:user_id(id,display_name,username,avatar_url)').eq('conversation_id',id)
+  db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id)
  ]);
  if(error||peopleError){win.innerHTML='<div class="notice">'+esc(error?.message||peopleError?.message)+'</div>';return}
+ let participants;
+ try{participants=await loadChatParticipants(participantRows||[])}
+ catch(profileError){win.innerHTML='<div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div>';return}
  const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=people.length>2;
  const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(others[0]?.display_name||others[0]?.username||'Private chat');
  const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small></span></div>').join('');
