@@ -1,4 +1,4 @@
-const CACHE_NAME = "faceapp-shell-v2";
+const CACHE_NAME = "faceapp-shell-v3";
 const BASE = new URL(".", self.registration.scope).pathname;
 const APP_SHELL = ["", "index.html", "styles.css", "app.js", "mobile/assets/faceapp-icon.png"].map((path) => BASE + path);
 
@@ -24,12 +24,9 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (["script", "style", "image"].includes(request.destination)) {
-    event.respondWith(caches.match(request).then((cached) => {
-      const fresh = fetch(request).then((response) => {
-        if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
-        return response;
-      });
-      return cached || fresh;
-    }));
+    event.respondWith(fetch(request).then((response) => {
+      if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
+      return response;
+    }).catch(() => caches.match(request)));
   }
 });
