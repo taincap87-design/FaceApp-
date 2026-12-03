@@ -317,25 +317,32 @@ async function messages(v){
  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;
  const {data:members,error}=await db.from('conversation_members').select('conversation_id,user_id').eq('user_id',user.id);
  if(error){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(error.message)+'</div>';return}
- const ids=(members||[]).map(x=>x.conversation_id);let conversations=[],participantRows=[];
+ const ids=[...new Set((members||[]).map(x=>x.conversation_id))];let conversations=[],participantRows=[],latestByConversation=new Map();
  if(ids.length){
-  const [cr,pr]=await Promise.all([
-   db.from('conversations').select('id,kind,title,updated_at').in('id',ids).order('updated_at',{ascending:false}),
-   db.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids)
+  const [cr,pr,mr]=await Promise.all([
+   db.from('conversations').select('id,kind,title,updated_at').in('id',ids),
+   db.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids),
+   db.from('messages').select('id,conversation_id,sender_id,body,created_at').in('conversation_id',ids).order('created_at',{ascending:false}).limit(Math.min(ids.length*20,1000))
   ]);
-  if(cr.error||pr.error){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(cr.error?.message||pr.error?.message)+'</div>';return}
-  try{conversations=cr.data||[];participantRows=await loadChatParticipants(pr.data||[])}
-  catch(profileError){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div>';return}
+  if(cr.error||pr.error||mr.error){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(cr.error?.message||pr.error?.message||mr.error?.message)+'</div>';return}
+  try{
+   conversations=cr.data||[];participantRows=await loadChatParticipants(pr.data||[]);
+   for(const message of mr.data||[])if(!latestByConversation.has(message.conversation_id))latestByConversation.set(message.conversation_id,message);
+  }catch(profileError){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div>';return}
  }
  const peopleFor=id=>participantRows.filter(x=>x.conversation_id===id).map(x=>x.profiles).filter(Boolean);
- const labelFor=x=>x.display_name||x.username||'FaceApp member';
+ const cleanLabel=(value,fallback)=>{const text=String(value||'').trim();return !text||text.toLowerCase()==='private chat'?fallback:text};
+ conversations.sort((a,b)=>new Date(latestByConversation.get(b.id)?.created_at||b.updated_at||0)-new Date(latestByConversation.get(a.id)?.created_at||a.updated_at||0));
  v.innerHTML='<section class="dm-inbox"><h1>Messages</h1><div class="chat-list"><div class="dm-inbox-heading"><h3>Your conversations</h3></div><div id="conversationRows">'+(conversations.map(x=>{
-  const others=peopleFor(x.id).filter(p=>p.id!==user.id),names=others.map(labelFor),primary=others[0]||null;
-  const title=x.kind==='group'?(x.title&&x.title!=='Group chat'?x.title:(names.join(', ')||'Group chat')):(primary?.username?'@'+primary.username:(primary?.display_name||'Member'));
-  const pics=others.slice(0,3).map(avatar).join('');
-  const subtitle=x.kind==='group'?names.join(', '):(primary?.display_name||'');
-  return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b>'+(subtitle?'<small>'+esc(subtitle)+'</small>':'')+'<small>'+new Date(x.updated_at).toLocaleString()+'</small></span><span class="dm-row-arrow">›</span></button>';
- }).join('')||'<p class="muted small">No conversations yet. Start a chat from someone's profile.</p>')+'</div></div></section>';
+  const others=peopleFor(x.id).filter(p=>p.id!==user.id),names=others.map(p=>cleanLabel(p.display_name,p.username||'FaceApp member')),primary=others[0]||null;
+  const title=x.kind==='group'?cleanLabel(x.title,names.join(', ')||'Group chat'):cleanLabel(primary?.display_name,primary?.username?'@'+primary.username:'FaceApp member');
+  const username=primary?.username&&String(primary.username).toLowerCase()!=='private chat'?'@'+primary.username:'';
+  const pics=others.slice(0,3).map(avatar).join(''),latest=latestByConversation.get(x.id);
+  const preview=latest?((latest.sender_id===user.id?'You: ':'')+String(latest.body||'').replace(/\\s+/g,' ').slice(0,90)):'No messages yet';
+  const subtitle=x.kind==='group'?names.join(', '):(username&&title!==username?username:'');
+  const stamp=latest?.created_at||x.updated_at;
+  return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b>'+(subtitle?'<small>'+esc(subtitle)+'</small>':'')+'<small class="conversation-preview">'+esc(preview)+'</small></span><time class="conversation-time">'+(stamp?new Date(stamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')+'</time></button>';
+ }).join('')||'<p class="muted small">No conversations yet. Start a chat from someone\'s profile.</p>')+'</div></div></section>';
  document.querySelectorAll('[data-chat]').forEach(btn=>btn.onclick=()=>openChat(btn.dataset.chat));
 }
 async function openChat(id){
