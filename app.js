@@ -295,9 +295,10 @@ async function messages(v){
  const peopleFor=id=>participantRows.filter(x=>x.conversation_id===id).map(x=>x.profiles).filter(Boolean);
  const labelFor=x=>x.display_name||x.username||'FaceApp member';
  v.innerHTML='<section class="dm-inbox"><h1>Messages</h1><div class="panel chat-list"><div class="dm-inbox-heading"><h3>Your conversations</h3></div><div id="conversationRows">'+(conversations.map(x=>{
-  const others=peopleFor(x.id).filter(p=>p.id!==user.id),names=others.map(labelFor),title=x.kind==='group'?(x.title&&x.title!=='Group chat'?x.title:(names.join(', ')||'Group chat')):(names[0]||'Private chat');
+  const others=peopleFor(x.id).filter(p=>p.id!==user.id),names=others.map(labelFor),title=x.kind==='group'?(x.title&&x.title!=='Group chat'?x.title:(names.join(', ')||'Group chat')):(names[0]||'Conversation');
   const pics=others.slice(0,3).map(avatar).join('');
-  return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b><small>'+(x.kind==='group'?esc(names.join(', ')):esc(others[0]?.username?'@'+others[0].username:'Private chat'))+'</small><small>'+new Date(x.updated_at).toLocaleString()+'</small></span><span class="dm-row-arrow">›</span></button>';
+  const subtitle=x.kind==='group'?names.join(', '):(others[0]?.username?'@'+others[0].username:'');
+  return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b>'+(subtitle?'<small>'+esc(subtitle)+'</small>':'')+'<small>'+new Date(x.updated_at).toLocaleString()+'</small></span><span class="dm-row-arrow">›</span></button>';
  }).join('')||'<p class="muted small">No conversations yet. Start a chat from someone's profile.</p>')+'</div></div></section>';
  document.querySelectorAll('[data-chat]').forEach(btn=>btn.onclick=()=>openChat(btn.dataset.chat));
 }
