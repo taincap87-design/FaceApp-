@@ -283,4 +283,15 @@ async function openChat(id){
  chatChannel=db.channel('web-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{if(activeChat!==id)return;const list=$('#chatMessages');if(list&&!list.querySelector('[data-message="'+payload.new.id+'"]')){list.insertAdjacentHTML('beforeend',messageHtml(payload.new));list.scrollTop=list.scrollHeight}}).subscribe();
 }
 function messageHtml(m){return '<div class="chat-bubble '+(m.sender_id===user.id?'mine':'')+'" data-message="'+m.id+'"><div>'+esc(m.body)+'</div><small>'+new Date(m.created_at).toLocaleTimeString()+'</small></div>'}
-db.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;if(user){restoreSection();initAppHistory();await loadProfile()}else{section='Home';appHistoryReady=false}render()});db.auth.getSession().then(async({data})=>{user=data.session?.user||null;if(user){restoreSection();initAppHistory();await loadProfile()}render()});
+let authStateInitialized=false;
+async function applyAuthSession(session,eventName='INITIAL_SESSION'){
+ authStateInitialized=true;user=session?.user||null;
+ if(user){
+  if(eventName==='SIGNED_IN'){section='Home';try{localStorage.setItem(SECTION_KEY+user.id,'Home')}catch(e){}appHistoryReady=false}
+  else restoreSection();
+  initAppHistory();await loadProfile();
+ }else{section='Home';appHistoryReady=false}
+ render();
+}
+db.auth.onAuthStateChange((event,session)=>{applyAuthSession(session,event)});
+db.auth.getSession().then(async({data,error})=>{if(!authStateInitialized){if(error)console.error('Could not restore FaceApp session:',error);await applyAuthSession(data?.session||null,'INITIAL_SESSION')}});
