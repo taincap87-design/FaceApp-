@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "FaceApp",
+    "slug": "faceapp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "faceapp",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.faceapp.social"
+    },
+    "android": {
+      "package": "com.faceapp.social",
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "plugins": []
+  }
+}
