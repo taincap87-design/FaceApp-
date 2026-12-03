@@ -25,3 +25,22 @@ body{background:#070b14;color:#f8fafc}.top{background:#080d18ed;border-color:#1e
 .mobile-nav{background:#080d18;border-color:#1e2b40}.mobile-nav button{color:#9aa9bd}.mobile-nav button.active{color:#60a5fa}
 .filelabel{color:#dbeafe}
 @media(max-width:760px){.top{background:#080d18}.mobile-nav{background:#080d18}}
+
+
+/* FaceApp messaging and video discovery */
+.chat-start{display:flex;gap:10px;align-items:center}.chat-start .field{margin:0;flex:1}
+.chat-layout{display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr);gap:14px;align-items:stretch}
+.chat-list,.chat-window{min-width:0;min-height:430px}
+.conversation-row{display:flex;flex-direction:column;gap:5px;text-align:left;width:100%;padding:12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px}
+.conversation-row:hover{background:var(--soft)}
+.conversation-row small{color:var(--muted);font-size:11px}
+.chat-window{display:flex;flex-direction:column}
+.chat-messages{height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:8px}
+.chat-bubble{max-width:82%;align-self:flex-start;padding:10px 13px;border-radius:14px;background:var(--soft);color:var(--ink);overflow-wrap:anywhere}
+.chat-bubble.mine{align-self:flex-end;background:#2563eb;color:#fff}
+.chat-bubble small{display:block;font-size:10px;opacity:.7;margin-top:5px}
+.chat-send{display:flex;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.chat-send .field{margin:0;flex:1;min-width:0}
+.unread{background:var(--soft);padding:9px;border-radius:9px}
+.reel-card{max-width:520px;margin:0 auto 18px}
+@media(max-width:760px){.chat-layout{grid-template-columns:1fr}.chat-list{min-height:auto}.chat-window{min-height:400px}.chat-messages{height:320px}.chat-start{align-items:stretch;flex-direction:column}}
