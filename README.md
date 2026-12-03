@@ -1,31 +1,38 @@
-# FaceApp web starter — blue and black social platform
+# FaceApp — social networking platform
 
-## Brand and layout
-- Official identity: deep black / midnight navy with electric-blue highlights and white typography.
-- Top navigation: Home, Friends, Reels, Messages, Notifications and Menu.
-- Compact two-column desktop layout with a social feed and supporting panels.
-- Stories are opened separately from Home (no Stories strip on the Home feed).
-- Account Center and verification controls stay inside Menu.
+FaceApp is a social app for meeting people, building friendships, sharing posts and videos, messaging privately or in groups, and joining a community.
 
-## Current implementation
-- Supabase email/password authentication and profile records.
-- Profile editing, avatar and cover uploads.
-- Public/friends/private profile visibility setting.
-- Feed post creation with image/video/audio upload, likes and delete-own-post.
-- Friend requests, notifications, stories and basic Market Center listings.
-- Email confirmation resend, phone OTP flow (requires a configured Supabase SMS provider), and administrator-controlled verified badge display.
-- Responsive mobile layout.
+## Brand and navigation
+- Blue, black and white visual identity.
+- Main navigation: Home, Friends, Reels, Messages, Notifications, Menu.
+- Responsive two-column desktop layout and compact mobile layout.
+- Stories are opened separately from Home; Settings and Account Center stay inside Menu.
 
-## Known incomplete features
-This is a working foundation, not yet a complete production social network. Reels discovery, private/group real-time messaging, comments, reposts, polls, saved collections, moderation/admin tools, and advanced privacy-aware feed ranking still need implementation and testing. The current Reels and Messages screens are placeholders; do not treat them as complete features.
+## Current web implementation
+- Supabase email/password authentication and member profiles.
+- Automatic username handle for new profiles.
+- Profile editing, avatar and cover uploads, and public/friends/private visibility.
+- Home feed with real member posts, text/photo/video/audio uploads, audience selection, editing and deleting own posts.
+- Likes, comments, sharing, repost records and saved posts.
+- Poll creation and one-vote-per-member poll options.
+- Friends discovery, friend requests and accept/decline.
+- Private direct conversations and group conversations, message history and Supabase Realtime updates.
+- Notifications for friend requests, post likes, comments and reposts.
+- Reels discovery from member video posts.
+- Stories with photo/video and optional audio.
+- Account Center with email and phone verification workflows and FaceApp badge requests.
+- Market Center listings.
+- Row Level Security on application tables and private messaging.
 
-## Netlify
-The repository is connected to Netlify for Git-based continuous deployment. A push to the production branch should trigger a new deploy. Confirm the deploy status in Netlify after each push.
+## Mobile implementation
+The Expo / React Native app lives in `mobile/`. It includes authentication, profile setup, the feed, photo uploads, friends, direct/group chat, realtime messages, notifications and badge requests. An Android APK EAS build profile is provided in `mobile/eas.json`.
 
-## Supabase safety and setup
-- Configure Supabase Auth Site URL and Redirect URLs for the deployed FaceApp domain.
-- Enable Phone Auth and configure an SMS provider before testing phone OTP.
-- Ensure Row Level Security policies restrict access correctly; test with multiple accounts.
-- Keep Supabase secret/service-role keys out of frontend code. The browser must use only the publishable key.
-- Only trusted administrators should be able to set profiles.is_verified.
-- Create and configure the faceapp-media Storage bucket with appropriate policies.
+## Important configuration
+- Supabase Auth Site URL and Redirect URLs must include the production FaceApp domain.
+- Phone OTP requires Phone Auth and a configured SMS provider.
+- Only trusted administrators may approve verification requests and set `profiles.is_verified`.
+- The browser and mobile app use only the Supabase publishable key. Never expose a secret or service-role key.
+- Storage uses the `faceapp-media` bucket with user-folder ownership policies.
+
+## Build and release status
+The code is committed to GitHub `main`. Netlify's latest production deploys are currently being skipped because the account has exceeded its credit usage, so the live website will not update until Netlify permits another deployment. The Expo Android bundle and signed APK have not yet been built and tested; an Expo/EAS account authorization is still required for the signed APK.
