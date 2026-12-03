@@ -5,28 +5,6 @@
 
 .verified-badge{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#111;color:#fff;font-size:11px;font-weight:800;vertical-align:middle;margin-left:3px}.verification-block{border-top:1px solid var(--line);margin-top:20px;padding-top:17px}.verification-block h3{margin-bottom:14px}.verify-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 5px;font-size:14px}.status-ok{color:#111}.status-pending{color:#777}.divider-line{height:1px;background:var(--line);margin:15px 0}
 
-/* FaceApp official blue + black identity */
-:root{color-scheme:dark;font-family:'DM Sans',sans-serif;color:#f8fafc;background:#070b14;--panel:#0d1422;--soft:#111c2d;--line:#1e2b40;--muted:#9aa9bd;--ink:#f8fafc}
-body{background:#070b14;color:#f8fafc}.top{background:#080d18ed;border-color:#1e2b40;color:#f8fafc}
-.brand{color:#f8fafc}.brand span{color:#3b82f6}.searchbox{background:#111c2d;border-color:#24344d}.searchbox input{color:#f8fafc}.searchbox input::placeholder{color:#8798af}
-.topnav button{color:#a9b7ca}.topnav button.active,.topnav button:hover{background:#2563eb;color:#fff}
-.panel,.post,.composer,.authcard,.profile-card,.story-card,.market-card{background:#0d1422;border-color:#1e2b40;color:#f8fafc}
-.layout{color:#f8fafc}.content h1,.panel h3,.postname{color:#f8fafc}.avatar{background:#17243a;color:#dbeafe}
-.composehead textarea,.field,.select{background:#0a1120;border-color:#263750;color:#f8fafc}.composehead textarea::placeholder,.field::placeholder{color:#8798af}
-.primary{background:#2563eb;border-color:#2563eb;color:#fff}.primary:hover{background:#1d4ed8}
-.secondary{background:#111c2d;border-color:#2a3c57;color:#dbeafe}.secondary:hover{background:#192943}
-.toolbtn,.postactions button{color:#a9b7ca}.toolbtn:hover,.postactions button:hover{background:#17243a;color:#fff}
-.postactions{border-color:#1e2b40}.notice{background:#111c2d;border-color:#2a3c57;color:#dbeafe}
-.authwrap{background:radial-gradient(ellipse at top,#10264b 0,#070b14 58%)}
-.menu-item{background:#0d1422;border-color:#1e2b40;color:#f8fafc}.menu-item:hover{background:#14213a}
-.trending-row{border-color:#1e2b40}.divider-line{background:#1e2b40}
-.verified-badge{background:#2563eb;color:#fff}.verification-block{border-color:#1e2b40}.status-ok{color:#60a5fa}.status-pending{color:#9aa9bd}
-.profile-cover,.story-card img,.story-card video,.market-card img,.postmedia{background:#111c2d}
-.mobile-nav{background:#080d18;border-color:#1e2b40}.mobile-nav button{color:#9aa9bd}.mobile-nav button.active{color:#60a5fa}
-.filelabel{color:#dbeafe}
-@media(max-width:760px){.top{background:#080d18}.mobile-nav{background:#080d18}}
-
-
 /* FaceApp messaging and video discovery */
 .chat-start{display:flex;gap:10px;align-items:center}.chat-start .field{margin:0;flex:1}
 .chat-layout{display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr);gap:14px;align-items:stretch}
@@ -37,7 +15,7 @@ body{background:#070b14;color:#f8fafc}.top{background:#080d18ed;border-color:#1e
 .chat-window{display:flex;flex-direction:column}
 .chat-messages{height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:8px}
 .chat-bubble{max-width:82%;align-self:flex-start;padding:10px 13px;border-radius:14px;background:var(--soft);color:var(--ink);overflow-wrap:anywhere}
-.chat-bubble.mine{align-self:flex-end;background:#2563eb;color:#fff}
+.chat-bubble.mine{align-self:flex-end;background:#ffffff;color:#fff}
 .chat-bubble small{display:block;font-size:10px;opacity:.7;margin-top:5px}
 .chat-send{display:flex;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
 .chat-send .field{margin:0;flex:1;min-width:0}
@@ -59,10 +37,10 @@ body{background:#070b14;color:#f8fafc}.top{background:#080d18ed;border-color:#1e
 .poll-card{border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:12px;background:var(--soft)}
 .poll-card>b{display:block;margin-bottom:9px}
 .poll-option{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 12px;margin:5px 0;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);text-align:left}
-.poll-option:hover{border-color:#2563eb}
+.poll-option:hover{border-color:#ffffff}
 .poll-option small{color:var(--muted)}
 
-.auth-label{display:block;font-size:12px;font-weight:800;color:#30343b;margin:8px 0 2px}.authcard .field{margin:5px 0 10px}.authcard .field:focus{border-color:#155EEF;box-shadow:0 0 0 3px #155EEF18}
+.auth-label{display:block;font-size:12px;font-weight:800;color:#30343b;margin:8px 0 2px}.authcard .field{margin:5px 0 10px}.authcard .field:focus{border-color:#ffffff;box-shadow:0 0 0 3px #ffffff18}
 
 
 /* Official FaceApp identity: monochrome black and white */
@@ -80,3 +58,48 @@ body{background:#050505;color:#fff}
 .authcard .field:focus{border-color:#fff;box-shadow:0 0 0 3px #ffffff18}
 #pwa-install{background:#fff!important;border-color:#fff!important;color:#050505!important}
 .authwrap{background:radial-gradient(ellipse at top,#222 0,#050505 58%)}
+
+
+/* Final responsive monochrome navigation and controls */
+:root{color-scheme:dark;--panel:#101010;--soft:#191919;--line:#303030;--muted:#a6a6a6;--ink:#f5f5f5}
+body{background:#050505;color:#f5f5f5}
+.top{background:rgba(5,5,5,.94);border-color:#292929;color:#f5f5f5}
+.brand,.brand span{color:#fff}
+.searchbox{background:#111;border-color:#303030}
+.searchbox input{color:#fff}
+.searchbox input::placeholder,.field::placeholder,.composehead textarea::placeholder{color:#888}
+.topnav{gap:5px}
+.topnav button{color:#aaa;border:1px solid transparent;border-radius:12px;padding:10px 13px;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.topnav button b{font-size:17px;line-height:1}
+.topnav button.active,.topnav button:hover{background:#fff;color:#050505;border-color:#fff}
+.topnav button:focus-visible,.mobile-nav button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.topright .secondary{background:#111;color:#fff;border-color:#333}
+.panel,.post,.composer,.authcard,.profile-card,.story-card,.market-card{background:#101010;border-color:#303030;color:#f5f5f5}
+.menu-item{background:#101010;border-color:#303030;color:#f5f5f5}
+.menu-item:hover{background:#1b1b1b}
+.primary{background:#fff;border-color:#fff;color:#050505}
+.primary:hover{background:#ddd;border-color:#ddd;color:#050505}
+.secondary{background:#111;color:#f5f5f5;border-color:#383838}
+.secondary:hover{background:#202020}
+.composehead textarea,.field,.select{background:#0b0b0b;border-color:#383838;color:#fff}
+.auth-label{color:#e5e5e5}
+.authwrap{background:radial-gradient(ellipse at top,#202020 0,#050505 58%)}
+.verified-badge{background:#fff;color:#050505}
+.mobile-nav{background:rgba(5,5,5,.97);border-top:1px solid #303030;backdrop-filter:blur(18px)}
+.mobile-nav button{color:#999;flex:1;min-width:0;padding:5px 1px;border-radius:10px;font-size:10px;letter-spacing:-.1px}
+.mobile-nav button b{font-size:19px;line-height:1.2}
+.mobile-nav button.active{color:#fff;background:#1b1b1b}
+.chat-bubble.mine{background:#fff;color:#050505}
+.poll-option{background:#111;color:#fff}
+.poll-option:hover{border-color:#aaa}
+@media(max-width:760px){
+ .top{min-height:58px;display:flex;flex-wrap:wrap;padding:9px 12px;gap:8px}
+ .top .topnav{display:none}
+ .topright{margin-left:auto}
+ .topright .secondary{display:none}
+ .searchbox{order:3;flex:0 0 100%;max-width:none}
+ .layout{display:block;padding:14px 11px calc(90px + env(safe-area-inset-bottom))}
+ .rightside{display:block;position:static;margin-top:14px}
+ .mobile-nav{display:flex;justify-content:space-around;gap:2px;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+ .mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+}
