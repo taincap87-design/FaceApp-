@@ -272,19 +272,37 @@ async function notifications(v){let {data,error}=await db.from('notifications').
 async function reels(v){let {data,error}=await db.from('posts').select('*,profiles:author_id(display_name,username,avatar_url,is_verified)').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(30);v.innerHTML='<h1>Reels</h1>'+(error?'<div class="notice">'+esc(error.message)+'</div>':(data||[]).map(p=>postHtml(p)).join('')||'<div class="panel empty">No videos yet. Share a video post and it will appear here.</div>');bindPostActions(v)}
 async function messages(v){
  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;
- const {data:members,error}=await db.from('conversation_members').select('conversation_id').eq('user_id',user.id);
+ const {data:members,error}=await db.from('conversation_members').select('conversation_id,user_id,profiles:user_id(id,display_name,username,avatar_url)').eq('user_id',user.id);
  if(error){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(error.message)+'</div>';return}
- const ids=(members||[]).map(x=>x.conversation_id);let conversations=[];
- if(ids.length){const r=await db.from('conversations').select('id,kind,title,updated_at').in('id',ids).order('updated_at',{ascending:false});if(r.error){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(r.error.message)+'</div>';return}conversations=r.data||[]}
- v.innerHTML='<h1>Messages</h1><div class="panel"><h3>Start a conversation</h3><p class="muted small">Enter one username for a private chat, or separate several usernames with commas for a group.</p><div class="chat-start"><input class="field" id="chatUsernames" placeholder="@username, @another"><button class="primary" id="startChat">Start chat</button></div><p class="hint" id="chatHint"></p></div><div class="chat-layout"><div class="panel chat-list"><h3>Your conversations</h3><div id="conversationRows">'+(conversations.map(x=>'<button class="conversation-row" data-chat="'+x.id+'"><b>'+esc(x.title||(x.kind==='group'?'Group chat':'Direct message'))+'</b><small>'+new Date(x.updated_at).toLocaleString()+'</small></button>').join('')||'<p class="muted small">No conversations yet.</p>')+'</div></div><div class="panel chat-window" id="chatWindow"><div class="empty">Choose a conversation to start messaging.</div></div></div>';
- $('#startChat').onclick=async()=>{const hint=$('#chatHint'),handles=$('#chatUsernames').value.split(',').map(x=>x.trim().replace(/^@/,'')).filter(Boolean);if(!handles.length){hint.textContent='Enter at least one username.';return}hint.textContent='Creating conversation…';const {data:people,error}=await db.from('profiles').select('id,username').in('username',handles);if(error||!people||people.length!==handles.length){hint.textContent='One or more usernames could not be found.';return}if(people.some(x=>x.id===user.id)){hint.textContent='Remove your own username from the list.';return}const kind=people.length>1?'group':'direct';const {data:conv,error:convError}=await db.from('conversations').insert({kind,title:kind==='group'?'Group chat':null,created_by:user.id}).select().single();if(convError){hint.textContent=convError.message;return}const participants=[{conversation_id:conv.id,user_id:user.id},...people.map(x=>({conversation_id:conv.id,user_id:x.id}))];const {error:memberError}=await db.from('conversation_members').insert(participants);if(memberError){hint.textContent=memberError.message;return}await messages(v);await openChat(conv.id)};
- document.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>openChat(b.dataset.chat));
+ const ids=(members||[]).map(x=>x.conversation_id);let conversations=[],participantRows=[];
+ if(ids.length){
+  const [cr,pr]=await Promise.all([
+   db.from('conversations').select('id,kind,title,updated_at').in('id',ids).order('updated_at',{ascending:false}),
+   db.from('conversation_members').select('conversation_id,user_id,profiles:user_id(id,display_name,username,avatar_url)').in('conversation_id',ids)
+  ]);
+  if(cr.error||pr.error){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(cr.error?.message||pr.error?.message)+'</div>';return}
+  conversations=cr.data||[];participantRows=pr.data||[];
+ }
+ const peopleFor=id=>participantRows.filter(x=>x.conversation_id===id).map(x=>x.profiles).filter(Boolean);
+ const labelFor=x=>x.display_name||x.username||'FaceApp member';
+ v.innerHTML='<h1>Messages</h1><div class="chat-layout"><div class="panel chat-list"><h3>Your conversations</h3><div id="conversationRows">'+(conversations.map(x=>{
+  const others=peopleFor(x.id).filter(p=>p.id!==user.id),names=others.map(labelFor),title=x.kind==='group'?(x.title&&x.title!=='Group chat'?x.title:(names.join(', ')||'Group chat')):(names[0]||'Private chat');
+  const pics=others.slice(0,3).map(avatar).join('');
+  return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b><small>'+(x.kind==='group'?esc(names.join(', ')):esc(others[0]?.username?'@'+others[0].username:'Private chat'))+'</small><small>'+new Date(x.updated_at).toLocaleString()+'</small></span></button>';
+ }).join('')||'<p class="muted small">No conversations yet.</p>')+'</div></div><div class="panel chat-window" id="chatWindow"><div class="empty">Choose a conversation to view the person’s profile and messages.</div></div></div>';
+ document.querySelectorAll('[data-chat]').forEach(btn=>btn.onclick=()=>openChat(btn.dataset.chat));
 }
 async function openChat(id){
- activeChat=id;const win=$('#chatWindow');if(!win)return;win.innerHTML='<div class="empty">Loading messages…</div>';
- const {data,error}=await db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150);
- if(error){win.innerHTML='<div class="notice">'+esc(error.message)+'</div>';return}
- win.innerHTML='<div class="chat-messages" id="chatMessages">'+(data||[]).map(messageHtml).join('')+'</div><form class="chat-send" id="chatSend"><input class="field" name="body" autocomplete="off" placeholder="Write a message…" required><button class="primary">Send</button></form>';
+ activeChat=id;const win=$('#chatWindow');if(!win)return;win.innerHTML='<div class="empty">Loading conversation…</div>';
+ const [{data,error},{data:participants, error:peopleError}]=await Promise.all([
+  db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),
+  db.from('conversation_members').select('conversation_id,user_id,profiles:user_id(id,display_name,username,avatar_url)').eq('conversation_id',id)
+ ]);
+ if(error||peopleError){win.innerHTML='<div class="notice">'+esc(error?.message||peopleError?.message)+'</div>';return}
+ const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=people.length>2;
+ const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(others[0]?.display_name||others[0]?.username||'Private chat');
+ const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small></span></div>').join('');
+ win.innerHTML='<div class="chat-header">'+(isGroup?'<div class="chat-header-people">'+identity+'</div>':identity)+'<h3>'+esc(title)+'</h3></div><div class="chat-messages" id="chatMessages">'+(data||[]).map(messageHtml).join('')+'</div><form class="chat-send" id="chatSend"><input class="field" name="body" autocomplete="off" placeholder="Write a message…" required><button class="primary">Send</button></form>';
  const box=$('#chatMessages');if(box)box.scrollTop=box.scrollHeight;
  $('#chatSend').onsubmit=async e=>{e.preventDefault();const body=String(new FormData(e.currentTarget).get('body')||'').trim();if(!body)return;const input=e.currentTarget.querySelector('input');input.value='';const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});if(error){alert(error.message);input.value=body}};
  if(chatChannel)db.removeChannel(chatChannel);
