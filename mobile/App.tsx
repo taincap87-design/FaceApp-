@@ -103,24 +103,41 @@ export default function App() {
   if(error){Alert.alert('Profile',error.message);return;}
   setViewedProfilePosts(posts||[]);
  }
+ async function findDirectConversation(userId:string){
+  if(!supabase||!session)return null;
+  const {data:mine,error:mineError}=await supabase.from('conversation_members').select('conversation_id').eq('user_id',session.user.id);
+  if(mineError)throw mineError;
+  const ids=(mine||[]).map((m:any)=>m.conversation_id);
+  if(!ids.length)return null;
+  const {data:shared,error:sharedError}=await supabase.from('conversation_members').select('conversation_id').in('conversation_id',ids).eq('user_id',userId);
+  if(sharedError)throw sharedError;
+  const sharedIds=(shared||[]).map((m:any)=>m.conversation_id);
+  if(!sharedIds.length)return null;
+  const {data:existing,error}=await supabase.from('conversations').select('id').in('id',sharedIds).eq('kind','direct').limit(1).maybeSingle();
+  if(error)throw error;
+  return existing?.id||null;
+ }
  async function messageMember(userId:string){
   if(!supabase||!session||!userId||userId===session.user.id||chatBusy)return;
   setChatBusy(true);
-  const {data:created,error:createError}=await supabase.from('conversations').insert({kind:'direct',title:null,created_by:session.user.id}).select('id').single();
-  if(createError||!created){
-   setChatBusy(false);
-   Alert.alert('Messages',createError?.message||'Could not start a conversation.');
-   return;
-  }
-  const {error:memberError}=await supabase.from('conversation_members').insert([
-   {conversation_id:created.id,user_id:session.user.id},
-   {conversation_id:created.id,user_id:userId}
-  ]);
-  setChatBusy(false);
-  if(memberError){Alert.alert('Messages',memberError.message);return;}
-  setTab('Messages');
-  setActiveConversation(created.id);
-  await loadConversations();
+  try{
+   let conversationId=await findDirectConversation(userId);
+   if(!conversationId){
+    const {data:created,error:createError}=await supabase.from('conversations').insert({kind:'direct',title:null,created_by:session.user.id}).select('id').single();
+    if(createError||!created)throw createError||new Error('Could not start a conversation.');
+    const {error:memberError}=await supabase.from('conversation_members').insert([
+     {conversation_id:created.id,user_id:session.user.id},
+     {conversation_id:created.id,user_id:userId}
+    ]);
+    if(memberError)throw memberError;
+    conversationId=created.id;
+   }
+   setTab('Messages');
+   setActiveConversation(conversationId);
+   await loadConversations();
+  }catch(error:any){
+   Alert.alert('Messages',error?.message||'Could not open this conversation.');
+  }finally{setChatBusy(false);}
  }
  async function sendFriendRequest(userId:string){
   if(!supabase||!session||userId===session.user.id)return;
@@ -245,6 +262,14 @@ export default function App() {
   if(peopleError||!people||people.length!==handles.length){setChatBusy(false);Alert.alert('FaceApp','One or more usernames could not be found.');return;}
   if(people.some((p:any)=>p.id===session.user.id)){setChatBusy(false);Alert.alert('FaceApp','Remove your own username from the participants.');return;}
   const kind=people.length>1?'group':'direct';
+  if(kind==='direct'){
+   try{
+    const existingId=await findDirectConversation(people[0].id);
+    if(existingId){
+     setChatBusy(false);setRecipientUsername('');setActiveConversation(existingId);await loadConversations();return;
+    }
+   }catch(error:any){setChatBusy(false);Alert.alert('Messages',error?.message||'Could not check existing conversations.');return;}
+  }
   const {data:created,error:createError}=await supabase.from('conversations').insert({kind,title:kind==='group'?'Group chat':null,created_by:session.user.id}).select('id').single();
   if(createError||!created){setChatBusy(false);Alert.alert('FaceApp',createError?.message||'Could not start chat.');return;}
   const participants=[{conversation_id:created.id,user_id:session.user.id},...people.map((p:any)=>({conversation_id:created.id,user_id:p.id}))];
