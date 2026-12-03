@@ -13,7 +13,21 @@ function verifiedBadge(person){return person?.is_verified?'<span class="verified
 let user=null,profile=null,profileSetupRequired=false,section="Home",searchTerm="",chatChannel=null,activeChat=null,feedOffset=0,feedHasMore=true,feedLoading=false,feedObserver=null;
 const nav=[["Home","home"],["Friends","users"],["Reels","play"],["Messages","message"],["Notifications","bell"],["Menu","menu"]];
 function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',message:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};return '<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[name]||'')+'</svg>'}
-function navHtml(cls="topnav"){return `<nav class="${cls}" aria-label="${cls==="mobile-nav"?"Main mobile navigation":"Main navigation"}">${nav.map(([n,i])=>`<button type="button" data-nav="${n}" aria-label="${n}" ${section===n?'aria-current="page"':""} class="${section===n?"active":""}">${navIcon(i)}<span class="label">${n}</span></button>`).join("")}</nav>`}
+function navHtml(cls="topnav"){return `<nav class="${cls}" aria-label="${cls==="mobile-nav"?"Main mobile navigation":"Main navigation"}">${nav.map(([n,i])=>`<button type="button" data-nav="${n}" aria-label="${n}" ${section===n?'aria-current="page"':""} class="${section===n?"active":""}">${navIcon(i)}<span class="label">${n}</span>${(n==="Messages"||n==="Friends")?`<span class="nav-badge" data-nav-badge="${n}" hidden></span>`:""}</button>`).join("")}</nav>`}
+async function refreshNavBadges(){
+ if(!user)return;
+ const [nr,rr]=await Promise.all([
+  db.from('notifications').select('kind,read_at').eq('user_id',user.id).is('read_at',null),
+  db.from('friend_requests').select('id',{count:'exact',head:true}).eq('receiver_id',user.id).eq('status','pending')
+ ]);
+ const unread=(nr.data||[]).filter(n=>String(n.kind||'').toLowerCase().includes('message')).length;
+ const requests=rr.count||0;
+ document.querySelectorAll('[data-nav-badge]').forEach(el=>{
+  const count=el.dataset.navBadge==="Messages"?unread:requests;
+  el.textContent=count>99?'99+':String(count);
+  el.hidden=count===0;
+ });
+}
 const SECTION_KEY='faceapp:last-section:';
 function restoreSection(){if(!user)return;try{const saved=localStorage.getItem(SECTION_KEY+user.id);const allowed=['Home','Friends','Reels','Messages','Notifications','Menu','Stories','Market Center','Saved posts','Settings','Communities','Search','Profile'];if(allowed.includes(saved))section=saved}catch(e){}}
 function persistSection(){if(!user)return;try{localStorage.setItem(SECTION_KEY+user.id,section)}catch(e){}}
@@ -41,7 +55,7 @@ window.addEventListener('popstate',event=>{
  }
 });
 function bindNav(){document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>navigateTo(b.dataset.nav))}
-function render(){if(!user){authScreen();return}if(profileSetupRequired){profileSetupScreen();return}persistSection();$('#app').innerHTML=`<div class="shell"><header class="top"><div class="brand-stack"><button type="button" class="brand brand-home" id="brandHome" aria-label="Go to Home">FACE<span>APP</span></button></div>${navHtml()}<div class="topright"><button class="secondary" data-nav="Menu">Menu</button></div></header><div class="layout"><main class="content" id="view"></main></div>${navHtml("mobile-nav")}</div>`;bindNav();$('#brandHome').onclick=()=>navigateTo('Home');document.querySelectorAll('[data-market]').forEach(b=>b.onclick=()=>navigateTo('Market Center'));loadSection()}
+function render(){if(!user){authScreen();return}if(profileSetupRequired){profileSetupScreen();return}persistSection();$('#app').innerHTML=`<div class="shell"><header class="top"><div class="brand-stack"><button type="button" class="brand brand-home" id="brandHome" aria-label="Go to Home">FACE<span>APP</span></button></div>${navHtml()}<div class="topright"><button class="secondary" data-nav="Menu">Menu</button></div></header><div class="layout"><main class="content" id="view"></main></div>${navHtml("mobile-nav")}</div>`;bindNav();refreshNavBadges();$('#brandHome').onclick=()=>navigateTo('Home');document.querySelectorAll('[data-market]').forEach(b=>b.onclick=()=>navigateTo('Market Center'));loadSection()}
 function profileSetupScreen(){
  const meta=user?.user_metadata||{},googleName=String(meta.full_name||meta.name||meta.display_name||profile?.display_name||'').trim();
  const initialName=googleName||String(profile?.display_name||'');
