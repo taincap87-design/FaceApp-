@@ -42,6 +42,23 @@ async function refreshNavBadges(){
   el.hidden=count===0;
  });
 }
+let faceappMessageAlertChannel=null;
+function setupGlobalMessageAlerts(){
+ if(!user||faceappMessageAlertChannel)return;
+ faceappMessageAlertChannel=db.channel('faceapp-global-message-alerts-'+user.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},async payload=>{
+   const n=payload.new||{};if(String(n.kind||'').toLowerCase()!=='new_message')return;
+   refreshNavBadges();
+   if(n.entity_id&&activeChat===n.entity_id)return;
+   let count=1;
+   if(n.entity_id){const {count:total}=await db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('kind','new_message').eq('entity_id',n.entity_id).is('read_at',null);count=total||1}
+   let toast=document.getElementById('faceapp-message-toast');
+   if(!toast){toast=document.createElement('button');toast.id='faceapp-message-toast';toast.type='button';toast.className='faceapp-message-toast';document.body.appendChild(toast)}
+   toast.innerHTML='<span class="toast-message-icon">✉</span><span class="toast-message-copy"><b>New message</b><small>'+esc(n.body||'You received a new message')+'</small></span><strong class="toast-message-count">'+(count>99?'99+':count)+'</strong>';
+   toast.hidden=false;toast.onclick=()=>{toast.hidden=true;navigateTo('Messages')};
+   clearTimeout(window.faceappMessageToastTimer);window.faceappMessageToastTimer=setTimeout(()=>{toast.hidden=true},6500);
+  }).subscribe();
+}
 const SECTION_KEY='faceapp:last-section:';
 function restoreSection(){if(!user)return;try{const saved=localStorage.getItem(SECTION_KEY+user.id);const allowed=['Home','Friends','Reels','Messages','Notifications','Menu','Stories','Market Center','Saved posts','Settings','Communities','Search','Profile'];if(allowed.includes(saved))section=saved}catch(e){}}
 function persistSection(){if(!user)return;try{localStorage.setItem(SECTION_KEY+user.id,section)}catch(e){}}
@@ -73,7 +90,7 @@ window.addEventListener('popstate',event=>{
 function bindNav(){document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>navigateTo(b.dataset.nav))}
 function getSavedTheme(){try{return localStorage.getItem("faceapp:theme")==="dark"?"dark":"light"}catch(e){return "light"}}
 function applyTheme(theme){const selected=theme==="dark"?"dark":"light";document.documentElement.dataset.theme=selected;try{localStorage.setItem("faceapp:theme",selected)}catch(e){}const button=$("#themeToggle");if(button){button.textContent=selected==="dark"?"☀ Light":"☾ Dark";button.setAttribute("aria-label",selected==="dark"?"Switch to light mode":"Switch to dark mode");button.setAttribute("aria-pressed",String(selected==="dark"))}}
-function render(){if(!user){authScreen();return}if(profileSetupRequired){profileSetupScreen();return}persistSection();$('#app').innerHTML=`<div class="shell"><header class="top"><div class="brand-stack"><button type="button" class="brand brand-home" id="brandHome" aria-label="Go to Home">FACE<span>APP</span></button></div>${navHtml()}<div class="topright"><button class="theme-toggle" id="themeToggle" type="button">☾ Dark</button><button class="secondary" data-nav="Menu">Menu</button></div></header><div class="layout"><main class="content" id="view"></main></div>${navHtml("mobile-nav")}</div>`;bindNav();applyTheme(getSavedTheme());$('#themeToggle').onclick=()=>applyTheme(getSavedTheme()==='dark'?'light':'dark');refreshNavBadges();$('#brandHome').onclick=()=>navigateTo('Home');document.querySelectorAll('[data-market]').forEach(b=>b.onclick=()=>navigateTo('Market Center'));loadSection()}
+function render(){if(!user){authScreen();return}if(profileSetupRequired){profileSetupScreen();return}persistSection();$('#app').innerHTML=`<div class="shell"><header class="top"><div class="brand-stack"><button type="button" class="brand brand-home" id="brandHome" aria-label="Go to Home">FACE<span>APP</span></button></div>${navHtml()}<div class="topright"><button class="theme-toggle" id="themeToggle" type="button">☾ Dark</button><button class="secondary" data-nav="Menu">Menu</button></div></header><div class="layout"><main class="content" id="view"></main></div>${navHtml("mobile-nav")}</div>`;bindNav();applyTheme(getSavedTheme());$('#themeToggle').onclick=()=>applyTheme(getSavedTheme()==='dark'?'light':'dark');refreshNavBadges();setupGlobalMessageAlerts();$('#brandHome').onclick=()=>navigateTo('Home');document.querySelectorAll('[data-market]').forEach(b=>b.onclick=()=>navigateTo('Market Center'));loadSection()}
 function profileSetupScreen(){
  const meta=user?.user_metadata||{},googleName=String(meta.full_name||meta.name||meta.display_name||profile?.display_name||'').trim();
  const initialName=googleName||String(profile?.display_name||'');
