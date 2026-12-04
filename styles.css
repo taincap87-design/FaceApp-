@@ -737,9 +737,9 @@ html[data-theme="dark"] .face-menu-secondary{
 .face-menu-invite-icon{display:inline-flex;align-items:center;justify-content:center}
 .face-menu-invite-icon svg{width:27px;height:27px}
 
-/* Non-modal FACEAPP action feedback replaces disruptive browser alert popups */
-.faceapp-action-toast{position:fixed;z-index:10060;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:12px 17px;border:1px solid #444;border-radius:14px;background:#111;color:#fff;box-shadow:0 12px 34px #0008;font-size:14px;font-weight:650;text-align:center;animation:faceappActionToastIn .18s ease-out}
-.faceapp-action-toast[hidden]{display:none}
-.faceapp-action-toast[data-tone="success"]{border-color:#777}
-.faceapp-action-toast[data-tone="error"]{border-color:#999}
-@keyframes faceappActionToastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+to{opacity:1;transform:translate(-50%,0)}}
+
+/* Quiet, in-page status messages; never cover the app or interrupt actions */
+.faceapp-inline-status{display:block;margin:10px 0;padding:10px 13px;border:1px solid var(--line,#444);border-radius:12px;background:var(--card,#111);color:var(--text,inherit);font-size:13px;line-height:1.45}
+.faceapp-inline-status[hidden]{display:none}
+.faceapp-inline-status[data-tone="error"]{border-color:#777}
