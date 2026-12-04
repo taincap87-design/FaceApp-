@@ -617,10 +617,12 @@ async function reportChatSpam(conversationId,person){
 }
 async function deleteConversationForMe(id){
  if(!confirm('Delete this conversation from your inbox? It will disappear for you, but the other participant may still see their copy.'))return;
- const {error}=await db.from('conversation_members').delete().eq('conversation_id',id).eq('user_id',user.id);
- if(error){showInlineActionMessage('Could not delete conversation: '+error.message);return}
+ const {data:removed,error}=await db.from('conversation_members').delete().eq('conversation_id',id).eq('user_id',user.id).select('conversation_id');
+ if(error){showInlineActionMessage('Could not delete conversation. Please try again.','error');return}
+ if(!removed||removed.length===0){showInlineActionMessage('This conversation was not removed. Refresh your inbox and try again.','error');return}
  if(activeChat===id){if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null}
  await messages($('#view'));
+ showInlineActionMessage('Conversation deleted from your inbox.','success');
 }
 function bindLongPress(element,action){
  let timer=null,handled=false;
