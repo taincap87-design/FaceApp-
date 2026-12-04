@@ -473,7 +473,7 @@ async function openChat(id,openOptions=false){
  const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small></span></div>').join('');
  const primary=others[0]||people[0]||null;
  const headerIdentity=isGroup?'<div class="dm-group-people">'+identity+'</div>':(primary?'<button class="dm-person-link" id="dmPersonProfile" type="button">'+avatar(primary)+'<span><b>'+esc(primary.display_name||primary.username||'FaceApp member')+'</b><small>@'+esc(primary.username||'member')+'</small></span></button>':'');
- view.innerHTML='<section class="dm-screen"><header class="dm-topbar"><button class="dm-back" id="dmBack" type="button" aria-label="Back to messages">‹</button><div class="dm-top-identity">'+headerIdentity+'<h3>'+esc(isGroup?(title||'Group chat'):(primary?.username?'@'+primary.username:(primary?.display_name||'Member')))+'</h3></div><div class="dm-menu-wrap"><button class="dm-menu-trigger" id="dmMenuTrigger" type="button" aria-label="Conversation options" aria-expanded="false">⋮</button><div class="dm-menu hidden" id="dmMenu"><button type="button" data-dm-action="delete">Delete conversation</button>'+(isGroup?'':'<button type="button" data-dm-action="block">Block user</button><button type="button" data-dm-action="report">Report spam</button>')+'</div></div></header><div class="dm-chat-messages" id="chatMessages">'+(data||[]).map(messageHtml).join('')+'</div><form class="dm-chat-send" id="chatSend"><input class="field" name="body" autocomplete="off" placeholder="Message…" required><button class="primary" aria-label="Send message">Send</button></form></section>';
+ const chatRows=data||[];\n await markIncomingMessagesSeen(chatRows);\n const sentIds=chatRows.filter(m=>m.sender_id===user.id).map(m=>m.id);\n let seenMessageIds=new Set();\n if(sentIds.length){const {data:seenRows}=await db.from('message_receipts').select('message_id').in('message_id',sentIds);seenMessageIds=new Set((seenRows||[]).map(x=>x.message_id))}\n view.innerHTML='<section class="dm-screen"><header class="dm-topbar"><button class="dm-back" id="dmBack" type="button" aria-label="Back to messages">‹</button><div class="dm-top-identity">'+headerIdentity+'<h3>'+esc(isGroup?(title||'Group chat'):(primary?.username?'@'+primary.username:(primary?.display_name||'Member')))+'</h3></div><div class="dm-menu-wrap"><button class="dm-menu-trigger" id="dmMenuTrigger" type="button" aria-label="Conversation options" aria-expanded="false">⋮</button><div class="dm-menu hidden" id="dmMenu"><button type="button" data-dm-action="delete">Delete conversation</button>'+(isGroup?'':'<button type="button" data-dm-action="block">Block user</button><button type="button" data-dm-action="report">Report spam</button>')+'</div></div></header><div class="dm-chat-messages" id="chatMessages">'+chatRows.map(m=>messageHtml(m,seenMessageIds.has(m.id))).join('')+'</div><form class="dm-chat-send" id="chatSend"><input class="field" name="body" autocomplete="off" placeholder="Message…" required><button class="primary" aria-label="Send message">Send</button></form></section>';
  $('#dmBack').onclick=()=>{if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;messages($('#view'))};
  const profileBtn=$('#dmPersonProfile');if(profileBtn&&primary)profileBtn.onclick=()=>openMemberProfile(primary.id,false);
  const menuButton=$('#dmMenuTrigger'),menu=$('#dmMenu');
@@ -487,7 +487,7 @@ async function openChat(id,openOptions=false){
  $('#chatSend').onsubmit=async e=>{e.preventDefault();const body=String(new FormData(e.currentTarget).get('body')||'').trim();if(!body)return;const input=e.currentTarget.querySelector('input');input.value='';if(primary){const {data:blocked,error:blockError}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',primary.id).maybeSingle();if(blockError){alert(blockError.message);input.value=body;return}if(blocked){alert('You blocked this person. Unblock them before sending messages.');input.value=body;return}}const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});if(error){alert(error.message);input.value=body}else{await markConversationNotificationsRead(id)}};
  bindChatMessageActions($('#chatMessages'));
  if(chatChannel)db.removeChannel(chatChannel);
- chatChannel=db.channel('web-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{if(activeChat!==id)return;const list=$('#chatMessages');if(list&&!list.querySelector('[data-message="'+payload.new.id+'"]')){list.insertAdjacentHTML('beforeend',messageHtml(payload.new));bindChatMessageActions(list);list.scrollTop=list.scrollHeight}if(payload.new.sender_id!==user.id)markConversationNotificationsRead(id);}).subscribe();
+ chatChannel=db.channel('web-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},async payload=>{if(activeChat!==id)return;const list=$('#chatMessages');if(list&&!list.querySelector('[data-message="'+payload.new.id+'"]')){list.insertAdjacentHTML('beforeend',messageHtml(payload.new,false));bindChatMessageActions(list);list.scrollTop=list.scrollHeight}if(payload.new.sender_id!==user.id){await markConversationNotificationsRead(id);await markMessageSeen(payload.new)}else{const bubble=list?.querySelector('[data-message="'+payload.new.id+'"] .message-seen-status');if(bubble)bubble.textContent='Sent'}}).on('postgres_changes',{event:'INSERT',schema:'public',table:'message_receipts',filter:'user_id=eq.'+user.id},payload=>{const receipt=payload.new||{};if(activeChat===id)refreshSentMessageSeen(receipt.message_id)}).subscribe();
 }
 function bindChatMessageActions(container){
  if(!container)return;
@@ -501,7 +501,25 @@ function bindChatMessageActions(container){
   });
  });
 }
-function messageHtml(m){return '<div class="chat-bubble '+(m.sender_id===user.id?'mine':'')+'" data-message="'+m.id+'"><div>'+esc(m.body)+'</div><small>'+new Date(m.created_at).toLocaleTimeString()+'</small></div>'}
+function messageHtml(m,seen=false){return '<div class="chat-bubble '+(m.sender_id===user.id?'mine':'')+'" data-message="'+m.id+'"><div>'+esc(m.body)+'</div><small class="message-meta"><time>'+new Date(m.created_at).toLocaleTimeString()+'</time>'+(m.sender_id===user.id?'<span class="message-seen-status">'+(seen?'Seen':'Sent')+'</span>':'')+'</small></div>'}
+async function markMessageSeen(message){
+ if(!user||!message||message.sender_id===user.id)return false;
+ const {error}=await db.from('message_receipts').insert({message_id:message.id,user_id:user.id});
+ if(error&&error.code!=='23505'){console.warn('Could not mark message seen:',error.message);return false}
+ return true;
+}
+async function markIncomingMessagesSeen(rows){
+ const incoming=(rows||[]).filter(m=>m.sender_id!==user.id);
+ if(!incoming.length)return;
+ const results=await Promise.all(incoming.map(markMessageSeen));
+ return results.some(Boolean);
+}
+async function refreshSentMessageSeen(messageId){
+ const {data,error}=await db.from('message_receipts').select('seen_at').eq('message_id',messageId).limit(1);
+ if(error){console.warn('Could not load message seen status:',error.message);return}
+ const bubble=document.querySelector('[data-message="'+messageId+'"] .message-seen-status');
+ if(bubble&&data?.length)bubble.textContent='Seen';
+}
 let authStateInitialized=false;
 async function applyAuthSession(session,eventName='INITIAL_SESSION'){
  const previousUserId=user?.id||null;
