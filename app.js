@@ -381,6 +381,22 @@ async function messages(v){
   bindLongPress(btn,()=>deleteConversationForMe(btn.dataset.chat));
  });
 }
+async function blockChatUser(conversationId,person){
+ if(!confirm('Block '+(person.display_name||person.username||'this person')+'? They will be blocked from your FACEAPP interactions.'))return;
+ const {error}=await db.from('user_blocks').upsert({blocker_id:user.id,blocked_id:person.id},{onConflict:'blocker_id,blocked_id'});
+ if(error){alert('Could not block this person: '+error.message);return}
+ if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;
+ const {error:leaveError}=await db.from('conversation_members').delete().eq('conversation_id',conversationId).eq('user_id',user.id);
+ if(leaveError)alert('The user was blocked, but this chat could not be removed: '+leaveError.message);
+ await messages($('#view'));
+}
+async function reportChatSpam(conversationId,person){
+ const details=prompt('Tell us briefly why you are reporting this conversation as spam (optional):','');
+ if(details===null)return;
+ const {error}=await db.from('user_reports').insert({reporter_id:user.id,reported_user_id:person.id,conversation_id:conversationId,reason:'spam',details:details.trim()});
+ if(error){alert('Could not submit report: '+error.message);return}
+ alert('Report submitted. Thank you for helping keep FACEAPP safe.');
+}
 async function deleteConversationForMe(id){
  if(!confirm('Delete this conversation from your inbox? It will disappear for you, but the other participant may still see their copy.'))return;
  const {error}=await db.from('conversation_members').delete().eq('conversation_id',id).eq('user_id',user.id);
@@ -418,11 +434,18 @@ async function openChat(id){
  const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small></span></div>').join('');
  const primary=others[0]||people[0]||null;
  const headerIdentity=isGroup?'<div class="dm-group-people">'+identity+'</div>':(primary?'<button class="dm-person-link" id="dmPersonProfile" type="button">'+avatar(primary)+'<span><b>'+esc(primary.display_name||primary.username||'FaceApp member')+'</b><small>@'+esc(primary.username||'member')+'</small></span></button>':'');
- view.innerHTML='<section class="dm-screen"><header class="dm-topbar"><button class="dm-back" id="dmBack" type="button" aria-label="Back to messages">‹</button><div class="dm-top-identity">'+headerIdentity+'<h3>'+esc(isGroup?(title||'Group chat'):(primary?.username?'@'+primary.username:(primary?.display_name||'Member')))+'</h3></div><span class="dm-top-spacer"></span></header><div class="dm-chat-messages" id="chatMessages">'+(data||[]).map(messageHtml).join('')+'</div><form class="dm-chat-send" id="chatSend"><input class="field" name="body" autocomplete="off" placeholder="Message…" required><button class="primary" aria-label="Send message">Send</button></form></section>';
+ view.innerHTML='<section class="dm-screen"><header class="dm-topbar"><button class="dm-back" id="dmBack" type="button" aria-label="Back to messages">‹</button><div class="dm-top-identity">'+headerIdentity+'<h3>'+esc(isGroup?(title||'Group chat'):(primary?.username?'@'+primary.username:(primary?.display_name||'Member')))+'</h3></div><div class="dm-menu-wrap"><button class="dm-menu-trigger" id="dmMenuTrigger" type="button" aria-label="Conversation options" aria-expanded="false">⋮</button><div class="dm-menu hidden" id="dmMenu"><button type="button" data-dm-action="delete">Delete conversation</button>'+(isGroup?'':'<button type="button" data-dm-action="block">Block user</button><button type="button" data-dm-action="report">Report spam</button>')+'</div></div></header><div class="dm-chat-messages" id="chatMessages">'+(data||[]).map(messageHtml).join('')+'</div><form class="dm-chat-send" id="chatSend"><input class="field" name="body" autocomplete="off" placeholder="Message…" required><button class="primary" aria-label="Send message">Send</button></form></section>';
  $('#dmBack').onclick=()=>{if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;messages($('#view'))};
  const profileBtn=$('#dmPersonProfile');if(profileBtn&&primary)profileBtn.onclick=()=>openMemberProfile(primary.id,false);
+ const menuButton=$('#dmMenuTrigger'),menu=$('#dmMenu');
+ menuButton.onclick=()=>{menu.classList.toggle('hidden');menuButton.setAttribute('aria-expanded',String(!menu.classList.contains('hidden')))};
+ menu.querySelector('[data-dm-action="delete"]').onclick=()=>deleteConversationForMe(id);
+ const blockAction=menu.querySelector('[data-dm-action="block"]');
+ if(blockAction&&primary)blockAction.onclick=()=>blockChatUser(id,primary);
+ const reportAction=menu.querySelector('[data-dm-action="report"]');
+ if(reportAction&&primary)reportAction.onclick=()=>reportChatSpam(id,primary);
  const box=$('#chatMessages');if(box)box.scrollTop=box.scrollHeight;
- $('#chatSend').onsubmit=async e=>{e.preventDefault();const body=String(new FormData(e.currentTarget).get('body')||'').trim();if(!body)return;const input=e.currentTarget.querySelector('input');input.value='';const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});if(error){alert(error.message);input.value=body}else{await markConversationNotificationsRead(id)}};
+ $('#chatSend').onsubmit=async e=>{e.preventDefault();const body=String(new FormData(e.currentTarget).get('body')||'').trim();if(!body)return;const input=e.currentTarget.querySelector('input');input.value='';if(primary){const {data:blocked,error:blockError}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',primary.id).maybeSingle();if(blockError){alert(blockError.message);input.value=body;return}if(blocked){alert('You blocked this person. Unblock them before sending messages.');input.value=body;return}}const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});if(error){alert(error.message);input.value=body}else{await markConversationNotificationsRead(id)}};
  bindChatMessageActions($('#chatMessages'));
  if(chatChannel)db.removeChannel(chatChannel);
  chatChannel=db.channel('web-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{if(activeChat!==id)return;const list=$('#chatMessages');if(list&&!list.querySelector('[data-message="'+payload.new.id+'"]')){list.insertAdjacentHTML('beforeend',messageHtml(payload.new));bindChatMessageActions(list);list.scrollTop=list.scrollHeight}if(payload.new.sender_id!==user.id)markConversationNotificationsRead(id);}).subscribe();
