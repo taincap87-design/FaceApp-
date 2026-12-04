@@ -4,7 +4,7 @@
     "slug": "faceapp",
     "version": "1.0.1",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "scheme": "faceapp",
     "ios": {
       "supportsTablet": true,
@@ -13,12 +13,18 @@
     "android": {
       "package": "com.faceapp.social",
       "adaptiveIcon": {
-        "backgroundColor": "#ffffff",
+        "backgroundColor": "#050505",
         "foregroundImage": "./assets/faceapp-icon.png",
         "monochromeImage": "./assets/faceapp-icon.png"
       }
     },
     "plugins": [],
-    "icon": "./assets/faceapp-icon.png"
+    "icon": "./assets/faceapp-icon.png",
+    "owner": "captain100",
+    "extra": {
+      "eas": {
+        "projectId": "19aaba40-e7a4-40b4-bb19-034fcb72c5c0"
+      }
+    }
   }
 }
