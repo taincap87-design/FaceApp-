@@ -114,9 +114,20 @@
     };
     target.querySelectorAll('[data-verification-document]').forEach(button=>button.onclick=async()=>{
       const row=rows.find(x=>x.id===button.dataset.verificationDocument); if(!row?.document_path)return alert('No identity document was attached.');
-      const {data,error}=await db.storage.from('verification-documents').createSignedUrl(row.document_path,60);
-      if(error)return alert(error.message);
-      window.open(data.signedUrl,'_blank','noopener');
+      button.disabled=true;
+      try{
+        const {data,error}=await db.storage.from('verification-documents').createSignedUrl(row.document_path,300);
+        if(error)throw error;
+        const url=data?.signedUrl;if(!url)throw new Error('Could not create a secure document link.');
+        let viewer=document.getElementById('verificationDocumentViewer');
+        if(!viewer){viewer=document.createElement('div');viewer.id='verificationDocumentViewer';viewer.className='verification-document-viewer';viewer.innerHTML='<div class="verification-document-dialog" role="dialog" aria-modal="true" aria-label="Identity document"><div class="verification-document-toolbar"><b>Identity document</b><button type="button" class="secondary" id="closeVerificationDocument">Close</button></div><div class="verification-document-content" id="verificationDocumentContent"></div></div>';document.body.appendChild(viewer);viewer.addEventListener('click',e=>{if(e.target===viewer||e.target.closest('#closeVerificationDocument'))viewer.remove()});}
+        const content=viewer.querySelector('#verificationDocumentContent');content.replaceChildren();
+        const ext=(row.document_path.split('.').pop()||'').toLowerCase();
+        if(['jpg','jpeg','png','webp','gif'].includes(ext)){const img=document.createElement('img');img.src=url;img.alt='Uploaded identity document';content.appendChild(img);}
+        else if(ext==='pdf'){const frame=document.createElement('iframe');frame.src=url;frame.title='Identity document PDF';content.appendChild(frame);}
+        else{const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='Open identity document';content.appendChild(link);}
+      }catch(error){alert('Unable to view identity document: '+(error.message||error));}
+      finally{button.disabled=false;}
     });
     target.querySelectorAll('[data-payment-confirm]').forEach(button=>button.onclick=()=>updateVerificationRow(button.dataset.paymentConfirm,{payment_status:'confirmed',status:'pending',reviewed_by:user.id,reviewed_at:new Date().toISOString(),decision_reason:'Payment confirmed. Application is ready for identity review.'}));
     target.querySelectorAll('[data-payment-reject]').forEach(button=>button.onclick=async()=>{
