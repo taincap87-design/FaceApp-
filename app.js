@@ -777,17 +777,31 @@ async function refreshSentMessageSeen(messageId){
  if(bubble&&data?.length)bubble.textContent='Seen';
 }
 let authStateInitialized=false;
+let startupSession=null;
+function showStartupFailure(error){
+ const root=document.getElementById('app');if(!root)return;
+ const message=String(error?.message||error||'FACEAPP could not finish loading.');
+ root.innerHTML='<main role="alert" style="max-width:460px;margin:12vh auto;padding:28px 22px;text-align:center;font:500 15px system-ui;color:var(--ink,#111);background:var(--panel,#fff);border:1px solid var(--line,#ddd);border-radius:22px"><div style="font-size:13px;font-weight:900;letter-spacing:3px">FACEAPP</div><h2 style="margin:18px 0 8px;font-size:24px">We couldn’t load your account</h2><p style="color:var(--muted,#666);line-height:1.6">Your account is safe. This may be a temporary connection problem. Try loading again.</p><p style="font-size:12px;overflow-wrap:anywhere;color:var(--muted,#666)">'+esc(message)+'</p><button id="faceappStartupRetry" type="button" style="width:100%;padding:14px;border:0;border-radius:14px;background:#050505;color:#fff;font-weight:800">Try again</button><button id="faceappStartupSignout" type="button" style="margin-top:10px;padding:10px;border:0;background:transparent;color:inherit;font-weight:700">Sign out</button></main>';
+ document.getElementById('faceappStartupRetry')?.addEventListener('click',()=>{const b=document.getElementById('faceappStartupRetry');if(b){b.disabled=true;b.textContent='Trying…'}applyAuthSession(startupSession,'RETRY').catch(showStartupFailure)});
+ document.getElementById('faceappStartupSignout')?.addEventListener('click',async()=>{await db.auth.signOut();user=null;profile=null;authStateInitialized=false;authScreen()});
+}
 async function applyAuthSession(session,eventName='INITIAL_SESSION'){
  const previousUserId=user?.id||null;
- authStateInitialized=true;user=session?.user||null;
- if(user){
-  // Supabase can emit SIGNED_IN again when a WebView resumes from Android's photo picker.
-  // Do not reset an already signed-in member's current screen in that case.
-  if(eventName==='SIGNED_IN'&&previousUserId!==user.id){section='Home';try{localStorage.setItem(SECTION_KEY+user.id,'Home')}catch(e){}appHistoryReady=false}
-  else restoreSection();
-  initAppHistory();await loadProfile();
- }else{section='Home';appHistoryReady=false}
- render();
+ startupSession=session||null;authStateInitialized=true;user=session?.user||null;
+ try{
+  if(user){
+   // Keep the current screen when Android returns from the media picker.
+   if(eventName==='SIGNED_IN'&&previousUserId!==user.id){section='Home';try{localStorage.setItem(SECTION_KEY+user.id,'Home')}catch(e){}appHistoryReady=false}
+   else restoreSection();
+   initAppHistory();await loadProfile();
+  }else{section='Home';appHistoryReady=false;profile=null;profileSetupRequired=false}
+  render();
+ }catch(error){
+  console.error('FACEAPP startup failed:',error);
+  showStartupFailure(error);
+ }
 }
-db.auth.onAuthStateChange((event,session)=>{applyAuthSession(session,event)});
-db.auth.getSession().then(async({data,error})=>{if(!authStateInitialized){if(error)console.error('Could not restore FaceApp session:',error);await applyAuthSession(data?.session||null,'INITIAL_SESSION')}});
+db.auth.onAuthStateChange((event,session)=>{applyAuthSession(session,event).catch(showStartupFailure)});
+db.auth.getSession().then(async({data,error})=>{
+ if(!authStateInitialized){if(error)console.error('Could not restore FaceApp session:',error);await applyAuthSession(data?.session||null,'INITIAL_SESSION')}
+}).catch(error=>{console.error('Could not restore FACEAPP session:',error);showStartupFailure(error)});
