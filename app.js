@@ -496,7 +496,7 @@ async function settings(v){
 }
 async function savedPosts(v){const {data,error}=await db.from('saved_posts').select('post_id,posts:post_id(*,profiles:author_id(display_name,username,avatar_url,is_verified))').eq('user_id',user.id).order('created_at',{ascending:false});v.innerHTML='<div class="section-head"><h1>Saved posts</h1><button class="secondary" data-nav="Home">Back to Home</button></div>'+(error?'<div class="notice">'+esc(error.message)+'</div>':(data||[]).map(x=>x.posts?postHtml(x.posts):'').join('')||'<div class="panel empty">You have not saved any posts yet.</div>');bindNav();bindPostActions(v)}
 async function market(v){
- const {data:listings,error}=await db.from('market_listings').select('*,profiles:seller_id(display_name,username,avatar_url,is_verified)').eq('status','active').order('created_at',{ascending:false}).limit(40);
+ const {data:listings,error}=await db.from('market_listings').select('*,seller:profiles!market_listings_seller_id_fkey(display_name,username,avatar_url,is_verified)').eq('status','active').order('created_at',{ascending:false}).limit(40);
  if(error){v.innerHTML='<div class="section-head"><h1>FACEAPP Store</h1><button class="secondary" data-nav="Home">Back to Home</button></div><div class="notice">'+esc(error.message)+'</div>';bindNav();return}
  const rows=listings||[],ids=rows.map(x=>x.id);
  if(ids.length){
@@ -514,7 +514,7 @@ async function market(v){
  v.innerHTML=`<div class="section-head"><div><h1>FACEAPP Store</h1><p class="muted small">Discover products shared by the FACEAPP community.</p></div><button class="secondary" data-nav="Home">Back to Home</button></div>
  <div class="panel market-sell-panel"><h3>List a product</h3><form id="listingForm"><input class="field" name="title" placeholder="Product name" maxlength="100" required><input class="field" name="price" type="number" min="0" step="0.01" placeholder="Price in NGN" required><textarea class="field" name="description" placeholder="Description" maxlength="1500"></textarea>${fileInput('listingImage','image/*')}<label class="secondary filelabel" for="listingImage">Add product photo</label><button class="primary" type="submit">Publish listing</button><p class="hint" id="marketHint" aria-live="polite"></p></form></div>
  <div class="market-discover-heading"><h2>Discover products</h2><span class="muted small">${rows.length} ${rows.length===1?'item':'items'}</span></div>
- <div class="market-grid">${rows.map(x=>{const seller=x.profiles||{},liked=likedByMe.has(x.id);return `<article class="market-card">
+ <div class="market-grid">${rows.map(x=>{const seller=x.seller||{},liked=likedByMe.has(x.id);return `<article class="market-card">
   ${x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.title)}" loading="lazy">`:`<div class="market-placeholder">FACEAPP STORE</div>`}
   <div class="market-card-copy"><b class="market-product-title">${esc(x.title)}</b><p class="muted small market-description">${esc(x.description||'')}</p><b class="market-price">₦${Number(x.price).toLocaleString('en-NG')}</b>
   <div class="market-seller">${avatar(seller)}<span>${esc(seller.display_name||seller.username||'FACEAPP seller')}</span>${verifiedBadge(seller)}</div>
