@@ -31,12 +31,31 @@
       list.appendChild(button);
       button.addEventListener('click', async () => {
         const account = document.getElementById('accountPanel');
+        try { sessionStorage.setItem('faceapp:verification-panel-open', '1'); } catch(e) {}
         account.classList.remove('hidden');
         account.scrollIntoView({behavior:'smooth',block:'start'});
         await mountVerificationPanel(account);
       });
     }
+    // Re-open the verification subpanel if Android/WebView re-renders Menu after returning from the gallery.
+    let restoreVerification = false;
+    try { restoreVerification = sessionStorage.getItem('faceapp:verification-panel-open') === '1'; } catch(e) {}
+    if (restoreVerification) {
+      const account = document.getElementById('accountPanel');
+      if (account) {
+        account.classList.remove('hidden');
+        await mountVerificationPanel(account);
+      }
+    }
   };
+
+  // Clear the remembered subpanel only when the member deliberately navigates to another main section.
+  document.addEventListener('click', event => {
+    const navButton = event.target?.closest?.('[data-nav]');
+    if (navButton && navButton.dataset.nav !== 'Menu') {
+      try { sessionStorage.removeItem('faceapp:verification-panel-open'); } catch(e) {}
+    }
+  }, true);
 
   async function mountVerificationPanel(account) {
     let block = account.querySelector('.verification-block');
