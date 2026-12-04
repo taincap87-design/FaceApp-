@@ -376,7 +376,31 @@ async function messages(v){
   const stamp=latest?.created_at||x.updated_at;
   return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b>'+(subtitle?'<small>'+esc(subtitle)+'</small>':'')+'<small class="conversation-preview">'+esc(preview)+'</small></span><time class="conversation-time">'+(stamp?new Date(stamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')+'</time></button>';
  }).join('')||'<p class="muted small">No conversations yet. Start a chat from someone\'s profile.</p>')+'</div></div></section>';
- document.querySelectorAll('[data-chat]').forEach(btn=>btn.onclick=()=>openChat(btn.dataset.chat));
+ document.querySelectorAll('[data-chat]').forEach(btn=>{
+  btn.onclick=()=>{if(btn.dataset.longPressed==='1')return;openChat(btn.dataset.chat)};
+  bindLongPress(btn,()=>deleteConversationForMe(btn.dataset.chat));
+ });
+}
+async function deleteConversationForMe(id){
+ if(!confirm('Delete this conversation from your inbox? It will disappear for you, but the other participant may still see their copy.'))return;
+ const {error}=await db.from('conversation_members').delete().eq('conversation_id',id).eq('user_id',user.id);
+ if(error){alert('Could not delete conversation: '+error.message);return}
+ if(activeChat===id){if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null}
+ await messages($('#view'));
+}
+function bindLongPress(element,action){
+ let timer=null,handled=false;
+ const cancel=()=>{if(timer){clearTimeout(timer);timer=null}};
+ element.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='mouse'&&event.button!==0)return;
+  handled=false;cancel();
+  timer=setTimeout(()=>{timer=null;handled=true;element.dataset.longPressed='1';action()},550);
+ });
+ ['pointerup','pointerleave','pointercancel'].forEach(name=>element.addEventListener(name,cancel));
+ element.addEventListener('contextmenu',event=>{event.preventDefault();handled=true;element.dataset.longPressed='1';action()});
+ element.addEventListener('click',event=>{
+  if(handled||element.dataset.longPressed==='1'){event.preventDefault();event.stopImmediatePropagation();handled=false;delete element.dataset.longPressed}
+ },true);
 }
 async function openChat(id){
  activeChat=id;const view=$('#view');if(!view)return;view.innerHTML='<section class="dm-screen"><div class="dm-loading">Loading conversation…</div></section>';
@@ -399,8 +423,21 @@ async function openChat(id){
  const profileBtn=$('#dmPersonProfile');if(profileBtn&&primary)profileBtn.onclick=()=>openMemberProfile(primary.id,false);
  const box=$('#chatMessages');if(box)box.scrollTop=box.scrollHeight;
  $('#chatSend').onsubmit=async e=>{e.preventDefault();const body=String(new FormData(e.currentTarget).get('body')||'').trim();if(!body)return;const input=e.currentTarget.querySelector('input');input.value='';const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});if(error){alert(error.message);input.value=body}else{await markConversationNotificationsRead(id)}};
+ bindChatMessageActions($('#chatMessages'));
  if(chatChannel)db.removeChannel(chatChannel);
- chatChannel=db.channel('web-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{if(activeChat!==id)return;const list=$('#chatMessages');if(list&&!list.querySelector('[data-message="'+payload.new.id+'"]')){list.insertAdjacentHTML('beforeend',messageHtml(payload.new));list.scrollTop=list.scrollHeight}if(payload.new.sender_id!==user.id)markConversationNotificationsRead(id);}).subscribe();
+ chatChannel=db.channel('web-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{if(activeChat!==id)return;const list=$('#chatMessages');if(list&&!list.querySelector('[data-message="'+payload.new.id+'"]')){list.insertAdjacentHTML('beforeend',messageHtml(payload.new));bindChatMessageActions(list);list.scrollTop=list.scrollHeight}if(payload.new.sender_id!==user.id)markConversationNotificationsRead(id);}).subscribe();
+}
+function bindChatMessageActions(container){
+ if(!container)return;
+ container.querySelectorAll('.chat-bubble.mine:not([data-longpress-bound])').forEach(bubble=>{
+  bubble.dataset.longpressBound='1';
+  bindLongPress(bubble,async()=>{
+   if(!confirm('Delete this message? It will be removed from the conversation for everyone.'))return;
+   const {error}=await db.from('messages').delete().eq('id',bubble.dataset.message).eq('sender_id',user.id);
+   if(error){alert('Could not delete message: '+error.message);return}
+   bubble.remove();
+  });
+ });
 }
 function messageHtml(m){return '<div class="chat-bubble '+(m.sender_id===user.id?'mine':'')+'" data-message="'+m.id+'"><div>'+esc(m.body)+'</div><small>'+new Date(m.created_at).toLocaleTimeString()+'</small></div>'}
 let authStateInitialized=false;
