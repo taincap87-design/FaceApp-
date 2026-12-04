@@ -499,3 +499,14 @@ html[data-theme="dark"] .toast-message-copy small{color:#a9b8cc}
 .dm-chat-messages .chat-bubble.mine .message-seen-status:not(:empty){white-space:nowrap}
 html[data-theme="dark"] .dm-chat-messages .chat-bubble .message-seen-status{color:#aabbd2}
 html[data-theme="dark"] .dm-chat-messages .chat-bubble.mine .message-seen-status{color:#e0edff}
+
+
+/* FACEAPP live online/offline indicators */
+.avatar{position:relative}
+.avatar .presence-dot{position:absolute;right:0;bottom:0;width:13px;height:13px;border:2px solid #fff;border-radius:50%;background:#9aa4b2;box-shadow:0 1px 4px #0002;z-index:2}
+.avatar.is-online .presence-dot{background:#22c55e}
+.dm-active-status{display:block!important;margin-top:3px;color:#8994a5!important;font-size:11px!important;font-weight:650!important;line-height:1.2}
+.dm-active-status.is-online{color:#16a34a!important}
+html[data-theme="dark"] .avatar .presence-dot{border-color:#111b29}
+html[data-theme="dark"] .dm-active-status{color:#a2afc2!important}
+html[data-theme="dark"] .dm-active-status.is-online{color:#4ade80!important}
