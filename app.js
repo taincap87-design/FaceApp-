@@ -399,7 +399,7 @@ async function messages(v){
   const subtitle=x.kind==='group'?names.join(', '):(username&&title!==username?username:'');
   const stamp=latest?.created_at||x.updated_at,unread=unreadByConversation.get(x.id)||0;
   return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b>'+(subtitle?'<small>'+esc(subtitle)+'</small>':'')+'<small class="conversation-preview">'+esc(preview)+'</small></span><time class="conversation-time">'+(stamp?new Date(stamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')+'</time>'+(unread?'<span class="conversation-unread" aria-label="'+unread+' unread messages">'+(unread>99?'99+':unread)+'</span>':'')+'</button>';
- }).join('')||'<p class="muted small">No conversations yet. Start a chat from someone\\'s profile.</p>')+'</div></section>';
+ }).join('')||'<p class="muted small">No conversations yet. Start a chat from someone&#39;s profile.</p>')+'</div></section>';
  document.querySelectorAll('[data-chat]').forEach(btn=>{
   btn.onclick=()=>{if(btn.dataset.longPressed==='1')return;openChat(btn.dataset.chat)};
   bindLongPress(btn,()=>openChat(btn.dataset.chat,true));
