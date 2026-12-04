@@ -510,3 +510,27 @@ html[data-theme="dark"] .dm-chat-messages .chat-bubble.mine .message-seen-status
 html[data-theme="dark"] .avatar .presence-dot{border-color:#111b29}
 html[data-theme="dark"] .dm-active-status{color:#a2afc2!important}
 html[data-theme="dark"] .dm-active-status.is-online{color:#4ade80!important}
+
+
+/* FACEAPP in-app post sharing */
+.faceapp-share-overlay{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,15,28,.62);backdrop-filter:blur(5px)}
+.faceapp-share-sheet{width:min(100%,480px);max-height:min(82dvh,720px);overflow:auto;padding:20px;border:1px solid var(--border);border-radius:23px;background:var(--panel);color:var(--text);box-shadow:0 24px 80px #0004}
+.faceapp-share-sheet>header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.faceapp-share-sheet h2{margin:0;font-size:21px;font-weight:900}
+.faceapp-share-sheet header p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.faceapp-share-close{width:36px;height:36px;border:0;border-radius:50%;background:var(--surface-2);color:var(--text);font-size:25px}
+.faceapp-share-search{width:100%;margin-bottom:16px}
+.faceapp-share-section-title{margin:3px 0 9px;font-size:13px;font-weight:850}
+.faceapp-share-people{display:flex;flex-direction:column;gap:7px;max-height:38dvh;overflow:auto}
+.faceapp-share-person{display:flex;align-items:center;gap:11px;width:100%;padding:10px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);text-align:left}
+.faceapp-share-person.selected{border-color:#1877f2;background:rgba(24,119,242,.08)}
+.faceapp-share-person .avatar{width:42px;height:42px;flex:0 0 42px}
+.faceapp-share-person>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.faceapp-share-person b{overflow:hidden;font-size:13px;font-weight:850;text-overflow:ellipsis;white-space:nowrap}
+.faceapp-share-person small{color:var(--muted);font-size:11px}
+.faceapp-share-person i{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--border);border-radius:50%;font-style:normal;font-weight:900}
+.faceapp-share-person.selected i{border-color:#1877f2;background:#1877f2;color:#fff}
+.faceapp-share-selection{padding:12px 0;color:var(--muted);font-size:12px;font-weight:750}
+.faceapp-share-send{width:100%}
+.faceapp-share-hint{margin:9px 0 0;overflow-wrap:anywhere}
+@media(max-width:520px){.faceapp-share-overlay{align-items:flex-end;padding:0}.faceapp-share-sheet{width:100%;max-height:88dvh;border-radius:23px 23px 0 0;padding:19px 16px calc(20px + env(safe-area-inset-bottom))}}
