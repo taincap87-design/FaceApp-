@@ -489,3 +489,13 @@ html[data-theme="dark"] .dm-inbox .conversation-row:has(.conversation-unread) .c
 html[data-theme="dark"] .faceapp-message-toast{border-color:#34465f;background:#111c2b;color:#f5f7fb}
 html[data-theme="dark"] .toast-message-copy small{color:#a9b8cc}
 @media(max-width:600px){.dm-inbox .dm-conversation-list{gap:11px}.dm-inbox .conversation-row{min-height:82px;padding:13px 12px;border-radius:17px!important}.dm-inbox .conversation-unread{min-width:23px;height:23px;font-size:11px}}
+
+
+/* FACEAPP message delivery and read receipts */
+.dm-chat-messages .chat-bubble .message-meta{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:7px;font-size:10px;font-weight:650;line-height:1}
+.dm-chat-messages .chat-bubble .message-seen-status{color:#7e8da2;font-size:10px;font-weight:800;letter-spacing:.1px}
+.dm-chat-messages .chat-bubble.mine .message-seen-status{color:#dceaff}
+.dm-chat-messages .chat-bubble.mine .message-seen-status::before{content:'✓';margin-right:3px;font-weight:900}
+.dm-chat-messages .chat-bubble.mine .message-seen-status:not(:empty){white-space:nowrap}
+html[data-theme="dark"] .dm-chat-messages .chat-bubble .message-seen-status{color:#aabbd2}
+html[data-theme="dark"] .dm-chat-messages .chat-bubble.mine .message-seen-status{color:#e0edff}
