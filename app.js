@@ -1,3 +1,8 @@
+if(!window.supabase||typeof window.supabase.createClient!=="function"){
+ const root=document.getElementById("app");
+ if(root)root.innerHTML='<div class="boot-error" style="max-width:420px;margin:15vh auto;padding:28px 22px;text-align:center;font:600 15px system-ui;color:#263247"><h2>FACEAPP connection unavailable</h2><p>FACEAPP could not load its secure connection service. Check your internet and refresh.</p><button type="button" onclick="location.reload()" style="border:0;border-radius:24px;padding:13px 24px;background:#1877f2;color:#fff;font-weight:800">Refresh FACEAPP</button></div>';
+ throw new Error("FACEAPP Supabase client did not load");
+}
 const SUPABASE_URL="https://fmwkjiuvablbsyxvawgz.supabase.co";
 const SUPABASE_KEY="sb_publishable_EgA3UtYBLXbkNC-ifOMNHQ_q7Xuw9Mu";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
