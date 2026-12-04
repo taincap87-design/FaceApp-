@@ -464,3 +464,28 @@ html[data-theme="dark"] .theme-toggle:hover{background:#202020}
 .reel-video::-webkit-media-controls,
 .reel-video::-webkit-media-controls-enclosure,
 .reel-video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none!important;}
+
+
+/* DM inbox: each conversation is an independent card with clear breathing room */
+.dm-inbox .dm-conversation-list{display:flex;flex-direction:column;gap:13px}
+.dm-inbox .conversation-row{position:relative;min-height:86px;padding:15px 16px;border:1px solid #e5eaf2!important;border-radius:19px!important;background:#fff!important;box-shadow:0 5px 18px rgba(25,45,75,.055);overflow:visible}
+.dm-inbox .conversation-row:last-child{border-bottom:1px solid #e5eaf2}
+.dm-inbox .conversation-row:hover{border-color:#c9dcf8!important;background:#fafdff!important;transform:translateY(-1px)}
+.dm-inbox .conversation-identity{padding-right:7px}
+.dm-inbox .conversation-unread{display:grid;place-items:center;flex:0 0 auto;min-width:25px;height:25px;padding:0 7px;border-radius:999px;background:#1877f2;color:#fff;font-size:12px;font-weight:900;box-shadow:0 3px 9px #1877f233}
+.dm-inbox .conversation-row:has(.conversation-unread) .conversation-identity b{color:#111;font-weight:900}
+.faceapp-message-toast{position:fixed;z-index:10050;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 26px));display:flex;align-items:center;gap:12px;padding:14px 15px;border:1px solid #dce7f7;border-radius:17px;background:#fff;color:#182335;box-shadow:0 12px 38px #152b4d30;text-align:left;cursor:pointer;animation:faceappToastIn .22s ease-out}
+.faceapp-message-toast[hidden]{display:none}
+.toast-message-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:#eaf3ff;color:#1877f2;font-size:21px;font-weight:900}
+.toast-message-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.toast-message-copy b{font-size:14px;font-weight:900}
+.toast-message-copy small{overflow:hidden;color:#66748a;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.toast-message-count{display:grid;place-items:center;min-width:27px;height:27px;padding:0 7px;border-radius:99px;background:#1877f2;color:#fff;font-size:12px;font-weight:900}
+@keyframes faceappToastIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+html[data-theme="dark"] .dm-inbox .conversation-row{border-color:#2c3a4d!important;background:#111b29!important;box-shadow:0 5px 18px #0003}
+html[data-theme="dark"] .dm-inbox .conversation-row:last-child{border-bottom:1px solid #2c3a4d}
+html[data-theme="dark"] .dm-inbox .conversation-row:hover{border-color:#365b8b!important;background:#17263a!important}
+html[data-theme="dark"] .dm-inbox .conversation-row:has(.conversation-unread) .conversation-identity b{color:#fff}
+html[data-theme="dark"] .faceapp-message-toast{border-color:#34465f;background:#111c2b;color:#f5f7fb}
+html[data-theme="dark"] .toast-message-copy small{color:#a9b8cc}
+@media(max-width:600px){.dm-inbox .dm-conversation-list{gap:11px}.dm-inbox .conversation-row{min-height:82px;padding:13px 12px;border-radius:17px!important}.dm-inbox .conversation-unread{min-width:23px;height:23px;font-size:11px}}
