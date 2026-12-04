@@ -436,3 +436,31 @@ html[data-theme="dark"] .theme-toggle:hover{background:#202020}
 .post-more-dropdown button:hover{background:var(--surface-2,rgba(128,128,128,.14))}
 .post-more-dropdown .post-delete-option{color:#e05252}
 @media(max-width:520px){.postactions{gap:1px}.postactions>button{font-size:12px;padding-left:5px;padding-right:5px}.post-more-menu>summary{width:32px}}
+
+/* Keep video surfaces clean: hide native playback, timeline, time, volume and fullscreen controls. */
+.post-video-launch video,.media-editor-preview video,.reel-video{ -webkit-appearance:none; appearance:none; }
+.post-video-launch video::-webkit-media-controls,
+.post-video-launch video::-webkit-media-controls-enclosure,
+.post-video-launch video::-webkit-media-controls-panel,
+.post-video-launch video::-webkit-media-controls-play-button,
+.post-video-launch video::-webkit-media-controls-timeline,
+.post-video-launch video::-webkit-media-controls-current-time-display,
+.post-video-launch video::-webkit-media-controls-time-remaining-display,
+.post-video-launch video::-webkit-media-controls-mute-button,
+.post-video-launch video::-webkit-media-controls-volume-slider,
+.post-video-launch video::-webkit-media-controls-fullscreen-button,
+.post-video-launch video::-webkit-media-controls-overflow-button,
+.media-editor-preview video::-webkit-media-controls,
+.media-editor-preview video::-webkit-media-controls-enclosure,
+.media-editor-preview video::-webkit-media-controls-panel,
+.media-editor-preview video::-webkit-media-controls-play-button,
+.media-editor-preview video::-webkit-media-controls-timeline,
+.media-editor-preview video::-webkit-media-controls-current-time-display,
+.media-editor-preview video::-webkit-media-controls-time-remaining-display,
+.media-editor-preview video::-webkit-media-controls-mute-button,
+.media-editor-preview video::-webkit-media-controls-volume-slider,
+.media-editor-preview video::-webkit-media-controls-fullscreen-button,
+.media-editor-preview video::-webkit-media-controls-overflow-button,
+.reel-video::-webkit-media-controls,
+.reel-video::-webkit-media-controls-enclosure,
+.reel-video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none!important;}
