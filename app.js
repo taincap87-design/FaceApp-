@@ -162,7 +162,34 @@ async function loadProfile(){
  profile=data;
  profileSetupRequired=user.app_metadata?.provider==='google'&&meta.faceapp_profile_setup_complete!==true;
 }
-async function loadSection(){let v=$('#view');if(!v)return;v.innerHTML='<div class="empty">Loading…</div>';if(section==='Profile')return openMemberProfile(user.id,true);if(section==='Home')return home(v);if(section==='Friends')return friends(v);if(section==='Reels')return reels(v);if(section==='Messages')return messages(v);if(section==='Notifications')return notifications(v);if(section==='Menu')return menu(v);if(section==='Stories')return stories(v);if(section==='Market Center')return market(v);if(section==='Saved posts')return savedPosts(v);if(section==='Settings')return settings(v);if(section==='Communities')return communities(v);if(section==='Groups')return groupsPage(v);if(section==='Pages')return pagesPage(v);if(section==='Search')return runSearch();if(['Meta AI','Birthdays','Events','Mobile Center','Instagram Lite'].includes(section))return menuShortcutPlaceholder(v,section)}
+async function loadSection(){
+ const v=$('#view');if(!v)return;
+ const page=section;v.innerHTML='<div class="empty" role="status">Loading FACEAPP…</div>';
+ try{
+  if(page==='Profile')return await openMemberProfile(user.id,true);
+  if(page==='Home')return await home(v);
+  if(page==='Friends')return await friends(v);
+  if(page==='Reels')return await reels(v);
+  if(page==='Messages')return await messages(v);
+  if(page==='Notifications')return await notifications(v);
+  if(page==='Menu')return await menu(v);
+  if(page==='Stories')return await stories(v);
+  if(page==='Market Center')return await market(v);
+  if(page==='Saved posts')return await savedPosts(v);
+  if(page==='Settings')return await settings(v);
+  if(page==='Communities')return await communities(v);
+  if(page==='Groups')return await groupsPage(v);
+  if(page==='Pages')return await pagesPage(v);
+  if(page==='Search')return await runSearch();
+  if(['Meta AI','Birthdays','Events','Mobile Center','Instagram Lite'].includes(page))return await menuShortcutPlaceholder(v,page);
+  v.innerHTML='<section class="panel" style="padding:24px;text-align:center"><h2>Section unavailable</h2><p class="muted">This section is not available right now.</p><button type="button" class="primary" id="reloadFaceAppSection">Reload</button></section>';
+ }catch(error){
+  console.error('FACEAPP section failed:',page,error);
+  if(!v.isConnected)return;
+  v.innerHTML='<section class="panel" role="alert" style="max-width:620px;margin:20px auto;padding:24px;text-align:center"><div class="brand" style="font-size:18px;letter-spacing:2px">FACEAPP</div><h2 style="margin:14px 0 8px">We couldn’t load '+esc(page)+'</h2><p class="muted" style="line-height:1.6">Your account is still signed in. Check your connection and try again.</p><p class="hint" style="overflow-wrap:anywhere">'+esc(error?.message||'Temporary loading error')+'</p><button type="button" class="primary" id="reloadFaceAppSection">Try again</button></section>';
+  $('#reloadFaceAppSection')?.addEventListener('click',()=>loadSection());
+ }
+}
 function fileInput(id,accept,multiple=false){return `<input class="hidden" type="file" id="${id}" accept="${accept}" ${multiple?'multiple':''}>`}
 async function upload(file,kind){if(!file)throw new Error('Choose a file first.');if((kind==='avatar'||kind==='cover')&&(!file.type||!['image/jpeg','image/png','image/webp','image/gif','image/avif'].includes(file.type)))throw new Error('Profile and cover pictures must be photo files (JPG, PNG, WEBP, GIF or AVIF).');if((kind==='avatar'||kind==='cover')&&file.size>15*1024*1024)throw new Error('Profile and cover photos must be 15 MB or smaller.');const ext=(file.name.split('.').pop()||'bin').toLowerCase(),path=`${user.id}/${kind}/${Date.now()}-${crypto.randomUUID()}.${ext}`;const {data,error}=await db.storage.from('faceapp-media').upload(path,file,{upsert:false,contentType:file.type||undefined});if(error)throw error;return db.storage.from('faceapp-media').getPublicUrl(data.path).data.publicUrl}
 async function getHomeFeedAuthorIds(){
