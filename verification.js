@@ -1,7 +1,7 @@
 (() => {
   const money = value => '₦' + Number(value || 0).toLocaleString('en-NG', {maximumFractionDigits:2});
   const msg = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value || ''; };
-  const isImageOrPdf = file => file && (['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)) && file.size <= 10 * 1024 * 1024;
+  const isImageOnly = file => file && (['image/jpeg','image/png','image/webp'].includes(file.type)) && file.size <= 10 * 1024 * 1024;
 
   // The blue tick is the same identity marker everywhere existing profile UI calls verifiedBadge().
   verifiedBadge = function(person) {
@@ -126,22 +126,21 @@
     await mountVerificationPanel(document.getElementById('accountPanel'));
   }
 
-  // Preserve the verification screen while Android's system document picker is open.
-  document.addEventListener('click', event => {
-    if (event.target?.id === 'verifyDocument') nativeFilePickerOpen = true;
-  }, true);
-  document.addEventListener('change', event => {
-    if (event.target?.id === 'verifyDocument') nativeFilePickerOpen = false;
-  }, true);
-  window.addEventListener('focus', () => {
-    if (nativeFilePickerOpen) setTimeout(() => { nativeFilePickerOpen = false; }, 700);
-  });
-
+  // Android WebView may emit a back/popstate event when its photo picker closes.
+  const markPickerOpen = () => { nativeFilePickerOpen = true; window.__faceappPickerPending = true; };
+  const releasePickerGuard = () => {
+    // Keep the guard through the WebView focus/popstate callbacks after the chooser returns.
+    setTimeout(() => { nativeFilePickerOpen = false; window.__faceappPickerPending = false; }, 5000);
+  };
+  document.addEventListener('pointerdown', event => { if (event.target?.id === 'verifyDocument') markPickerOpen(); }, true);
+  document.addEventListener('click', event => { if (event.target?.id === 'verifyDocument') markPickerOpen(); }, true);
+  document.addEventListener('change', event => { if (event.target?.id === 'verifyDocument') releasePickerGuard(); }, true);
+  window.addEventListener('focus', () => { if (nativeFilePickerOpen) releasePickerGuard(); });
   document.addEventListener('submit', async event => {
     if (event.target?.id !== 'verificationApplicationForm') return;
     event.preventDefault();
     const form=event.target,button=document.getElementById('submitVerification'),file=document.getElementById('verifyDocument').files[0];
-    if(!isImageOrPdf(file)){msg('verificationSubmitHint','Choose a JPG, PNG, WEBP or PDF file up to 10 MB.');return}
+    if(!isImageOnly(file)){msg('verificationSubmitHint','Choose a JPG, PNG or WEBP photo from your gallery (up to 10 MB).');return}
     const reference=document.getElementById('verifyReference').value.trim();
     if(!reference){msg('verificationSubmitHint','Enter your payment reference.');return}
     button.disabled=true;msg('verificationSubmitHint','Uploading your identity document securely…');
