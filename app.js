@@ -485,9 +485,12 @@ function bindChatMessageActions(container){
 function messageHtml(m){return '<div class="chat-bubble '+(m.sender_id===user.id?'mine':'')+'" data-message="'+m.id+'"><div>'+esc(m.body)+'</div><small>'+new Date(m.created_at).toLocaleTimeString()+'</small></div>'}
 let authStateInitialized=false;
 async function applyAuthSession(session,eventName='INITIAL_SESSION'){
+ const previousUserId=user?.id||null;
  authStateInitialized=true;user=session?.user||null;
  if(user){
-  if(eventName==='SIGNED_IN'){section='Home';try{localStorage.setItem(SECTION_KEY+user.id,'Home')}catch(e){}appHistoryReady=false}
+  // Supabase can emit SIGNED_IN again when a WebView resumes from Android's photo picker.
+  // Do not reset an already signed-in member's current screen in that case.
+  if(eventName==='SIGNED_IN'&&previousUserId!==user.id){section='Home';try{localStorage.setItem(SECTION_KEY+user.id,'Home')}catch(e){}appHistoryReady=false}
   else restoreSection();
   initAppHistory();await loadProfile();
  }else{section='Home';appHistoryReady=false}
