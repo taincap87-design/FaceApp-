@@ -375,10 +375,8 @@ async function menu(v){
  const {data:badgeRequest}=await db.from('verification_requests').select('status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
  const emailConfirmed=!!user?.email_confirmed_at, phoneConfirmed=!!user?.phone_confirmed_at;
  const shortcuts=[
-  ['Messages','✉','Messages'],['Groups','♧','Groups'],['Friends','♙','Friends'],['Reels','▣','Reels'],
-  ['Meta AI','✳','Meta AI'],['Pages','⚑','Pages'],['Saved posts','▮','Saved'],
-  ['Stories','◷','Memories'],['Birthdays','♧','Birthdays'],['Events','▦','Events'],['Mobile Center','⌁','Mobile Center'],
-  ['Feeds','▤','Feeds'],['Instagram Lite','◎','Instagram Lite']
+  ['Messages','✉','Messages'],['Friends','♙','Friends'],['Reels','▣','Reels'],
+  ['Saved posts','▮','Saved'],['Stories','◷','Memories'],['Birthdays','♧','Birthdays']
  ];
  const orderKey='faceapp:menu-order:'+user.id;
  let order=[];try{order=JSON.parse(localStorage.getItem(orderKey)||'[]')}catch(e){}
