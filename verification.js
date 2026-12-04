@@ -8,6 +8,16 @@
     return person?.is_verified ? '<span class="verified-badge" title="Verified FACEAPP account" aria-label="Verified account"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.4 8.2 3 3 6.3-6.4"/></svg></span>' : '';
   };
 
+  // Include verification state in DM participant profiles so the badge appears in chat headers.
+  loadChatParticipants = async function(rows) {
+    const ids=[...new Set((rows||[]).map(x=>x.user_id).filter(Boolean))];
+    if(!ids.length)return [];
+    const {data,error}=await db.from('profiles').select('id,display_name,username,avatar_url,is_verified').in('id',ids);
+    if(error)throw error;
+    const byId=new Map((data||[]).map(p=>[p.id,p]));
+    return (rows||[]).map(row=>({...row,profiles:byId.get(row.user_id)||null}));
+  };
+
   const originalMenu = menu;
   menu = async function(view) {
     await originalMenu(view);
