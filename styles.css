@@ -730,3 +730,9 @@ html[data-theme="dark"] .face-menu-secondary{
  .face-menu-tile{min-height:116px;padding:14px;border-radius:16px}
  .face-menu-tile b{font-size:16px}
 }
+
+/* FACEAPP menu icon system: consistent monochrome outline SVGs */
+.face-menu-tile-icon{display:flex;align-items:center;justify-content:center}
+.face-menu-tile-icon svg,.face-menu-invite-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.face-menu-invite-icon{display:inline-flex;align-items:center;justify-content:center}
+.face-menu-invite-icon svg{width:27px;height:27px}
