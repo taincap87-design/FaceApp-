@@ -378,7 +378,7 @@ async function messages(v){
  }).join('')||'<p class="muted small">No conversations yet. Start a chat from someone\'s profile.</p>')+'</div></div></section>';
  document.querySelectorAll('[data-chat]').forEach(btn=>{
   btn.onclick=()=>{if(btn.dataset.longPressed==='1')return;openChat(btn.dataset.chat)};
-  bindLongPress(btn,()=>deleteConversationForMe(btn.dataset.chat));
+  bindLongPress(btn,()=>openChat(btn.dataset.chat,true));
  });
 }
 async function blockChatUser(conversationId,person){
@@ -418,7 +418,7 @@ function bindLongPress(element,action){
   if(handled||element.dataset.longPressed==='1'){event.preventDefault();event.stopImmediatePropagation();handled=false;delete element.dataset.longPressed}
  },true);
 }
-async function openChat(id){
+async function openChat(id,openOptions=false){
  activeChat=id;const view=$('#view');if(!view)return;view.innerHTML='<section class="dm-screen"><div class="dm-loading">Loading conversation…</div></section>';
  const [{data,error},{data:participantRows, error:peopleError}]=await Promise.all([
   db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),
@@ -438,7 +438,7 @@ async function openChat(id){
  $('#dmBack').onclick=()=>{if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;messages($('#view'))};
  const profileBtn=$('#dmPersonProfile');if(profileBtn&&primary)profileBtn.onclick=()=>openMemberProfile(primary.id,false);
  const menuButton=$('#dmMenuTrigger'),menu=$('#dmMenu');
- menuButton.onclick=()=>{menu.classList.toggle('hidden');menuButton.setAttribute('aria-expanded',String(!menu.classList.contains('hidden')))};
+ menuButton.onclick=()=>{menu.classList.toggle('hidden');menuButton.setAttribute('aria-expanded',String(!menu.classList.contains('hidden')))};if(openOptions){menu.classList.remove('hidden');menuButton.setAttribute('aria-expanded','true')}
  menu.querySelector('[data-dm-action="delete"]').onclick=()=>deleteConversationForMe(id);
  const blockAction=menu.querySelector('[data-dm-action="block"]');
  if(blockAction&&primary)blockAction.onclick=()=>blockChatUser(id,primary);
