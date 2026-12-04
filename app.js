@@ -241,13 +241,13 @@ async function renderCommentsArea(area,postId,threadId=''){
  const form=area.querySelector('.face-comment-composer');
  form.onsubmit=async e=>{
   e.preventDefault();const input=form.querySelector('input'),body=input.value.trim();if(!body)return;
-  const parentId=area.dataset.replyTo||(threadId||null),send=form.querySelector('button');send.disabled=true;send.textContent='Sending…';
+  const parentId=threadId||(area.dataset.replyTo||null),send=form.querySelector('button');send.disabled=true;send.textContent='Sending…';
   const payload={post_id:postId,author_id:user.id,body};if(parentId)payload.parent_id=parentId;
   const {error:insertError}=await db.from('comments').insert(payload);
   if(insertError){alert('Could not send comment: '+insertError.message);send.disabled=false;send.textContent='Send';return}
   const nextThread=parentId?(threadId||parentId):'';
   area.dataset.replyTo='';await renderCommentsArea(area,postId,nextThread);
-  const {count,countError}=await db.from('comments').select('id',{count:'exact',head:true}).eq('post_id',postId);
+  const {count,error:countError}=await db.from('comments').select('id',{count:'exact',head:true}).eq('post_id',postId);
   if(!countError)updateCommentCount(postId,count||0);
  };
 }
