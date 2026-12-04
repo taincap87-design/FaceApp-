@@ -1,0 +1,15 @@
+
+.verified-badge{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#1877f2;color:#fff;vertical-align:middle;margin-left:4px;flex:none}
+.verified-badge svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.verification-block{border-top:1px solid var(--line);margin-top:20px;padding-top:17px}
+.verify-status,.verify-payment-instructions,.verify-success,.verification-admin{border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0;background:var(--soft)}
+.verify-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+.verify-application-form{display:grid;gap:5px;margin-top:14px}
+.verify-application-form .field,.verification-admin .field{width:100%}
+.verification-admin{margin-top:18px}
+.verification-admin-row{padding:13px 0;border-bottom:1px solid var(--line)}
+.verification-admin-row:last-child{border-bottom:0}
+.verify-success{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.verify-success p{flex-basis:100%;margin:0}
+.verification-admin .profile-actions{gap:7px}
+@media(max-width:600px){.verification-admin-row .profile-actions button{flex:1 1 100%}}
