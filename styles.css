@@ -590,3 +590,13 @@ html[data-theme="dark"] .face-menu-profile,html[data-theme="dark"] .face-menu-ti
 .face-menu-invite span{font-size:29px;color:var(--text)}
 .menu-shortcut-coming{max-width:640px;margin:18px auto;padding:20px}
 @media(max-width:520px){.face-menu-tile{min-height:112px;padding:13px 12px}.face-menu-tile b{font-size:17px}.face-menu-head h1{font-size:30px}}
+
+
+/* FACEAPP menu: expandable Settings & privacy accordion */
+.face-menu-accordion-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.face-menu-accordion-arrow{display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;font-size:19px;line-height:1;transform:rotate(0deg);transition:transform .18s ease}
+.face-menu-accordion-trigger[aria-expanded="true"] .face-menu-accordion-arrow{transform:rotate(180deg)}
+.face-menu-accordion-content{padding:2px 0 8px 14px;border-bottom:1px solid var(--line)}
+.face-menu-accordion-content.hidden{display:none}
+.face-menu-secondary .face-menu-subitem{padding-left:18px;font-size:14px;color:var(--muted)}
+.face-menu-secondary .face-menu-subitem:hover{color:var(--text);background:var(--surface-2)}
