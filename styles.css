@@ -792,3 +792,12 @@ html[data-theme="dark"] .market-like.is-liked{background:#fff;color:#050505;bord
 .story-viewer-like-note{color:#fff;font-size:12px;font-weight:800;text-shadow:0 1px 5px #000}
 .story-viewer-count{bottom:78px}
 @media(max-width:760px){.story-viewer-actions{bottom:22px}.story-viewers-panel{bottom:76px}}
+
+
+/* Story replies */
+.story-reply-form{position:absolute;z-index:9;left:14px;right:14px;bottom:78px;display:flex;align-items:center;gap:8px;padding:7px;border:1px solid rgba(255,255,255,.65);border-radius:999px;background:rgba(0,0,0,.66);backdrop-filter:blur(12px)}
+.story-reply-form .field{min-width:0;flex:1;height:42px;border:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important}
+.story-reply-form .field::placeholder{color:rgba(255,255,255,.8)}
+.story-reply-form button{width:40px;height:40px;flex:0 0 40px;border:0;border-radius:50%;background:#fff;color:#111;font-size:18px;font-weight:900;cursor:pointer}
+.story-reply-form button:disabled{opacity:.55}
+@media(max-width:760px){.story-reply-form{bottom:78px}}
