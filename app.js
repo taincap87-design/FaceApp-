@@ -13,39 +13,11 @@ function avatar(person){
  const name=String(person?.display_name||person?.username||'Member').trim();
  const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]?.toUpperCase()||'').join('')||'M';
  const photo=person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="'+esc(name)+'" loading="lazy">':esc(initials);
- const online=!!(person?.id&&onlineUsers.has(person.id));
- return '<div class="avatar'+(online?' is-online':'')+'" '+(person?.id?'data-user-id="'+esc(person.id)+'"':'')+' aria-label="'+esc(name)+(online?', active now':', offline')+'">'+photo+(person?.id?'<i class="presence-dot" aria-hidden="true"></i>':'')+'</div>';
+ return '<div class="avatar" aria-label="'+esc(name)+'">'+photo+'</div>';
 }
 function verifiedBadge(person){return person?.is_verified?'<span class="verified-badge" title="Verified account" aria-label="Verified account">✓</span>':''}
 
 let user=null,profile=null,profileSetupRequired=false,section="Home",searchTerm="",chatChannel=null,activeChat=null,feedOffset=0,feedHasMore=true,feedLoading=false,feedObserver=null;
-let presenceChannel=null,onlineUsers=new Set();
-function applyPresenceState(){
- if(!presenceChannel)return;
- const next=new Set(),state=presenceChannel.presenceState()||{};
- Object.values(state).flat().forEach(entry=>{if(entry?.userId&&entry.userId!==user?.id)next.add(entry.userId)});
- onlineUsers=next;
- document.querySelectorAll(".avatar[data-user-id]").forEach(node=>{
-  const on=onlineUsers.has(node.dataset.userId);node.classList.toggle("is-online",on);
-  let dot=node.querySelector(".presence-dot");if(!dot){dot=document.createElement("i");dot.className="presence-dot";dot.setAttribute("aria-hidden","true");node.appendChild(dot)}
-  node.setAttribute("aria-label",(node.getAttribute("aria-label")||"Member").replace(/, active now|, offline$/,"")+(on?", active now":", offline"));
- });
- document.querySelectorAll("[data-presence-user]").forEach(node=>{const on=onlineUsers.has(node.dataset.presenceUser);node.textContent=on?"Active now":"Offline";node.classList.toggle("is-online",on)});
-}
-function stopPresence(){if(presenceChannel){db.removeChannel(presenceChannel);presenceChannel=null}onlineUsers=new Set()}
-function startPresence(){
- if(!user)return;
- if(presenceChannel)db.removeChannel(presenceChannel);
- const id=user.id;
- const channel=db.channel("faceapp-global-presence",{config:{presence:{key:id+"-"+Math.random().toString(36).slice(2)}}});
- presenceChannel=channel;
- channel.on("presence",{event:"sync"},applyPresenceState).subscribe(async status=>{
-  if(status!=="SUBSCRIBED"||user?.id!==id||presenceChannel!==channel)return;
-  await channel.track({userId:id,onlineAt:new Date().toISOString()});
-  applyPresenceState();
- });
-}
-
 const nav=[["Home","home"],["Friends","users"],["Reels","play"],["Messages","message"],["Notifications","bell"],["Menu","menu"]];
 function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',message:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};return '<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[name]||'')+'</svg>'}
 function navHtml(cls="topnav"){return `<nav class="${cls}" aria-label="${cls==="mobile-nav"?"Main mobile navigation":"Main navigation"}">${nav.map(([n,i])=>`<button type="button" data-nav="${n}" aria-label="${n}" ${section===n?'aria-current="page"':""} class="${section===n?"active":""}">${navIcon(i)}<span class="label">${n}</span>${(n==="Messages"||n==="Friends")?`<span class="nav-badge" data-nav-badge="${n}" hidden></span>`:""}</button>`).join("")}</nav>`}
@@ -498,9 +470,9 @@ async function openChat(id,openOptions=false){
  const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=people.length>2;
  await markConversationNotificationsRead(id);
  const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(others[0]?.username?'@'+others[0].username:(others[0]?.display_name||'Member'));
- const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small><small class="dm-active-status" data-presence-user="'+esc(p.id)+'">'+(onlineUsers.has(p.id)?'Active now':'Offline')+'</small></span></div>').join('');
+ const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small></span></div>').join('');
  const primary=others[0]||people[0]||null;
- const headerIdentity=isGroup?'<div class="dm-group-people">'+identity+'</div>':(primary?'<button class="dm-person-link" id="dmPersonProfile" type="button">'+avatar(primary)+'<span><b>'+esc(primary.display_name||primary.username||'FaceApp member')+'</b><small>@'+esc(primary.username||'member')+'</small><small class="dm-active-status'+(onlineUsers.has(primary.id)?' is-online':'')+'" data-presence-user="'+esc(primary.id)+'">'+(onlineUsers.has(primary.id)?'Active now':'Offline')+'</small></span></button>':'');
+ const headerIdentity=isGroup?'<div class="dm-group-people">'+identity+'</div>':(primary?'<button class="dm-person-link" id="dmPersonProfile" type="button">'+avatar(primary)+'<span><b>'+esc(primary.display_name||primary.username||'FaceApp member')+'</b><small>@'+esc(primary.username||'member')+'</small></span></button>':'');
  const chatRows=data||[];
  await markIncomingMessagesSeen(chatRows);
  const sentIds=chatRows.filter(m=>m.sender_id===user.id).map(m=>m.id);
@@ -558,13 +530,12 @@ async function applyAuthSession(session,eventName='INITIAL_SESSION'){
  const previousUserId=user?.id||null;
  authStateInitialized=true;user=session?.user||null;
  if(user){
-  if(previousUserId!==user.id||!presenceChannel)startPresence();
   // Supabase can emit SIGNED_IN again when a WebView resumes from Android's photo picker.
   // Do not reset an already signed-in member's current screen in that case.
   if(eventName==='SIGNED_IN'&&previousUserId!==user.id){section='Home';try{localStorage.setItem(SECTION_KEY+user.id,'Home')}catch(e){}appHistoryReady=false}
   else restoreSection();
   initAppHistory();await loadProfile();
- }else{stopPresence();section='Home';appHistoryReady=false}
+ }else{section='Home';appHistoryReady=false}
  render();
 }
 db.auth.onAuthStateChange((event,session)=>{applyAuthSession(session,event)});
