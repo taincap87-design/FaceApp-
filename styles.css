@@ -319,3 +319,13 @@ body{background:#050505;color:#f5f5f5}
 .home-create-button:hover{background:#142b46}
 .home-create-wrap .post-choice-menu{left:auto;right:0;top:50px}
 #composer.hidden{display:none!important}
+
+/* Keep the account shortcut visible on Home while the post composer stays hidden */
+.home-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-profile-shortcut-wrap{display:flex;align-items:center;gap:12px;min-width:0}
+.home-profile-shortcut-wrap h1{margin:0;flex:0 0 auto}
+.home-profile-shortcut{display:flex;align-items:center;gap:9px;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.home-profile-shortcut .avatar{width:40px;height:40px;flex:0 0 40px}
+.home-profile-shortcut .composer-profile-identity{display:flex;flex-direction:column;min-width:0;gap:2px}
+.home-profile-shortcut .composer-profile-identity strong,.home-profile-shortcut .composer-profile-identity small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:420px){.home-profile-shortcut-wrap{gap:8px}.home-profile-shortcut .composer-profile-identity small{display:none}.home-profile-shortcut .avatar{width:36px;height:36px;flex-basis:36px}}
