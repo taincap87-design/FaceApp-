@@ -382,12 +382,27 @@ async function messages(v){
  });
 }
 async function blockChatUser(conversationId,person){
- if(!confirm('Block '+(person.display_name||person.username||'this person')+'? They will be blocked from your FACEAPP interactions.'))return;
+ if(!confirm('Block '+(person.display_name||person.username||'this person')+'? They will disappear from your DMs and neither of you will be able to send direct messages to the other.'))return;
  const {error}=await db.from('user_blocks').upsert({blocker_id:user.id,blocked_id:person.id},{onConflict:'blocker_id,blocked_id'});
  if(error){alert('Could not block this person: '+error.message);return}
  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;
- const {error:leaveError}=await db.from('conversation_members').delete().eq('conversation_id',conversationId).eq('user_id',user.id);
- if(leaveError)alert('The user was blocked, but this chat could not be removed: '+leaveError.message);
+ // Remove every direct thread with this person from the blocker's inbox, including older duplicate threads.
+ const {data:mine,error:mineError}=await db.from('conversation_members').select('conversation_id').eq('user_id',user.id);
+ let removeIds=[conversationId];
+ if(!mineError&&mine?.length){
+  const ids=[...new Set(mine.map(x=>x.conversation_id))];
+  const [{data:threads,error:threadsError},{data:members,error:membersError}]=await Promise.all([
+   db.from('conversations').select('id,kind').in('id',ids).eq('kind','direct'),
+   db.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids)
+  ]);
+  if(!threadsError&&!membersError){
+   const directIds=new Set((threads||[]).map(x=>x.id));
+   removeIds=[...new Set((members||[]).filter(x=>x.user_id===person.id&&directIds.has(x.conversation_id)).map(x=>x.conversation_id))];
+   if(!removeIds.includes(conversationId))removeIds.push(conversationId);
+  }
+ }
+ const {error:leaveError}=await db.from('conversation_members').delete().eq('user_id',user.id).in('conversation_id',removeIds);
+ if(leaveError)alert('The user was blocked, but some DM threads could not be hidden: '+leaveError.message);
  await messages($('#view'));
 }
 async function reportChatSpam(conversationId,person){
