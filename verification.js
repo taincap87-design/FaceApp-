@@ -107,16 +107,16 @@
     target.querySelectorAll('[data-verification-approve]').forEach(button=>button.onclick=async()=>{
       if(!confirm('Approve this identity application and activate the blue verified badge?'))return;
       const row=rows.find(x=>x.id===button.dataset.verificationApprove);
-      const {error}=await db.from('verification_requests').update({status:'approved',reviewed_by:user.id,reviewed_at:new Date().toISOString(),decision_reason:'Identity verified and approved.'}).eq('id',row.id).eq('payment_status','confirmed');
+      const {error}=await db.rpc('admin_set_verification_status',{p_request_id:row.id,p_approve:true,p_reason:'Identity verified and approved.'});
       if(error)return alert(error.message);
-      const {error:profileError}=await db.from('profiles').update({is_verified:true,updated_at:new Date().toISOString()}).eq('id',row.user_id);
-      if(profileError)return alert('Application approved, but badge activation failed: '+profileError.message);
       alert('Application approved. Blue badge activated.');
       await loadProfile(); await mountVerificationPanel(document.getElementById('accountPanel'));
     });
     target.querySelectorAll('[data-verification-reject]').forEach(button=>button.onclick=async()=>{
       const reason=prompt('Give the applicant a reason for rejection:'); if(reason===null)return;
-      await updateVerificationRow(button.dataset.verificationReject,{status:'rejected',reviewed_by:user.id,reviewed_at:new Date().toISOString(),decision_reason:reason.trim()||'Application not approved.'});
+      const {error}=await db.rpc('admin_set_verification_status',{p_request_id:button.dataset.verificationReject,p_approve:false,p_reason:reason.trim()||'Application not approved.'});
+      if(error){alert(error.message);return}
+      await mountVerificationPanel(document.getElementById('accountPanel'));
     });
   }
 
