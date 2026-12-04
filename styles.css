@@ -608,3 +608,6 @@ html[data-theme="dark"] .face-menu-profile,html[data-theme="dark"] .face-menu-ti
 .face-menu-profile-main>span:last-child{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .face-menu-profile-main b,.face-menu-profile-main small{display:block;white-space:normal;overflow-wrap:anywhere}
 .face-menu-profile-extra{flex:1 1 100%;width:100%;box-sizing:border-box}
+
+/* Profile card is static; remove dropdown affordances */
+.face-menu-chevron,.face-menu-profile-extra{display:none!important}
