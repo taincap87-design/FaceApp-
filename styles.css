@@ -331,3 +331,61 @@ body{background:#050505;color:#f5f5f5}
 .home-profile-shortcut .composer-profile-identity strong{font-size:19px;font-weight:850;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-profile-shortcut .composer-profile-identity small{font-size:14px;color:#aebbd0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:420px){.home-profile-shortcut-wrap{gap:8px}.home-profile-shortcut{gap:10px}.home-profile-shortcut .avatar{width:60px;height:60px;flex-basis:60px}.home-profile-shortcut .composer-profile-identity strong{font-size:17px}.home-profile-shortcut .composer-profile-identity small{display:block;font-size:12px}}
+
+
+/* FACEAPP theme system: light is default; dark mode is user-selectable. */
+:root{color-scheme:light;--panel:#fff;--soft:#f5f7fa;--line:#e5e7eb;--muted:#687386;--ink:#171b24}
+html,body{background:#fff;color:#171b24}
+.top{background:rgba(255,255,255,.96);border-color:#e5e7eb;color:#171b24}
+.brand,.brand span{color:#111}
+.topnav button{color:#596273}
+.topnav button.active,.topnav button:hover{background:#1877f2;color:#fff;border-color:#1877f2}
+.topright .secondary,.secondary{background:#fff;color:#171b24;border-color:#d9dee7}
+.panel,.post,.composer,.authcard,.profile-card,.story-card,.market-card{background:#fff;border-color:#e5e7eb;color:#171b24}
+.menu-item{background:#fff;border-color:#e5e7eb;color:#171b24}
+.menu-item:hover{background:#f5f7fa}
+.primary{background:#1877f2;border-color:#1877f2;color:#fff}
+.composehead textarea,.field,.select{background:#fff;border-color:#d9dee7;color:#171b24}
+.auth-label{color:#303846}
+.authwrap{background:#f5f7fb}
+.mobile-nav{background:rgba(255,255,255,.97);border-top:1px solid #e5e7eb}
+.mobile-nav button{color:#697386}
+.mobile-nav button.active{color:#1877f2;background:#eef5ff}
+.searchbox{background:#f5f7fa;border-color:#e5e7eb}
+.searchbox input{color:#171b24}
+.postactions button,.toolbtn{color:#596273}
+.conversation-row{color:#171b24}
+.chat-bubble{background:#f0f2f5;color:#171b24}
+.chat-bubble.mine{background:#1877f2;color:#fff}
+.poll-option{background:#fff;color:#171b24;border-color:#e5e7eb}
+.verified-badge{background:#1877f2;color:#fff}
+.notice{background:#f8fafc;color:#374151;border-color:#e5e7eb}
+.avatar{background:#e9edf3;color:#344054}
+.theme-toggle{border:1px solid #d9dee7;background:#fff;color:#171b24;border-radius:999px;padding:8px 12px;font-weight:750;white-space:nowrap}
+.theme-toggle:hover{background:#f2f6fc}
+html[data-theme="dark"]{color-scheme:dark;--panel:#101010;--soft:#191919;--line:#303030;--muted:#a6a6a6;--ink:#f5f5f5}
+html[data-theme="dark"],html[data-theme="dark"] body{background:#050505;color:#f5f5f5}
+html[data-theme="dark"] .top{background:rgba(5,5,5,.96);border-color:#292929;color:#f5f5f5}
+html[data-theme="dark"] .brand,html[data-theme="dark"] .brand span{color:#fff}
+html[data-theme="dark"] .topnav button{color:#aaa}
+html[data-theme="dark"] .topright .secondary,html[data-theme="dark"] .secondary{background:#111;color:#f5f5f5;border-color:#383838}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .post,html[data-theme="dark"] .composer,html[data-theme="dark"] .authcard,html[data-theme="dark"] .profile-card,html[data-theme="dark"] .story-card,html[data-theme="dark"] .market-card{background:#101010;border-color:#303030;color:#f5f5f5}
+html[data-theme="dark"] .menu-item{background:#101010;border-color:#303030;color:#f5f5f5}
+html[data-theme="dark"] .menu-item:hover{background:#1b1b1b}
+html[data-theme="dark"] .composehead textarea,html[data-theme="dark"] .field,html[data-theme="dark"] .select{background:#0b0b0b;border-color:#383838;color:#fff}
+html[data-theme="dark"] .auth-label{color:#e5e5e5}
+html[data-theme="dark"] .authwrap{background:radial-gradient(ellipse at top,#202020 0,#050505 58%)}
+html[data-theme="dark"] .mobile-nav{background:rgba(5,5,5,.97);border-top:1px solid #303030}
+html[data-theme="dark"] .mobile-nav button{color:#999}
+html[data-theme="dark"] .mobile-nav button.active{color:#4d9cff;background:#151e2c}
+html[data-theme="dark"] .searchbox{background:#111;border-color:#303030}
+html[data-theme="dark"] .searchbox input{color:#fff}
+html[data-theme="dark"] .postactions button,html[data-theme="dark"] .toolbtn{color:#aaa}
+html[data-theme="dark"] .conversation-row{color:#f5f5f5}
+html[data-theme="dark"] .chat-bubble{background:#191919;color:#f5f5f5}
+html[data-theme="dark"] .chat-bubble.mine{background:#1877f2;color:#fff}
+html[data-theme="dark"] .poll-option{background:#111;color:#fff;border-color:#303030}
+html[data-theme="dark"] .notice{background:#151515;color:#ddd;border-color:#303030}
+html[data-theme="dark"] .avatar{background:#252525;color:#eee}
+html[data-theme="dark"] .theme-toggle{background:#111;color:#fff;border-color:#383838}
+html[data-theme="dark"] .theme-toggle:hover{background:#202020}
