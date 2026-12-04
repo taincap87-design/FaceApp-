@@ -579,8 +579,9 @@ async function messages(v){
 }
 async function blockChatUser(conversationId,person){
  if(!confirm('Block '+(person.display_name||person.username||'this person')+'? They will disappear from your DMs and neither of you will be able to send direct messages to the other.'))return;
- const {error}=await db.from('user_blocks').upsert({blocker_id:user.id,blocked_id:person.id},{onConflict:'blocker_id,blocked_id'});
- if(error){alert('Could not block this person: '+error.message);return}
+ const {error}=await db.from('user_blocks').insert({blocker_id:user.id,blocked_id:person.id});
+ // A duplicate block already exists; treat it as success instead of attempting an RLS-protected UPDATE.
+ if(error&&error.code!=='23505'){alert('Could not block this person: '+error.message);return}
  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;
  // Remove every direct thread with this person from the blocker's inbox, including older duplicate threads.
  const {data:mine,error:mineError}=await db.from('conversation_members').select('conversation_id').eq('user_id',user.id);
