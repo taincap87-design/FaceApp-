@@ -398,3 +398,28 @@ html[data-theme="dark"] .theme-toggle:hover{background:#202020}
 .dm-menu button:hover{background:var(--soft)}
 .dm-menu button[data-dm-action="block"],.dm-menu button[data-dm-action="report"]{color:#d33}
 .dm-topbar{gap:10px}
+
+/* FACEAPP Reels: immersive Facebook-style vertical video feed */
+.reels-feed{height:calc(100dvh - 150px);min-height:520px;max-height:900px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;background:#080b10;border-radius:16px;scrollbar-width:none}
+.reels-feed::-webkit-scrollbar{display:none}
+.reel-view{position:relative;isolation:isolate;display:flex;align-items:flex-end;width:100%;height:100%;min-height:520px;max-height:900px;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:#080b10;color:#fff}
+.reel-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050505;z-index:-2}
+.reel-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.38),transparent 22%,transparent 52%,rgba(0,0,0,.78) 100%);pointer-events:none}
+.reel-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:14px;color:#fff;font-size:18px}
+.reel-top span{margin-left:auto;font-size:11px;letter-spacing:2px;font-weight:800;opacity:.8}
+.reel-back{width:38px;height:38px;border:1px solid #ffffff55;border-radius:50%;background:#0006;color:#fff;font-size:26px}
+.reel-side-actions{position:absolute;right:12px;bottom:110px;display:flex;flex-direction:column;gap:18px}
+.reel-side-actions button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:#fff;font-size:27px;text-shadow:0 1px 6px #000}
+.reel-side-actions small{font-size:11px;font-weight:700}
+.reel-details{width:calc(100% - 76px);padding:18px 14px 22px;color:#fff}
+.reel-author{display:flex;align-items:center;gap:9px}
+.reel-author .avatar{width:42px;height:42px;border:2px solid #1877f2}
+.reel-author span{display:flex;flex-direction:column;gap:3px}
+.reel-author small{font-size:11px;color:#ddd}
+.reel-details p{margin:10px 0 7px;white-space:pre-wrap;line-height:1.4;font-size:14px}
+.reel-audio{font-size:11px;color:#eee}
+.reels-loading,.reels-more{text-align:center;padding:18px;color:var(--muted);font-size:12px}
+.post-video-launch{position:relative}
+.post-video-launch .postmedia{display:block;cursor:pointer}
+.watch-reel-button{position:absolute;right:12px;bottom:12px;padding:9px 13px;border:1px solid #ffffff66;border-radius:22px;background:#000b;color:#fff;font-size:12px;font-weight:800}
+@media(max-width:760px){.reels-feed{height:calc(100dvh - 145px);min-height:480px;margin:-3px -2px 0;border-radius:12px}.reel-view{min-height:480px}.reel-video{object-fit:contain}.reel-details{padding:14px 10px 18px}.reel-side-actions{right:9px;bottom:100px;gap:16px}}
