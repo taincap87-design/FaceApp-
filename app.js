@@ -495,7 +495,49 @@ async function settings(v){
  $('#saveSettings').onclick=async()=>{const {error}=await db.from('profiles').update({visibility:$('#settingsVisibility').value,updated_at:new Date().toISOString()}).eq('id',user.id);$('#settingsHint').textContent=error?error.message:'Privacy settings saved.';if(!error)await loadProfile()}
 }
 async function savedPosts(v){const {data,error}=await db.from('saved_posts').select('post_id,posts:post_id(*,profiles:author_id(display_name,username,avatar_url,is_verified))').eq('user_id',user.id).order('created_at',{ascending:false});v.innerHTML='<div class="section-head"><h1>Saved posts</h1><button class="secondary" data-nav="Home">Back to Home</button></div>'+(error?'<div class="notice">'+esc(error.message)+'</div>':(data||[]).map(x=>x.posts?postHtml(x.posts):'').join('')||'<div class="panel empty">You have not saved any posts yet.</div>');bindNav();bindPostActions(v)}
-async function market(v){let {data,error}=await db.from('market_listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(40);v.innerHTML=`<div class="section-head"><h1>Market Center</h1><button class="secondary" data-nav="Home">Back to Home</button></div><div class="panel"><h3>Sell an item</h3><form id="listingForm"><input class="field" name="title" placeholder="Product name" required><input class="field" name="price" type="number" min="0" step="0.01" placeholder="Price in NGN" required><textarea class="field" name="description" placeholder="Description"></textarea>${fileInput('listingImage','image/*')}<label class="secondary filelabel" for="listingImage">Add product photo</label><button class="primary">Publish listing</button><p class="hint" id="marketHint"></p></form></div><h3>Discover products</h3><div class="market-grid">${error?esc(error.message):(data||[]).map(x=>`<article class="market-card">${x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.title)}">`:`<div style="height:145px;background:#f4f4f4;display:grid;place-items:center">Product</div>`}<div><b>${esc(x.title)}</b><p class="muted small">${esc(x.description)}</p><b>₦${Number(x.price).toLocaleString()}</b></div></article>`).join('')||'<div class="muted small">No listings yet.</div>'}</div>`;bindNav();$('#listingForm').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.currentTarget),file=$('#listingImage').files[0],hint=$('#marketHint');try{hint.textContent='Publishing…';let image_url=file?await upload(file,'market'):null,{error}=await db.from('market_listings').insert({seller_id:user.id,title:String(f.get('title')).trim(),price:Number(f.get('price')),description:String(f.get('description')||''),currency:'NGN',image_url});if(error)throw error;market(v)}catch(x){hint.textContent=x.message}}}
+async function market(v){
+ const {data:listings,error}=await db.from('market_listings').select('*,profiles:seller_id(display_name,username,avatar_url,is_verified)').eq('status','active').order('created_at',{ascending:false}).limit(40);
+ if(error){v.innerHTML='<div class="section-head"><h1>FACEAPP Store</h1><button class="secondary" data-nav="Home">Back to Home</button></div><div class="notice">'+esc(error.message)+'</div>';bindNav();return}
+ const rows=listings||[],ids=rows.map(x=>x.id);
+ if(ids.length){
+  const viewRows=ids.map(listing_id=>({listing_id,user_id:user.id}));
+  const {error:viewError}=await db.from('market_listing_views').upsert(viewRows,{onConflict:'listing_id,user_id',ignoreDuplicates:true});
+  if(viewError)console.warn('Store view tracking unavailable:',viewError.message);
+ }
+ const [viewsResult,likesResult]=ids.length?await Promise.all([
+  db.from('market_listing_views').select('listing_id,user_id').in('listing_id',ids),
+  db.from('market_listing_likes').select('listing_id,user_id').in('listing_id',ids)
+ ]):[{data:[],error:null},{data:[],error:null}];
+ const viewCounts={},likeCounts={},likedByMe=new Set();
+ (viewsResult.data||[]).forEach(x=>viewCounts[x.listing_id]=(viewCounts[x.listing_id]||0)+1);
+ (likesResult.data||[]).forEach(x=>{likeCounts[x.listing_id]=(likeCounts[x.listing_id]||0)+1;if(x.user_id===user.id)likedByMe.add(x.listing_id)});
+ v.innerHTML=`<div class="section-head"><div><h1>FACEAPP Store</h1><p class="muted small">Discover products shared by the FACEAPP community.</p></div><button class="secondary" data-nav="Home">Back to Home</button></div>
+ <div class="panel market-sell-panel"><h3>List a product</h3><form id="listingForm"><input class="field" name="title" placeholder="Product name" maxlength="100" required><input class="field" name="price" type="number" min="0" step="0.01" placeholder="Price in NGN" required><textarea class="field" name="description" placeholder="Description" maxlength="1500"></textarea>${fileInput('listingImage','image/*')}<label class="secondary filelabel" for="listingImage">Add product photo</label><button class="primary" type="submit">Publish listing</button><p class="hint" id="marketHint" aria-live="polite"></p></form></div>
+ <div class="market-discover-heading"><h2>Discover products</h2><span class="muted small">${rows.length} ${rows.length===1?'item':'items'}</span></div>
+ <div class="market-grid">${rows.map(x=>{const seller=x.profiles||{},liked=likedByMe.has(x.id);return `<article class="market-card">
+  ${x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.title)}" loading="lazy">`:`<div class="market-placeholder">FACEAPP STORE</div>`}
+  <div class="market-card-copy"><b class="market-product-title">${esc(x.title)}</b><p class="muted small market-description">${esc(x.description||'')}</p><b class="market-price">₦${Number(x.price).toLocaleString('en-NG')}</b>
+  <div class="market-seller">${avatar(seller)}<span>${esc(seller.display_name||seller.username||'FACEAPP seller')}</span>${verifiedBadge(seller)}</div>
+  <div class="market-stats"><span aria-label="${viewCounts[x.id]||0} views">◉ ${viewCounts[x.id]||0} <small>views</small></span><button type="button" class="market-like ${liked?'is-liked':''}" data-market-like="${esc(x.id)}" aria-pressed="${liked}" aria-label="${liked?'Unlike':'Like'} ${esc(x.title)}">♥ <span>${likeCounts[x.id]||0}</span> <small>likes</small></button></div>
+  </div></article>`}).join('')||'<div class="panel empty market-empty">No products have been listed yet. Be the first to add one.</div>'}</div>`;
+ bindNav();
+ v.querySelectorAll('[data-market-like]').forEach(button=>button.onclick=async()=>{
+  const listingId=button.dataset.marketLike;button.disabled=true;
+  const action=button.getAttribute('aria-pressed')==='true'
+   ?db.from('market_listing_likes').delete().eq('listing_id',listingId).eq('user_id',user.id)
+   :db.from('market_listing_likes').insert({listing_id:listingId,user_id:user.id});
+  const {error:likeError}=await action;
+  if(likeError){button.disabled=false;const hint=document.createElement('p');hint.className='hint market-inline-error';hint.textContent=likeError.message;button.closest('.market-card-copy')?.appendChild(hint);return}
+  await market(v);
+ });
+ $('#listingForm').onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.currentTarget),file=$('#listingImage').files[0],hint=$('#marketHint'),submit=e.currentTarget.querySelector('button[type="submit']");
+  try{submit.disabled=true;hint.textContent='Publishing your product…';const image_url=file?await upload(file,'market'):null;
+   const {error:insertError}=await db.from('market_listings').insert({seller_id:user.id,title:String(f.get('title')).trim(),price:Number(f.get('price')),description:String(f.get('description')||''),currency:'NGN',image_url});
+   if(insertError)throw insertError;await market(v);
+  }catch(x){hint.textContent=x.message||'Could not publish this product.';submit.disabled=false}
+ };
+}
 async function notifications(v){let {data,error}=await db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);v.innerHTML='<h1>Notifications</h1><div class="panel">'+(error?esc(error.message):(data||[]).map(n=>'<div class="person '+(n.read_at?'':'unread')+'"><div class="grow"><b>'+esc(n.body||n.kind)+'</b><div class="muted small">'+new Date(n.created_at).toLocaleString()+'</div></div>'+(n.read_at?'':'<button class="secondary" data-read="'+n.id+'">Mark read</button>')+'</div>').join('')||'<div class="empty">No notifications.</div>')+'</div>';document.querySelectorAll('[data-read]').forEach(b=>b.onclick=async()=>{await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.read);notifications(v)})}
 let reelRows=[],reelOffset=0,reelLoading=false,reelHasMore=true,reelStartPostId=null;
 async function openReelsAt(postId){reelStartPostId=postId;section='Reels';persistSection();render()}
