@@ -126,6 +126,17 @@
     await mountVerificationPanel(document.getElementById('accountPanel'));
   }
 
+  // Preserve the verification screen while Android's system document picker is open.
+  document.addEventListener('click', event => {
+    if (event.target?.id === 'verifyDocument') nativeFilePickerOpen = true;
+  }, true);
+  document.addEventListener('change', event => {
+    if (event.target?.id === 'verifyDocument') nativeFilePickerOpen = false;
+  }, true);
+  window.addEventListener('focus', () => {
+    if (nativeFilePickerOpen) setTimeout(() => { nativeFilePickerOpen = false; }, 700);
+  });
+
   document.addEventListener('submit', async event => {
     if (event.target?.id !== 'verificationApplicationForm') return;
     event.preventDefault();
