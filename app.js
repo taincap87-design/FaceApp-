@@ -48,6 +48,7 @@ function persistSection(){if(!user)return;try{localStorage.setItem(SECTION_KEY+u
 const APP_PAGES=['Home','Friends','Reels','Messages','Notifications','Menu','Stories','Market Center','Saved posts','Settings','Communities','Search','Profile'];
 let profileReturnSection='Home';
 let appHistoryReady=false;
+let nativeFilePickerOpen=false;
 function initAppHistory(){
  if(appHistoryReady)return;
  const state={...(history.state||{}),faceapp:true,section};
@@ -62,6 +63,7 @@ function navigateTo(page){
 }
 window.addEventListener('popstate',event=>{
  if(!user)return;
+ if(nativeFilePickerOpen){history.pushState({faceapp:true,section},'',location.href);return;}
  if(event.state?.faceapp&&APP_PAGES.includes(event.state.section)){
   section=event.state.section;persistSection();render();
  }else{
