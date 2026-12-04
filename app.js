@@ -577,11 +577,18 @@ async function messages(v){
   bindLongPress(btn,()=>openChat(btn.dataset.chat,true));
  });
 }
+function showInlineActionMessage(message,tone='info'){
+ let toast=document.getElementById('faceapp-action-toast');
+ if(!toast){toast=document.createElement('div');toast.id='faceapp-action-toast';toast.className='faceapp-action-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast)}
+ toast.textContent=message;toast.dataset.tone=tone;toast.hidden=false;
+ clearTimeout(window.faceappActionToastTimer);
+ window.faceappActionToastTimer=setTimeout(()=>{toast.hidden=true},3200);
+}
 async function blockChatUser(conversationId,person){
  if(!confirm('Block '+(person.display_name||person.username||'this person')+'? They will disappear from your DMs and neither of you will be able to send direct messages to the other.'))return;
  const {error}=await db.from('user_blocks').insert({blocker_id:user.id,blocked_id:person.id});
  // A duplicate block already exists; treat it as success instead of attempting an RLS-protected UPDATE.
- if(error&&error.code!=='23505'){alert('Could not block this person: '+error.message);return}
+ if(error&&error.code!=='23505'){showInlineActionMessage('Could not block this person. Please try again.','error');return}
  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;
  // Remove every direct thread with this person from the blocker's inbox, including older duplicate threads.
  const {data:mine,error:mineError}=await db.from('conversation_members').select('conversation_id').eq('user_id',user.id);
@@ -599,7 +606,7 @@ async function blockChatUser(conversationId,person){
   }
  }
  const {error:leaveError}=await db.from('conversation_members').delete().eq('user_id',user.id).in('conversation_id',removeIds);
- if(leaveError)alert('The user was blocked, but some DM threads could not be hidden: '+leaveError.message);
+ if(leaveError)showInlineActionMessage('The user was blocked, but some DM threads could not be hidden.','error');else showInlineActionMessage('User blocked. They can no longer message you.','success');
  await messages($('#view'));
 }
 async function reportChatSpam(conversationId,person){
