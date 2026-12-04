@@ -312,3 +312,10 @@ body{background:#050505;color:#f5f5f5}
 
 /* Plus-first post composer and pre-post media editor */
 .compose-choice-wrap{position:relative;margin-top:10px}.add-media-button{width:38px;height:38px;border:1px solid #263b56;border-radius:50%;background:#101a29;color:#55a2ff;font-size:27px;line-height:1;display:grid;place-items:center}.add-media-button:hover{background:#172941}.post-choice-menu{position:absolute;z-index:12;left:0;top:44px;width:min(290px,calc(100vw - 64px));padding:7px;background:#101722;border:1px solid #2a3b50;border-radius:13px;box-shadow:0 12px 35px #0008}.post-choice-menu button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:11px;border:0;border-radius:9px;background:transparent;color:#eaf2ff;font-size:19px}.post-choice-menu button:hover{background:#1b2b40}.post-choice-menu button span{display:grid;gap:3px}.post-choice-menu b{font-size:13px}.post-choice-menu small{font-size:11px;color:#9eafc5}.media-editor{margin-top:12px;padding:12px;border:1px solid #2b4059;border-radius:12px;background:#0b111b;color:#eef5ff}.media-editor-heading{display:flex;align-items:center;justify-content:space-between}.media-editor-preview{display:grid;place-items:center;min-height:110px;max-height:360px;overflow:hidden;margin:10px 0;border-radius:9px;background:#05080d}.media-editor-preview img,.media-editor-preview video{max-width:100%;max-height:340px;object-fit:contain}.media-editor-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.media-editor-tools .select{min-width:145px;background:#101a29;color:#eef5ff;border-color:#334963}.media-editor .secondary{background:#17263a;color:#eef5ff;border-color:#334963}
+
+/* Home creation entry: replace the always-visible composer with one top-right plus */
+.home-create-wrap{position:relative;display:flex;align-items:center;flex:0 0 auto}
+.home-create-button{width:42px;height:42px;font-size:30px;border:1px solid #1877f2;background:#0c1726;color:#fff;box-shadow:0 0 0 3px #1877f222}
+.home-create-button:hover{background:#142b46}
+.home-create-wrap .post-choice-menu{left:auto;right:0;top:50px}
+#composer.hidden{display:none!important}
