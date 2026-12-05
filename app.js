@@ -592,7 +592,7 @@ async function market(v){
   await market(v);
  });
  $('#listingForm').onsubmit=async e=>{
-  e.preventDefault();const f=new FormData(e.currentTarget),file=$('#listingImage').files[0],hint=$('#marketHint'),submit=e.currentTarget.querySelector('button[type="submit"]");
+  e.preventDefault();const f=new FormData(e.currentTarget),file=$('#listingImage').files[0],hint=$('#marketHint'),submit=e.currentTarget.querySelector("button[type=submit]");
   try{submit.disabled=true;hint.textContent='Publishing your product…';const image_url=file?await upload(file,'market'):null;
    const {error:insertError}=await db.from('market_listings').insert({seller_id:user.id,title:String(f.get('title')).trim(),price:Number(f.get('price')),description:String(f.get('description')||''),currency:'NGN',image_url});
    if(insertError)throw insertError;await market(v);
