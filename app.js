@@ -599,8 +599,49 @@ async function market(v){
   }catch(x){hint.textContent=x.message||'Could not publish this product.';submit.disabled=false}
  };
 }
-async function notifications(v){let {data,error}=await db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);v.innerHTML='<h1>Notifications</h1><div class="panel">'+(error?esc(error.message):(data||[]).map(n=>'<div class="person '+(n.read_at?'':'unread')+'"><div class="grow"><b>'+esc(n.body||n.kind)+'</b><div class="muted small">'+new Date(n.created_at).toLocaleString()+'</div></div>'+(n.read_at?'':'<button class="secondary" data-read="'+n.id+'">Mark read</button>')+'</div>').join('')||'<div class="empty">No notifications.</div>')+'</div>';document.querySelectorAll('[data-read]').forEach(b=>b.onclick=async()=>{await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.read);notifications(v)})}
-let reelRows=[],reelOffset=0,reelLoading=false,reelHasMore=true,reelStartPostId=null;
+async function openNotificationTarget(n){
+ const kind=String(n.kind||'').toLowerCase(),id=n.entity_id||n.post_id||n.story_id||null;
+ await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',n.id).eq('user_id',user.id);
+ refreshNavBadges();
+ if(kind.includes('message')&&id){await openChat(id);return}
+ if(kind.includes('friend')||kind.includes('request')){
+  if(id){const {data:request}=await db.from('friend_requests').select('sender_id,receiver_id').eq('id',id).maybeSingle();const personId=request?(request.sender_id===user.id?request.receiver_id:request.sender_id):id;if(personId){await openMemberProfile(personId);return}}
+  navigateTo('Friends');return;
+ }
+ if(kind.includes('story')&&id){
+  const {data:story}=await db.from('stories').select('*,profiles:user_id(display_name,username,avatar_url)').eq('id',id).maybeSingle();
+  if(story){openStoryViewer([story],0);return}
+  navigateTo('Stories');return;
+ }
+ if(kind.includes('reel')&&id){openReelsAt(id);return}
+ if(id){
+  const {data:post}=await db.from('posts').select('id,author_id').eq('id',id).maybeSingle();
+  if(post){
+   navigateTo('Home');
+   setTimeout(async()=>{
+    let card=document.querySelector('[data-post="'+post.id+'"]');
+    if(!card){await openMemberProfile(post.author_id);card=document.querySelector('[data-post="'+post.id+'"]')}
+    if(card){card.scrollIntoView({behavior:'smooth',block:'center'});card.classList.add('notification-target-highlight');setTimeout(()=>card.classList.remove('notification-target-highlight'),2400)}
+    if(kind.includes('comment')&&card)openComments(post.id,card);
+   },250);
+   return;
+  }
+  const {data:person}=await db.from('profiles').select('id').eq('id',id).maybeSingle();
+  if(person){await openMemberProfile(person.id);return}
+ }
+ if(kind.includes('friend'))navigateTo('Friends');
+ else if(kind.includes('message'))navigateTo('Messages');
+ else navigateTo('Notifications');
+}
+async function notifications(v){
+ const {data,error}=await db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
+ if(error){v.innerHTML='<h1>Notifications</h1><div class="notice">'+esc(error.message)+'</div>';return}
+ const rows=data||[],unread=rows.filter(n=>!n.read_at).length;
+ v.innerHTML='<section class="notifications-page"><div class="notifications-heading"><div><h1>Notifications</h1><p class="muted small">'+(unread?unread+' unread notification'+(unread===1?'':'s'):'You are all caught up')+'</p></div>'+(unread?'<button type="button" class="secondary" id="markAllNotificationsRead">Mark all read</button>':'')+'</div><div class="panel notifications-list">'+(rows.map(n=>'<button type="button" class="notification-row '+(n.read_at?'is-read':'is-unread')+'" data-notification-id="'+esc(n.id)+'"><span class="notification-symbol" aria-hidden="true">'+(String(n.kind||'').toLowerCase().includes('message')?'✉':String(n.kind||'').toLowerCase().includes('friend')?'♙':String(n.kind||'').toLowerCase().includes('story')?'◉':String(n.kind||'').toLowerCase().includes('comment')?'▤':'♡')+'</span><span class="notification-copy"><b>'+(esc(n.body||n.kind||'New notification'))+'</b><small>'+new Date(n.created_at).toLocaleString()+'</small></span><span class="notification-chevron" aria-hidden="true">›</span></button>').join('')||'<div class="empty">No notifications yet.</div>')+'</div></section>';
+ v.querySelectorAll('[data-notification-id]').forEach(row=>row.addEventListener('click',()=>{const n=rows.find(x=>x.id===row.dataset.notificationId);if(n)openNotificationTarget(n)}));
+ const all=v.querySelector('#markAllNotificationsRead');
+ if(all)all.onclick=async()=>{const {error:readError}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('user_id',user.id).is('read_at',null);if(readError){showInlineActionMessage(readError.message);return}await notifications(v);refreshNavBadges()};
+}let reelRows=[],reelOffset=0,reelLoading=false,reelHasMore=true,reelStartPostId=null;
 async function openReelsAt(postId){reelStartPostId=postId;section='Reels';persistSection();render()}
 function reelCard(p){return '<article class="reel-view" data-reel="'+p.id+'" data-post-author="'+p.author_id+'"><video class="reel-video" src="'+esc(p.media_url)+'" playsinline loop muted preload="metadata"></video><div class="reel-shade"></div><div class="reel-top"><button type="button" class="reel-back" id="reelBack">‹</button><b>Reels</b><span>FACEAPP</span></div><div class="reel-side-actions"><button type="button" data-like="'+p.id+'" aria-pressed="'+((p.reactions||[]).some(r=>r.user_id===user.id))+'">'+((p.reactions||[]).some(r=>r.user_id===user.id)?'♥<small>Liked</small>':'♡<small>Like</small>')+'</button><button type="button" data-comment="'+p.id+'">◯<small>Comment '+(p.comments?.[0]?.count||0)+'</small></button><button type="button" data-share="'+p.id+'">↗<small>Share</small></button><button type="button" data-save="'+p.id+'">▢<small>Save</small></button></div><div class="reel-details"><div class="reel-author">'+avatar(p.profiles)+'<span><b>'+esc(p.profiles?.display_name||'FACEAPP member')+' '+verifiedBadge(p.profiles)+'</b><small>@'+esc(p.profiles?.username||'member')+'</small></span></div><p>'+esc(p.body||'')+'</p><div class="reel-audio">♫ Original audio</div></div><div class="reel-comments comments-area hidden" id="comments-'+p.id+'"></div></article>'}
 async function fetchReelsPage(){if(reelLoading||!reelHasMore)return;reelLoading=true;const start=reelOffset;const {data,error}=await db.from('posts').select('*,profiles:author_id(display_name,username,avatar_url,is_verified),comments:comments(count)').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).range(start,start+19);reelLoading=false;if(error)throw error;const rows=data||[];reelRows.push(...rows);reelOffset+=rows.length;reelHasMore=rows.length===20;return rows}
