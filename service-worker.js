@@ -1,4 +1,4 @@
-const CACHE_NAME = "faceapp-shell-v9";
+const CACHE_NAME = "faceapp-shell-v10";
 const BASE = new URL(".", self.registration.scope).pathname;
 const APP_SHELL = ["", "index.html", "styles.css", "app.js", "mobile/assets/faceapp-icon.png"].map((path) => BASE + path);
 
