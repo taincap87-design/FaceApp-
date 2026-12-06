@@ -81,8 +81,15 @@ function setupGlobalMessageAlerts(){
   }).subscribe();
 }
 const SECTION_KEY='faceapp:last-section:';
-function restoreSection(){if(!user)return;try{const saved=localStorage.getItem(SECTION_KEY+user.id);const allowed=['Home','Friends','Reels','Messages','Notifications','Menu','Stories','Market Center','Saved posts','Settings','Communities','Search','Profile','Groups','Pages','Meta AI','Birthdays','Events','Mobile Center','Instagram Lite'];if(allowed.includes(saved))section=saved}catch(e){}}
+const BACKGROUND_KEY='faceapp:last-background:';
+const RETURN_HOME_AFTER=5*60*1000;
+function restoreSection(){if(!user)return;try{const saved=localStorage.getItem(SECTION_KEY+user.id);const backgroundAt=Number(localStorage.getItem(BACKGROUND_KEY+user.id)||0);const returningAfterIdle=backgroundAt>0&&(Date.now()-backgroundAt)>=RETURN_HOME_AFTER;const allowed=['Home','Friends','Reels','Messages','Notifications','Menu','Stories','Market Center','Saved posts','Settings','Communities','Search','Profile','Groups','Pages','Meta AI','Birthdays','Events','Mobile Center','Instagram Lite'];section=returningAfterIdle?'Home':(allowed.includes(saved)?saved:'Home');if(returningAfterIdle){localStorage.setItem(SECTION_KEY+user.id,'Home');localStorage.removeItem(BACKGROUND_KEY+user.id)}}catch(e){section='Home'}}
 function persistSection(){if(!user)return;try{localStorage.setItem(SECTION_KEY+user.id,section)}catch(e){}}
+function markFaceAppBackgrounded(){if(!user)return;try{localStorage.setItem(BACKGROUND_KEY+user.id,String(Date.now()))}catch(e){}}
+function handleFaceAppForeground(){if(!user)return;try{const key=BACKGROUND_KEY+user.id;const backgroundAt=Number(localStorage.getItem(key)||0);if(backgroundAt&&Date.now()-backgroundAt>=RETURN_HOME_AFTER){localStorage.removeItem(key);section='Home';persistSection();render();return}if(backgroundAt)localStorage.removeItem(key)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')markFaceAppBackgrounded();else handleFaceAppForeground()});
+window.addEventListener('pagehide',markFaceAppBackgrounded);
+window.addEventListener('pageshow',event=>{if(event.persisted)handleFaceAppForeground()});
 const APP_PAGES=['Home','Friends','Reels','Messages','Notifications','Menu','Stories','Market Center','Saved posts','Settings','Communities','Search','Profile','Groups','Pages','Meta AI','Birthdays','Events','Mobile Center','Instagram Lite'];
 let profileReturnSection='Home';
 let appHistoryReady=false;
