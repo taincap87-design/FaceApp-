@@ -326,7 +326,10 @@ async function sharePost(id){
  };
  send.onclick=async()=>{
   if(!chosen.size)return;send.disabled=true;send.textContent='Sending…';hint.textContent='Sending post to selected people…';
-  const content='Shared a post with you on FACEAPP: '+url;
+  const {data:sharedPost,error:postError}=await db.from('posts').select('id,author_id,body,media_url,media_type,created_at,profiles:author_id(display_name,username,avatar_url,is_verified)').eq('id',id).maybeSingle();
+  if(postError||!sharedPost){hint.textContent='Could not load this post to share: '+(postError?.message||'Post not found.');send.disabled=false;send.textContent='Send post';return}
+  const shareSnapshot={id:sharedPost.id,author_id:sharedPost.author_id,author_name:sharedPost.profiles?.display_name||sharedPost.profiles?.username||'FACEAPP member',author_username:sharedPost.profiles?.username||'member',author_avatar:sharedPost.profiles?.avatar_url||'',author_verified:!!sharedPost.profiles?.is_verified,body:sharedPost.body||'',media_url:sharedPost.media_url||'',media_type:sharedPost.media_type||'',created_at:sharedPost.created_at};
+  const content='FACEAPP_POST_SHARE::'+encodeURIComponent(JSON.stringify(shareSnapshot));
   let sent=0,failures=[];
   for(const person of chosen.values()){try{const conversationId=await openDirectConversation(person.id);const {error}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:content});if(error)throw error;sent++}catch(error){failures.push((person.display_name||person.username||'User')+': '+error.message)}}
   if(sent){postFeedback(id,'Post sent to '+sent+' '+(sent===1?'person.':'people.'));hint.textContent=failures.length?'Sent to '+sent+'. Some could not be sent: '+failures.join('; '):'Sent successfully to '+sent+' '+(sent===1?'person.':'people.');if(!failures.length)setTimeout(close,800)}
@@ -821,6 +824,7 @@ async function openChat(id,openOptions=false){
 }
 function bindChatMessageActions(container){
  if(!container)return;
+ container.querySelectorAll('[data-open-shared-post]').forEach(button=>{button.onclick=async()=>{const postId=button.dataset.openSharedPost;section='Home';await loadSection();setTimeout(()=>{const target=document.querySelector('[data-post="'+postId+'"]');if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('post-notification-highlight');setTimeout(()=>target.classList.remove('post-notification-highlight'),2200)}else showInlineActionMessage('This post may no longer be available in your feed.')},350)}});
  container.querySelectorAll('.chat-bubble.mine:not([data-longpress-bound])').forEach(bubble=>{
   bubble.dataset.longpressBound='1';
   bindLongPress(bubble,async()=>{
@@ -842,6 +846,15 @@ function messageHtml(m,seen=false,senderProfile=null){
   const label=m.sender_id===user.id?'You replied to '+ownerName+'’s story':senderName+' replied to your story';
   const preview=kind==='video'?'<video class="story-reply-media" src="'+esc(url)+'" muted playsinline preload="metadata"></video>':'<img class="story-reply-media" src="'+esc(url)+'" alt="Story preview" loading="lazy">';
   content='<div class="story-reply-card"><div class="story-reply-label">↶ '+esc(label)+'</div>'+preview+'<div class="story-reply-text">'+esc(reply)+'</div></div>';
+ }else if(String(m.body||'').startsWith('FACEAPP_POST_SHARE::')){
+  let post=null;try{post=JSON.parse(decodeURIComponent(String(m.body).slice('FACEAPP_POST_SHARE::'.length)))}catch(e){}
+  if(post){
+   const senderName=senderProfile?.display_name||senderProfile?.username||'A friend';
+   const label=m.sender_id===user.id?'You shared a post':senderName+' shared a post with you';
+   const author='<div class="shared-post-author">'+(post.author_avatar?'<img src="'+esc(post.author_avatar)+'" alt="">': '<span class="shared-post-avatar">f</span>')+'<span><b>'+esc(post.author_name||'FACEAPP member')+'</b><small>@'+esc(post.author_username||'member')+'</small></span></div>';
+   const media=post.media_url?(post.media_type==='video'?'<video class="shared-post-media" src="'+esc(post.media_url)+'" muted playsinline preload="metadata"></video>':'<img class="shared-post-media" src="'+esc(post.media_url)+'" alt="Shared post image" loading="lazy">'):'';
+   content='<button type="button" class="shared-post-card" data-open-shared-post="'+esc(post.id)+'"><span class="shared-post-label">↗ '+esc(label)+'</span>'+author+(post.body?'<span class="shared-post-excerpt">'+esc(post.body)+'</span>':'')+media+'<span class="shared-post-open">View post on FACEAPP</span></button>';
+  }else content='<div>Shared a post on FACEAPP</div>';
  }else content='<div>'+esc(m.body||'')+'</div>';
  return '<div class="chat-bubble '+(m.sender_id===user.id?'mine':'')+'" data-message="'+m.id+'">'+content+'<small class="message-meta"><time>'+new Date(m.created_at).toLocaleTimeString()+'</time>'+(m.sender_id===user.id?'<span class="message-seen-status">'+(seen?'Seen':'Sent')+'</span>':'')+'</small></div>';
 }
