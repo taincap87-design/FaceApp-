@@ -421,7 +421,7 @@ function openStoryViewer(items,index){
   if(!isOwner){
    const reply=document.createElement('form');reply.className='story-reply-form';reply.innerHTML='<input class="field" name="reply" maxlength="2000" placeholder="Reply to story…" autocomplete="off" required><button type="submit" aria-label="Send story reply">➤</button>';
    layer.appendChild(reply);
-   reply.onsubmit=async event=>{event.preventDefault();const input=reply.querySelector('input'),body=String(input.value||'').trim();if(!body)return;const send=reply.querySelector('button');send.disabled=true;send.textContent='…';try{const conversationId=await openDirectConversation(s.user_id);const messageBody='FACEAPP_STORY_REPLY::'+(s.media_type==='video'?'video':'image')+'::'+s.media_url+'\n'+body;const {error:sendError}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:messageBody});if(sendError)throw sendError;input.value='';close();await openChat(conversationId)}catch(error){send.disabled=false;send.textContent='➤';showInlineActionMessage('Could not send story reply: '+error.message)}};
+   reply.onsubmit=async event=>{event.preventDefault();const input=reply.querySelector('input'),body=String(input.value||'').trim();if(!body)return;const send=reply.querySelector('button');send.disabled=true;send.textContent='…';try{const conversationId=await openDirectConversation(s.user_id);const storyOwnerName=s.profiles?.display_name||s.profiles?.username||'their';const messageBody='FACEAPP_STORY_REPLY::'+(s.media_type==='video'?'video':'image')+'::'+s.media_url+'::'+encodeURIComponent(storyOwnerName)+'\n'+body;const {error:sendError}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:messageBody});if(sendError)throw sendError;input.value='';close();await openChat(conversationId)}catch(error){send.disabled=false;send.textContent='➤';showInlineActionMessage('Could not send story reply: '+error.message)}};
   }
   const likeButton=layer.querySelector('#storyLikeButton');likeButton.onclick=async()=>{likeButton.disabled=true;const result=liked?await db.from('story_likes').delete().eq('story_id',s.id).eq('user_id',user.id):await db.from('story_likes').insert({story_id:s.id,user_id:user.id});if(result.error){likeButton.disabled=false;showInlineActionMessage('Could not update story like: '+result.error.message);return}show()};
   const viewersButton=layer.querySelector('#storyViewersButton');if(viewersButton)viewersButton.onclick=()=>layer.querySelector('#storyViewersPanel').classList.toggle('hidden');
@@ -803,7 +803,7 @@ async function openChat(id,openOptions=false){
  const sentIds=chatRows.filter(m=>m.sender_id===user.id).map(m=>m.id);
  let seenMessageIds=new Set();
  if(sentIds.length){const {data:seenRows}=await db.from('message_receipts').select('message_id').in('message_id',sentIds);seenMessageIds=new Set((seenRows||[]).map(x=>x.message_id))}
- view.innerHTML='<section class="dm-screen"><header class="dm-topbar"><button class="dm-back" id="dmBack" type="button" aria-label="Back to messages">‹</button><div class="dm-top-identity">'+headerIdentity+'<h3>'+esc(isGroup?(title||'Group chat'):(primary?.username?'@'+primary.username:(primary?.display_name||'Member')))+'</h3></div><div class="dm-menu-wrap"><button class="dm-menu-trigger" id="dmMenuTrigger" type="button" aria-label="Conversation options" aria-expanded="false">⋮</button><div class="dm-menu hidden" id="dmMenu"><button type="button" data-dm-action="delete">Delete conversation</button>'+(isGroup?'':'<button type="button" data-dm-action="block">Block user</button><button type="button" data-dm-action="report">Report spam</button>')+'</div></div></header><div class="dm-chat-messages" id="chatMessages">'+chatRows.map(m=>messageHtml(m,seenMessageIds.has(m.id))).join('')+'</div><form class="dm-chat-send" id="chatSend"><input class="field" name="body" autocomplete="off" placeholder="Message…" required><button class="primary" aria-label="Send message">Send</button></form></section>';
+ view.innerHTML='<section class="dm-screen"><header class="dm-topbar"><button class="dm-back" id="dmBack" type="button" aria-label="Back to messages">‹</button><div class="dm-top-identity">'+headerIdentity+'<h3>'+esc(isGroup?(title||'Group chat'):(primary?.username?'@'+primary.username:(primary?.display_name||'Member')))+'</h3></div><div class="dm-menu-wrap"><button class="dm-menu-trigger" id="dmMenuTrigger" type="button" aria-label="Conversation options" aria-expanded="false">⋮</button><div class="dm-menu hidden" id="dmMenu"><button type="button" data-dm-action="delete">Delete conversation</button>'+(isGroup?'':'<button type="button" data-dm-action="block">Block user</button><button type="button" data-dm-action="report">Report spam</button>')+'</div></div></header><div class="dm-chat-messages" id="chatMessages">'+chatRows.map(m=>messageHtml(m,seenMessageIds.has(m.id),people.find(p=>p.id===m.sender_id)||null)).join('')+'</div><form class="dm-chat-send" id="chatSend"><input class="field" name="body" autocomplete="off" placeholder="Message…" required><button class="primary" aria-label="Send message">Send</button></form></section>';
  $('#dmBack').onclick=()=>{if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;messages($('#view'))};
  const profileBtn=$('#dmPersonProfile');if(profileBtn&&primary)profileBtn.onclick=()=>openMemberProfile(primary.id,false);
  const menuButton=$('#dmMenuTrigger'),menu=$('#dmMenu');
@@ -831,13 +831,16 @@ function bindChatMessageActions(container){
   });
  });
 }
-function messageHtml(m,seen=false){
- const storyReply=String(m.body||'').match(/^FACEAPP_STORY_REPLY::(image|video)::([^\\n]+)\\n([\\s\\S]*)$/);
+function messageHtml(m,seen=false,senderProfile=null){
+ const storyReply=String(m.body||'').match(/^FACEAPP_STORY_REPLY::(image|video)::([^\\n:]+)(?:::(.*))?\\n([\\s\\S]*)$/);
  let content;
  if(storyReply){
-  const [,kind,url,reply]=storyReply;
+  const [,kind,url,encodedOwnerName,reply]=storyReply;
+  let ownerName='their';try{if(encodedOwnerName)ownerName=decodeURIComponent(encodedOwnerName)}catch(e){}
+  const senderName=senderProfile?.display_name||senderProfile?.username||'A friend';
+  const label=m.sender_id===user.id?'You replied to '+ownerName+'’s story':senderName+' replied to your story';
   const preview=kind==='video'?'<video class="story-reply-media" src="'+esc(url)+'" muted playsinline preload="metadata"></video>':'<img class="story-reply-media" src="'+esc(url)+'" alt="Story preview" loading="lazy">';
-  content='<div class="story-reply-card"><div class="story-reply-label">↪ Replied to your story</div>'+preview+'<div class="story-reply-text">'+esc(reply)+'</div></div>';
+  content='<div class="story-reply-card"><div class="story-reply-label">↶ '+esc(label)+'</div>'+preview+'<div class="story-reply-text">'+esc(reply)+'</div></div>';
  }else content='<div>'+esc(m.body||'')+'</div>';
  return '<div class="chat-bubble '+(m.sender_id===user.id?'mine':'')+'" data-message="'+m.id+'">'+content+'<small class="message-meta"><time>'+new Date(m.created_at).toLocaleTimeString()+'</time>'+(m.sender_id===user.id?'<span class="message-seen-status">'+(seen?'Seen':'Sent')+'</span>':'')+'</small></div>';
 }
