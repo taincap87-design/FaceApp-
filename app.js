@@ -957,9 +957,9 @@ async function applyAuthSession(session,eventName='INITIAL_SESSION'){
  startupSession=session||null;authStateInitialized=true;user=session?.user||null;
  try{
   if(user){
-   // Keep the current screen when Android returns from the media picker.
-   if(eventName==='SIGNED_IN'&&previousUserId!==user.id){section='Home';try{localStorage.setItem(SECTION_KEY+user.id,'Home')}catch(e){}appHistoryReady=false}
-   else restoreSection();
+   // Restore the last visited section on reload and auth refresh.
+   // Fall back to Home only when this account has no saved section.
+   restoreSection();
    initAppHistory();await loadProfile();
   }else{section='Home';appHistoryReady=false;profile=null;profileSetupRequired=false}
   render();
