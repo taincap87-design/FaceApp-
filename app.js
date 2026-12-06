@@ -817,7 +817,7 @@ async function openChat(id,openOptions=false){
  $('#chatSend').onsubmit=async e=>{e.preventDefault();const body=String(new FormData(e.currentTarget).get('body')||'').trim();if(!body)return;const input=e.currentTarget.querySelector('input');input.value='';if(primary){const {data:blocked,error:blockError}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',primary.id).maybeSingle();if(blockError){showInlineActionMessage(blockError.message);input.value=body;return}if(blocked){showInlineActionMessage('You blocked this person. Unblock them before sending messages.');input.value=body;return}}const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});if(error){showInlineActionMessage(error.message);input.value=body}else{await markConversationNotificationsRead(id)}};
  bindChatMessageActions($('#chatMessages'));
  if(chatChannel)db.removeChannel(chatChannel);
- chatChannel=db.channel('web-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},async payload=>{if(activeChat!==id)return;const list=$('#chatMessages');if(list&&!list.querySelector('[data-message="'+payload.new.id+'"]')){list.insertAdjacentHTML('beforeend',messageHtml(payload.new,false));bindChatMessageActions(list);list.scrollTop=list.scrollHeight}if(payload.new.sender_id!==user.id){await markConversationNotificationsRead(id);await markMessageSeen(payload.new)}else{const bubble=list?.querySelector('[data-message="'+payload.new.id+'"] .message-seen-status');if(bubble)bubble.textContent='Sent'}}).on('postgres_changes',{event:'INSERT',schema:'public',table:'message_receipts'},payload=>{const receipt=payload.new||{};if(activeChat===id)refreshSentMessageSeen(receipt.message_id)}).subscribe();
+ chatChannel=db.channel('web-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},async payload=>{if(activeChat!==id)return;const list=$('#chatMessages');if(list&&!list.querySelector('[data-message="'+payload.new.id+'"]')){list.insertAdjacentHTML('beforeend',messageHtml(payload.new,false));bindChatMessageActions(list);list.scrollTop=list.scrollHeight}if(payload.new.sender_id!==user.id){await markConversationNotificationsRead(id);await markMessageSeen(payload.new)}else{const bubble=list?.querySelector('[data-message="'+payload.new.id+'"] .message-seen-status');if(bubble)bubble.textContent='Sent'}}).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{if(activeChat!==id)return;const messageId=payload.old?.id;if(messageId)document.querySelector('[data-message=\"'+messageId+'\"]')?.remove()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'message_receipts'},payload=>{const receipt=payload.new||{};if(activeChat===id)refreshSentMessageSeen(receipt.message_id)}).subscribe();
 }
 function bindChatMessageActions(container){
  if(!container)return;
@@ -825,9 +825,10 @@ function bindChatMessageActions(container){
   bubble.dataset.longpressBound='1';
   bindLongPress(bubble,async()=>{
    if(!confirm('Delete this message? It will be removed from the conversation for everyone.'))return;
-   const {error}=await db.from('messages').delete().eq('id',bubble.dataset.message).eq('sender_id',user.id);
+   const {data:deleted,error}=await db.from('messages').delete().eq('id',bubble.dataset.message).eq('sender_id',user.id).select('id').maybeSingle();
    if(error){showInlineActionMessage('Could not delete message: '+error.message);return}
-   bubble.remove();
+   if(!deleted){showInlineActionMessage('Message was not deleted. Refresh the conversation and try again.');return}
+   bubble.remove();showInlineActionMessage('Message deleted for everyone.','success');
   });
  });
 }
