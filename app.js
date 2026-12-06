@@ -802,6 +802,7 @@ async function openChat(id,openOptions=false){
  const primary=others[0]||people[0]||null;
  const headerIdentity=isGroup?'<div class="dm-group-people">'+identity+'</div>':(primary?'<button class="dm-person-link" id="dmPersonProfile" type="button">'+avatar(primary)+'<span><b>'+esc(primary.display_name||primary.username||'FaceApp member')+'</b><small>@'+esc(primary.username||'member')+'</small></span></button>':'');
  const chatRows=data||[];
+ window.__faceappChatMessages=chatRows;
  await markIncomingMessagesSeen(chatRows);
  const sentIds=chatRows.filter(m=>m.sender_id===user.id).map(m=>m.id);
  let seenMessageIds=new Set();
@@ -822,18 +823,45 @@ async function openChat(id,openOptions=false){
  if(chatChannel)db.removeChannel(chatChannel);
  chatChannel=db.channel('web-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},async payload=>{if(activeChat!==id)return;const list=$('#chatMessages');if(list&&!list.querySelector('[data-message="'+payload.new.id+'"]')){list.insertAdjacentHTML('beforeend',messageHtml(payload.new,false));bindChatMessageActions(list);list.scrollTop=list.scrollHeight}if(payload.new.sender_id!==user.id){await markConversationNotificationsRead(id);await markMessageSeen(payload.new)}else{const bubble=list?.querySelector('[data-message="'+payload.new.id+'"] .message-seen-status');if(bubble)bubble.textContent='Sent'}}).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},payload=>{if(activeChat!==id)return;const messageId=payload.old?.id;if(messageId)document.querySelector('[data-message=\"'+messageId+'\"]')?.remove()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'message_receipts'},payload=>{const receipt=payload.new||{};if(activeChat===id)refreshSentMessageSeen(receipt.message_id)}).subscribe();
 }
+function showMessageActionSheet(message,bubble){
+ const old=document.querySelector('.faceapp-message-actions-overlay');if(old)old.remove();
+ const own=message.sender_id===user.id;
+ const layer=document.createElement('div');layer.className='faceapp-message-actions-overlay';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label','Message options');
+ layer.innerHTML='<section class="faceapp-message-actions"><div class="faceapp-message-actions-handle"></div><h3>Message options</h3><button type="button" data-message-action="copy">Copy</button><button type="button" data-message-action="share">Share to friends</button>'+(own?'<button type="button" class="danger" data-message-action="delete">Delete</button>':'')+'<button type="button" data-message-action="close">Cancel</button></section>';
+ document.body.appendChild(layer);
+ const close=()=>layer.remove();layer.addEventListener('click',e=>{if(e.target===layer)close()});
+ layer.querySelector('[data-message-action="close"]').onclick=close;
+ layer.querySelector('[data-message-action="copy"]').onclick=async()=>{
+  const text=String(message.body||'').startsWith('FACEAPP_POST_SHARE::')?'Shared a post on FACEAPP':String(message.body||'').replace(/^FACEAPP_STORY_REPLY::[^\n]*\n/,'');
+  try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);else{const input=document.createElement('textarea');input.value=text;document.body.appendChild(input);input.select();document.execCommand('copy');input.remove()}close();showInlineActionMessage('Message copied.','success')}catch(error){showInlineActionMessage('Could not copy this message.','error')}
+ };
+ layer.querySelector('[data-message-action="share"]').onclick=()=>{close();shareChatMessageToFriends(message)};
+ const del=layer.querySelector('[data-message-action="delete"]');
+ if(del)del.onclick=async()=>{
+  if(!confirm('Delete this message for everyone?'))return;
+  del.disabled=true;const {data:deleted,error}=await db.from('messages').delete().eq('id',message.id).eq('sender_id',user.id).select('id').maybeSingle();
+  if(error||!deleted){showInlineActionMessage('Could not delete message: '+(error?.message||'Message was not deleted.'),'error');del.disabled=false;return}
+  close();bubble.remove();showInlineActionMessage('Message deleted for everyone.','success');
+ };
+}
+function shareChatMessageToFriends(message){
+ const layer=document.createElement('div');layer.className='faceapp-share-overlay';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label','Share message');
+ layer.innerHTML='<section class="faceapp-share-sheet"><header><div><h2>Share message</h2><p>Send this message to your friends</p></div><button type="button" class="faceapp-share-close" aria-label="Close">×</button></header><input class="field faceapp-share-search" type="search" placeholder="Search friends…" autocomplete="off"><div class="faceapp-share-people"><p class="muted small">Loading friends…</p></div><div class="faceapp-share-selection">Select a friend</div><button type="button" class="primary faceapp-share-send" disabled>Share message</button><p class="hint faceapp-share-hint"></p></section>';
+ document.body.appendChild(layer);
+ const close=()=>layer.remove(),list=layer.querySelector('.faceapp-share-people'),search=layer.querySelector('.faceapp-share-search'),selection=layer.querySelector('.faceapp-share-selection'),send=layer.querySelector('.faceapp-share-send'),hint=layer.querySelector('.faceapp-share-hint'),chosen=new Map();
+ layer.querySelector('.faceapp-share-close').onclick=close;layer.addEventListener('click',e=>{if(e.target===layer)close()});
+ let friends=[],matches=[];
+ const render=()=>{const q=search.value.trim().toLowerCase(),rows=q?matches:friends;list.innerHTML=rows.map(p=>'<button type="button" class="faceapp-share-person '+(chosen.has(p.id)?'selected':'')+'" data-person="'+p.id+'">'+avatar(p)+'<span><b>'+esc(p.display_name||'FACEAPP member')+'</b><small>@'+esc(p.username||'member')+'</small></span><i>'+(chosen.has(p.id)?'✓':'+')+'</i></button>').join('')||'<p class="muted small">No friends found. Search by name or username.</p>';list.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{const person=[...friends,...matches].find(p=>p.id===b.dataset.person);if(!person)return;if(chosen.has(person.id))chosen.delete(person.id);else chosen.set(person.id,person);selection.textContent=chosen.size?chosen.size+' friend(s) selected':'Select a friend';send.disabled=!chosen.size;render()})};
+ (async()=>{const {data:rels,error}=await db.from('friend_requests').select('sender_id,receiver_id').eq('status','accepted').or('sender_id.eq.'+user.id+',receiver_id.eq.'+user.id);if(error){hint.textContent='Could not load friends: '+error.message;return}const ids=[...new Set((rels||[]).map(x=>x.sender_id===user.id?x.receiver_id:x.sender_id).filter(Boolean))];if(ids.length){const {data,error:e}=await db.from('profiles').select('id,display_name,username,avatar_url,is_verified').in('id',ids).order('display_name');if(e){hint.textContent=e.message;return}friends=data||[]}render()})();
+ let timer=null;search.oninput=()=>{clearTimeout(timer);const q=search.value.trim();if(!q){matches=[];render();return}timer=setTimeout(async()=>{const safe=q.replace(/[,%()]/g,' ').trim();const {data,error}=await db.from('profiles').select('id,display_name,username,avatar_url,is_verified').neq('id',user.id).or('display_name.ilike.%'+safe+'%,username.ilike.%'+safe+'%').limit(25);if(error){hint.textContent=error.message;return}matches=data||[];render()},250)};
+ send.onclick=async()=>{send.disabled=true;send.textContent='Sharing…';let sent=0,errors=[];for(const p of chosen.values()){try{const conversationId=await openDirectConversation(p.id);const {error}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:String(message.body||'')});if(error)throw error;sent++}catch(e){errors.push((p.display_name||p.username||'Friend')+': '+e.message)}}hint.textContent=sent?'Shared with '+sent+' friend(s).'+(errors.length?' Some failed: '+errors.join('; '):''):('Could not share: '+errors.join('; '));send.disabled=!chosen.size;send.textContent='Share message';if(sent&&!errors.length)setTimeout(close,800)};
+}
 function bindChatMessageActions(container){
  if(!container)return;
  container.querySelectorAll('[data-open-shared-post]').forEach(button=>{button.onclick=async()=>{const postId=button.dataset.openSharedPost;section='Home';await loadSection();setTimeout(()=>{const target=document.querySelector('[data-post="'+postId+'"]');if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('post-notification-highlight');setTimeout(()=>target.classList.remove('post-notification-highlight'),2200)}else showInlineActionMessage('This post may no longer be available in your feed.')},350)}});
- container.querySelectorAll('.chat-bubble.mine:not([data-longpress-bound])').forEach(bubble=>{
+ container.querySelectorAll('.chat-bubble:not([data-longpress-bound])').forEach(bubble=>{
   bubble.dataset.longpressBound='1';
-  bindLongPress(bubble,async()=>{
-   if(!confirm('Delete this message? It will be removed from the conversation for everyone.'))return;
-   const {data:deleted,error}=await db.from('messages').delete().eq('id',bubble.dataset.message).eq('sender_id',user.id).select('id').maybeSingle();
-   if(error){showInlineActionMessage('Could not delete message: '+error.message);return}
-   if(!deleted){showInlineActionMessage('Message was not deleted. Refresh the conversation and try again.');return}
-   bubble.remove();showInlineActionMessage('Message deleted for everyone.','success');
-  });
+  bindLongPress(bubble,()=>{const id=bubble.dataset.message;const message=(window.__faceappChatMessages||[]).find(m=>m.id===id)||{id,sender_id:bubble.classList.contains('mine')?user.id:null,body:bubble.innerText};showMessageActionSheet(message,bubble)});
  });
 }
 function messageHtml(m,seen=false,senderProfile=null){
