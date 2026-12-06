@@ -832,7 +832,7 @@ function bindChatMessageActions(container){
  });
 }
 function messageHtml(m,seen=false,senderProfile=null){
- const storyReply=String(m.body||'').match(/^FACEAPP_STORY_REPLY::(image|video)::([^\\n:]+)(?:::(.*))?\\n([\\s\\S]*)$/);
+ const storyReply=String(m.body||'').match(/^FACEAPP_STORY_REPLY::(image|video)::([^\\n]+?)(?:::(.*))?\\n([\\s\\S]*)$/);
  let content;
  if(storyReply){
   const [,kind,url,encodedOwnerName,reply]=storyReply;
