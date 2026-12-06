@@ -853,3 +853,10 @@ html[data-theme="dark"] .market-like.is-liked{background:#fff;color:#050505;bord
 .faceapp-message-actions button{display:block;width:100%;padding:14px 10px;text-align:left;border:0;border-top:1px solid var(--line,#e5e7eb);background:transparent;color:inherit;font:inherit;font-weight:650}
 .faceapp-message-actions button.danger{color:#b42318}
 .faceapp-message-actions button:last-child{text-align:center}
+
+
+/* Double-tap like feedback */
+.postmedia,.reel-video{touch-action:pan-y;cursor:pointer}
+.post,.reel-view{position:relative}
+.faceapp-double-like-heart{position:absolute;z-index:12;left:50%;top:45%;transform:translate(-50%,-50%) scale(.35);font-size:clamp(64px,18vw,112px);line-height:1;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.45);pointer-events:none;animation:faceapp-heart-pop .85s ease-out forwards}
+@keyframes faceapp-heart-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}55%{opacity:1;transform:translate(-50%,-50%) scale(.96)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
