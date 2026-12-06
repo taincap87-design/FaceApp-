@@ -421,7 +421,7 @@ function openStoryViewer(items,index){
   if(!isOwner){
    const reply=document.createElement('form');reply.className='story-reply-form';reply.innerHTML='<input class="field" name="reply" maxlength="2000" placeholder="Reply to story…" autocomplete="off" required><button type="submit" aria-label="Send story reply">➤</button>';
    layer.appendChild(reply);
-   reply.onsubmit=async event=>{event.preventDefault();const input=reply.querySelector('input'),body=String(input.value||'').trim();if(!body)return;const send=reply.querySelector('button');send.disabled=true;send.textContent='…';try{const conversationId=await openDirectConversation(s.user_id);const messageBody='↪ Replied to your story\n\n'+body;const {error:sendError}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:messageBody});if(sendError)throw sendError;input.value='';close();await openChat(conversationId)}catch(error){send.disabled=false;send.textContent='➤';showInlineActionMessage('Could not send story reply: '+error.message)}};
+   reply.onsubmit=async event=>{event.preventDefault();const input=reply.querySelector('input'),body=String(input.value||'').trim();if(!body)return;const send=reply.querySelector('button');send.disabled=true;send.textContent='…';try{const conversationId=await openDirectConversation(s.user_id);const messageBody='FACEAPP_STORY_REPLY::'+(s.media_type==='video'?'video':'image')+'::'+s.media_url+'\n'+body;const {error:sendError}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:messageBody});if(sendError)throw sendError;input.value='';close();await openChat(conversationId)}catch(error){send.disabled=false;send.textContent='➤';showInlineActionMessage('Could not send story reply: '+error.message)}};
   }
   const likeButton=layer.querySelector('#storyLikeButton');likeButton.onclick=async()=>{likeButton.disabled=true;const result=liked?await db.from('story_likes').delete().eq('story_id',s.id).eq('user_id',user.id):await db.from('story_likes').insert({story_id:s.id,user_id:user.id});if(result.error){likeButton.disabled=false;showInlineActionMessage('Could not update story like: '+result.error.message);return}show()};
   const viewersButton=layer.querySelector('#storyViewersButton');if(viewersButton)viewersButton.onclick=()=>layer.querySelector('#storyViewersPanel').classList.toggle('hidden');
@@ -831,7 +831,16 @@ function bindChatMessageActions(container){
   });
  });
 }
-function messageHtml(m,seen=false){return '<div class="chat-bubble '+(m.sender_id===user.id?'mine':'')+'" data-message="'+m.id+'"><div>'+esc(m.body)+'</div><small class="message-meta"><time>'+new Date(m.created_at).toLocaleTimeString()+'</time>'+(m.sender_id===user.id?'<span class="message-seen-status">'+(seen?'Seen':'Sent')+'</span>':'')+'</small></div>'}
+function messageHtml(m,seen=false){
+ const storyReply=String(m.body||'').match(/^FACEAPP_STORY_REPLY::(image|video)::([^\\n]+)\\n([\\s\\S]*)$/);
+ let content;
+ if(storyReply){
+  const [,kind,url,reply]=storyReply;
+  const preview=kind==='video'?'<video class="story-reply-media" src="'+esc(url)+'" muted playsinline preload="metadata"></video>':'<img class="story-reply-media" src="'+esc(url)+'" alt="Story preview" loading="lazy">';
+  content='<div class="story-reply-card"><div class="story-reply-label">↪ Replied to your story</div>'+preview+'<div class="story-reply-text">'+esc(reply)+'</div></div>';
+ }else content='<div>'+esc(m.body||'')+'</div>';
+ return '<div class="chat-bubble '+(m.sender_id===user.id?'mine':'')+'" data-message="'+m.id+'">'+content+'<small class="message-meta"><time>'+new Date(m.created_at).toLocaleTimeString()+'</time>'+(m.sender_id===user.id?'<span class="message-seen-status">'+(seen?'Seen':'Sent')+'</span>':'')+'</small></div>';
+}
 async function markMessageSeen(message){
  if(!user||!message||message.sender_id===user.id)return false;
  const {error}=await db.from('message_receipts').insert({message_id:message.id,user_id:user.id});
