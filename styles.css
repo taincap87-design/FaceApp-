@@ -860,3 +860,19 @@ html[data-theme="dark"] .market-like.is-liked{background:#fff;color:#050505;bord
 .post,.reel-view{position:relative}
 .faceapp-double-like-heart{position:absolute;z-index:12;left:50%;top:45%;transform:translate(-50%,-50%) scale(.35);font-size:clamp(64px,18vw,112px);line-height:1;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.45);pointer-events:none;animation:faceapp-heart-pop .85s ease-out forwards}
 @keyframes faceapp-heart-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}55%{opacity:1;transform:translate(-50%,-50%) scale(.96)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+
+
+/* Branded FACEAPP dialogs — replace browser-native alert/confirm/prompt popups */
+.faceapp-dialog-overlay{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(5,10,18,.68);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.faceapp-dialog{width:min(100%,420px);max-height:min(82vh,640px);overflow:auto;padding:25px 22px 18px;border:1px solid var(--line,#e5e7eb);border-radius:22px;background:var(--panel,#fff);color:var(--text,#101828);box-shadow:0 24px 80px rgba(0,0,0,.32);animation:faceapp-dialog-in .18s ease-out}
+.faceapp-dialog-mark{display:grid;place-items:center;width:38px;height:38px;margin-bottom:15px;border-radius:12px;background:#101828;color:#fff;font-size:25px;font-weight:900}
+.faceapp-dialog h2{margin:0 0 9px;font-size:20px;font-weight:800;letter-spacing:-.3px}
+.faceapp-dialog p{margin:0 0 20px;color:var(--muted,#667085);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.faceapp-dialog-input{display:block;width:100%;min-height:104px;margin:0 0 18px;padding:12px 13px;border:1px solid var(--line,#d0d5dd);border-radius:13px;background:var(--surface,#fff);color:var(--text,#101828);font:inherit;resize:vertical;outline:none}
+.faceapp-dialog-input:focus{border-color:#1877f2;box-shadow:0 0 0 3px rgba(24,119,242,.12)}
+.faceapp-dialog-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:5px}
+.faceapp-dialog-actions button{min-width:94px;padding:11px 17px;border:1px solid var(--line,#d0d5dd);border-radius:12px;background:transparent;color:var(--text,#101828);font:inherit;font-size:14px;font-weight:750}
+.faceapp-dialog-actions button.primary{border-color:#1877f2;background:#1877f2;color:#fff}
+.faceapp-dialog-actions button.danger{border-color:#b42318;background:#b42318;color:#fff}
+@keyframes faceapp-dialog-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.faceapp-dialog{animation:none}}
