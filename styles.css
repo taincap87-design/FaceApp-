@@ -696,3 +696,13 @@ html[data-theme="dark"] .face-menu-row:hover{background:rgba(35,65,100,.55)}
 html[data-theme="dark"] .faceapp-share-dialog,html[data-theme="dark"] .faceapp-message-actions-menu{background:rgba(13,21,33,.88);border-color:var(--fa-glass-edge);color:var(--fa-ink)}
 html[data-theme="dark"] .faceapp-share-person.selected{background:rgba(24,119,242,.2)}
 @media(max-width:480px){.faceapp-share-overlay{padding:12px}.faceapp-share-dialog{width:100%;max-height:84dvh;padding:17px;border-radius:21px}}
+
+/* Extend the same frosted surface language to remaining app sections. */
+.authwrap{background:radial-gradient(ellipse at 12% 8%,rgba(24,119,242,.10),transparent 42%),radial-gradient(ellipse at 88% 22%,rgba(232,194,147,.12),transparent 38%),var(--fa-canvas)}
+.authcard,.face-menu-tile,.market-card,.poll-card,.notifications-list,.dm-conversation-list,.dm-screen,.story-create-panel,.story-viewers-panel,.faceapp-message-toast,.profile-upload,.cover-upload,.avatar-upload{background:var(--fa-glass-strong);border:1px solid var(--fa-glass-edge);box-shadow:var(--fa-glass-shadow);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+.authcard{border-radius:24px}
+.face-menu-tile,.market-card,.poll-card,.notifications-list,.dm-conversation-list,.story-create-panel{border-radius:var(--fa-radius)}
+.face-menu-tile:hover{background:var(--fa-glass-strong);border-color:var(--fa-blue)}
+.profile-upload,.cover-upload,.avatar-upload{color:var(--fa-ink)}
+.faceapp-message-toast{border-radius:17px}
+html[data-theme="dark"] .authcard,html[data-theme="dark"] .face-menu-tile,html[data-theme="dark"] .market-card,html[data-theme="dark"] .poll-card,html[data-theme="dark"] .notifications-list,html[data-theme="dark"] .dm-conversation-list,html[data-theme="dark"] .dm-screen,html[data-theme="dark"] .story-create-panel,html[data-theme="dark"] .story-viewers-panel,html[data-theme="dark"] .faceapp-message-toast,html[data-theme="dark"] .profile-upload,html[data-theme="dark"] .cover-upload,html[data-theme="dark"] .avatar-upload{background:rgba(13,21,33,.82);border-color:var(--fa-glass-edge);color:var(--fa-ink);box-shadow:var(--fa-glass-shadow)}
