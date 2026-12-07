@@ -11,7 +11,7 @@ import WebView, { WebViewNavigation } from 'react-native-webview';
 
 // The Android app loads the same production FACEAPP web app so both
 // platforms share the same UI, features, account state, and live updates.
-const FACEAPP_URL = 'https://faceap-face-app1.vercel.app';
+const FACEAPP_URL = 'https://faceapp.social';
 
 export default function App() {
   const webView = useRef<WebView>(null);
@@ -36,7 +36,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="light-content" backgroundColor="#050505" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
       <View style={styles.container}>
         <WebView
           ref={webView}
@@ -83,7 +83,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#050505' },
+  safe: { flex: 1, backgroundColor: '#FFFFFF' },
   container: { flex: 1, backgroundColor: '#050505' },
   webview: { flex: 1, backgroundColor: '#050505' },
   loading: {
