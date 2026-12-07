@@ -1,6 +1,6 @@
-# FaceApp — social networking platform
+# FACEAPP Social — social networking platform
 
-FaceApp is a social app for meeting people, building friendships, sharing posts and videos, messaging privately or in groups, and joining a community.
+FACEAPP Social is a social app for meeting people, building friendships, sharing posts and videos, messaging privately or in groups, and joining a community.
 
 ## Brand and navigation
 - Official brand identity: black and white only.
@@ -30,7 +30,7 @@ FaceApp is a social app for meeting people, building friendships, sharing posts 
 The Expo / React Native app lives in `mobile/`. It includes authentication, profile setup, the feed, photo uploads, friends, direct/group chat, realtime messages, notifications and badge requests. An Android APK EAS build profile is provided in `mobile/eas.json`.
 
 ## Important configuration
-- Supabase Auth Site URL and Redirect URLs must include the production FaceApp domain.
+- Supabase Auth Site URL and Redirect URLs must include the production FACEAPP Social domain.
 - Phone OTP requires Phone Auth and a configured SMS provider.
 - Only trusted administrators may approve verification requests and set `profiles.is_verified`.
 - The browser and mobile app use only the Supabase publishable key. Never expose a secret or service-role key.
