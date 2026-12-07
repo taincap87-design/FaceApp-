@@ -113,7 +113,7 @@
       button.disabled=false;
     };
     target.querySelectorAll('[data-verification-document]').forEach(button=>button.onclick=async()=>{
-      const row=rows.find(x=>x.id===button.dataset.verificationDocument); if(!row?.document_path)return alert('No identity document was attached.');
+      const row=rows.find(x=>x.id===button.dataset.verificationDocument); if(!row?.document_path){showInlineActionMessage('No identity document was attached.','error');return}
       button.disabled=true;
       try{
         const {data,error}=await db.storage.from('verification-documents').createSignedUrl(row.document_path,300);
@@ -126,33 +126,33 @@
         if(['jpg','jpeg','png','webp','gif'].includes(ext)){const img=document.createElement('img');img.src=url;img.alt='Uploaded identity document';content.appendChild(img);}
         else if(ext==='pdf'){const frame=document.createElement('iframe');frame.src=url;frame.title='Identity document PDF';content.appendChild(frame);}
         else{const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='Open identity document';content.appendChild(link);}
-      }catch(error){alert('Unable to view identity document: '+(error.message||error));}
+      }catch(error){showInlineActionMessage('Unable to view identity document: '+(error.message||error),'error')}
       finally{button.disabled=false;}
     });
     target.querySelectorAll('[data-payment-confirm]').forEach(button=>button.onclick=()=>updateVerificationRow(button.dataset.paymentConfirm,{payment_status:'confirmed',status:'pending',reviewed_by:user.id,reviewed_at:new Date().toISOString(),decision_reason:'Payment confirmed. Application is ready for identity review.'}));
     target.querySelectorAll('[data-payment-reject]').forEach(button=>button.onclick=async()=>{
-      const reason=prompt('Reason payment could not be confirmed:'); if(reason===null)return;
+      const reason=await faceappDialog({title:'Reject payment',message:'Enter the reason payment could not be confirmed.',kind:'prompt',placeholder:'Reason for rejection',confirmLabel:'Continue'}); if(reason===null)return;
       await updateVerificationRow(button.dataset.paymentReject,{payment_status:'rejected',status:'rejected',reviewed_by:user.id,reviewed_at:new Date().toISOString(),decision_reason:reason.trim()||'Payment could not be confirmed.'});
     });
     target.querySelectorAll('[data-verification-approve]').forEach(button=>button.onclick=async()=>{
-      if(!confirm('Approve this identity application and activate the blue verified badge?'))return;
+      if(!await faceappDialog({title:'Approve verification?',message:'Approve this identity application and activate the blue verified badge?',confirmLabel:'Approve'}))return;
       const row=rows.find(x=>x.id===button.dataset.verificationApprove);
       const {error}=await db.rpc('admin_set_verification_status',{p_request_id:row.id,p_approve:true,p_reason:'Identity verified and approved.'});
-      if(error)return alert(error.message);
-      alert('Application approved. Blue badge activated.');
+      if(error){showInlineActionMessage(error.message,'error');return}
+      showInlineActionMessage('Application approved. Blue badge activated.','success');
       await loadProfile(); await mountVerificationPanel(document.getElementById('accountPanel'));
     });
     target.querySelectorAll('[data-verification-reject]').forEach(button=>button.onclick=async()=>{
-      const reason=prompt('Give the applicant a reason for rejection:'); if(reason===null)return;
+      const reason=await faceappDialog({title:'Reject application',message:'Give the applicant a reason for rejection.',kind:'prompt',placeholder:'Reason for rejection',confirmLabel:'Reject',danger:true}); if(reason===null)return;
       const {error}=await db.rpc('admin_set_verification_status',{p_request_id:button.dataset.verificationReject,p_approve:false,p_reason:reason.trim()||'Application not approved.'});
-      if(error){alert(error.message);return}
+      if(error){showInlineActionMessage(error.message,'error');return}
       await mountVerificationPanel(document.getElementById('accountPanel'));
     });
   }
 
   async function updateVerificationRow(id, updates) {
     const {error}=await db.from('verification_requests').update(updates).eq('id',id);
-    if(error){alert(error.message);return}
+    if(error){showInlineActionMessage(error.message,'error');return}
     await mountVerificationPanel(document.getElementById('accountPanel'));
   }
 
