@@ -740,3 +740,7 @@ html[data-theme="dark"] .notification-row{background:rgba(24,37,55,.66);border-c
 .post-more-menu,.post-more-dropdown{background:rgba(255,255,255,.78)!important;border-color:rgba(255,255,255,.72)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 html[data-theme="dark"] .panel,html[data-theme="dark"] .post,html[data-theme="dark"] .composer,html[data-theme="dark"] .profile-card,html[data-theme="dark"] .story-card,html[data-theme="dark"] .settings-card,html[data-theme="dark"] .notification-card,html[data-theme="dark"] .friend-card,html[data-theme="dark"] .reel-card{background:rgba(18,29,45,.72)!important;border-color:rgba(255,255,255,.11)!important;box-shadow:0 8px 28px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.04)}
 html[data-theme="dark"] .post-more-menu,html[data-theme="dark"] .post-more-dropdown{background:rgba(15,25,39,.88)!important;border-color:rgba(255,255,255,.12)!important}
+
+
+/* Clear, human-readable reply context inside each glass message bubble */
+.message-reply-label{display:block;margin:0 0 5px;padding:0 0 5px;border-bottom:1px solid rgba(110,130,160,.2);font-size:11px;font-weight:750;line-height:1.35;color:var(--fa-blue,#2878e8)}.message-reply-context{display:block;margin:0 0 7px;padding:6px 9px;border-left:2px solid var(--fa-blue,#2878e8);border-radius:0 9px 9px 0;background:rgba(120,150,190,.09);font-size:12px;line-height:1.4;color:var(--fa-muted,#667085);overflow-wrap:anywhere}.story-reply-label{font-weight:750}
