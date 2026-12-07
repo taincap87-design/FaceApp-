@@ -4,7 +4,7 @@
     "slug": "faceapp",
     "version": "1.0.1",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "scheme": "faceapp",
     "ios": {
       "supportsTablet": true,
