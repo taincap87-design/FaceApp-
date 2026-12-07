@@ -69,16 +69,17 @@ button,input,textarea,select{font-family:inherit}
 .brand-home{padding:7px 0;border:0;background:transparent;font-size:23px}
 .topnav{gap:5px;justify-content:center}
 .topnav button{
-  min-width:66px;min-height:52px;padding:7px 10px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:4px;border:1px solid transparent;
-  border-radius:13px;background:transparent;color:#667085;font-size:10px;font-weight:750;
-  transition:background .16s ease,color .16s ease,border-color .16s ease
+  min-width:68px;min-height:54px;padding:8px 11px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;border:1px solid transparent;
+  border-radius:16px;background:transparent;color:#667085;font-size:10px;font-weight:750;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease
 }
 .topnav button .nav-icon,.mobile-nav .nav-icon{width:21px;height:21px;stroke:currentColor;stroke-width:1.8}
 .topnav button .label{display:block;font-size:10px;white-space:nowrap}
 .topnav button.active,.topnav button:hover{
   color:var(--fa-blue);background:#edf5ff;border-color:#d7e8ff
 }
+.topnav button:active,.mobile-nav button:active{transform:scale(.97)}
 .topnav button:focus-visible,.mobile-nav button:focus-visible{outline:2px solid var(--fa-blue);outline-offset:2px}
 .topright{gap:8px}
 .theme-toggle,.topright .secondary{
@@ -91,7 +92,8 @@ button,input,textarea,select{font-family:inherit}
 .content h1{color:var(--fa-ink);letter-spacing:-.45px}
 .panel,.post,.composer,.profile-card,.story-card,.authcard,.settings-card,.notification-card,.friend-card{
   background:var(--fa-surface);color:var(--fa-ink);border:1px solid var(--fa-line);
-  border-radius:17px;box-shadow:var(--fa-shadow)
+  border-radius:19px;box-shadow:0 5px 22px rgba(16,35,64,.055);
+  transition:border-color .18s ease,box-shadow .18s ease
 }
 .panel{padding:17px;margin-bottom:14px}
 .post,.composer{padding:16px;margin-bottom:14px}
@@ -115,9 +117,10 @@ button,input,textarea,select{font-family:inherit}
   box-shadow:0 -6px 24px rgba(16,35,64,.07);backdrop-filter:blur(18px)
 }
 .mobile-nav button{
-  position:relative;flex:1 1 0;min-width:0;min-height:56px;padding:6px 2px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  border:1px solid transparent;border-radius:12px;background:transparent;color:#667085
+  position:relative;flex:1 1 0;min-width:0;min-height:58px;padding:6px 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  border:1px solid transparent;border-radius:16px;background:transparent;color:#667085;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease
 }
 .mobile-nav button span:not(.nav-badge){font-size:10px;font-weight:700;white-space:nowrap}
 .mobile-nav button.active{background:#edf5ff;border-color:#d7e8ff;color:var(--fa-blue)}
