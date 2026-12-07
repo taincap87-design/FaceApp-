@@ -534,3 +534,139 @@ html[data-theme="dark"] .faceapp-inline-status,html[data-theme="dark"] .notice{b
   .dm-topbar{min-height:52px}
   .dm-chat-send{min-height:58px;padding-top:6px;padding-bottom:6px}
 }
+
+
+/* FACEAPP frosted-glass visual system — based on the supplied WhatsApp reference. */
+:root{
+  --fa-glass:rgba(255,255,255,.68);
+  --fa-glass-strong:rgba(255,255,255,.82);
+  --fa-glass-edge:rgba(255,255,255,.78);
+  --fa-glass-shadow:0 18px 48px rgba(23,35,54,.14),inset 0 1px 0 rgba(255,255,255,.62);
+}
+html,body{background-color:var(--fa-canvas)}
+body{
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(24,119,242,.075),transparent 38%),
+    radial-gradient(ellipse at 88% 22%,rgba(232,194,147,.12),transparent 34%);
+  background-attachment:fixed;
+}
+.top,.mobile-nav{
+  background:rgba(255,255,255,.64);
+  border-color:rgba(255,255,255,.78);
+  box-shadow:0 8px 30px rgba(23,35,54,.075),inset 0 1px 0 rgba(255,255,255,.75);
+  -webkit-backdrop-filter:blur(28px) saturate(1.65);
+  backdrop-filter:blur(28px) saturate(1.65);
+}
+.topnav button.active,.topnav button:hover,.mobile-nav button.active{
+  background:rgba(226,239,255,.68);
+  border-color:rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 14px rgba(24,119,242,.08);
+}
+.panel,.post,.composer,.profile-card,.story-card,.settings-card,.notification-card,.friend-card,.reel-card{
+  background:rgba(255,255,255,.70);
+  border-color:rgba(255,255,255,.82);
+  box-shadow:var(--fa-glass-shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(1.35);
+  backdrop-filter:blur(18px) saturate(1.35);
+}
+.field,.select,.composehead textarea,.searchbox,.secondary,.theme-toggle{
+  background:rgba(255,255,255,.72);
+  border-color:rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 2px rgba(30,45,65,.035);
+}
+.faceapp-dialog-overlay,.faceapp-share-overlay,.faceapp-message-actions-overlay,.faceapp-install-help-overlay{
+  background:rgba(22,29,40,.32);
+  -webkit-backdrop-filter:blur(7px) saturate(1.2);
+  backdrop-filter:blur(7px) saturate(1.2);
+}
+.faceapp-dialog,.faceapp-share-sheet,.faceapp-message-actions,.dm-menu,.post-more-menu,.post-more-dropdown,.faceapp-install-help,.reel-comments{
+  background:rgba(255,255,255,.70);
+  border:1px solid rgba(255,255,255,.84);
+  box-shadow:0 22px 64px rgba(12,22,38,.22),inset 0 1px 0 rgba(255,255,255,.82);
+  -webkit-backdrop-filter:blur(30px) saturate(1.65);
+  backdrop-filter:blur(30px) saturate(1.65);
+}
+.faceapp-message-actions{
+  border-radius:24px;
+  padding:8px;
+}
+.faceapp-message-action-grid button,.faceapp-message-actions button{
+  border-radius:15px;
+}
+.faceapp-message-reaction-quick,.message-reaction-chip{
+  background:rgba(255,255,255,.58);
+  border-color:rgba(255,255,255,.8);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+}
+.face-menu-list{
+  background:rgba(255,255,255,.56);
+  border:1px solid rgba(255,255,255,.78);
+  border-radius:22px;
+  padding:7px 12px;
+  box-shadow:var(--fa-glass-shadow);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);
+  backdrop-filter:blur(22px) saturate(1.5);
+}
+.face-menu-row{border-color:rgba(160,174,192,.18)}
+.face-menu-row:hover{background:rgba(226,239,255,.58);border-radius:14px}
+.dm-screen{
+  border-color:rgba(255,255,255,.74);
+  box-shadow:0 18px 46px rgba(20,35,55,.10);
+}
+.dm-topbar,.dm-chat-send{
+  background:rgba(255,255,255,.72);
+  border-color:rgba(255,255,255,.84);
+  -webkit-backdrop-filter:blur(26px) saturate(1.55);
+  backdrop-filter:blur(26px) saturate(1.55);
+}
+.chat-bubble{box-shadow:0 3px 12px rgba(20,35,55,.055)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .top,.mobile-nav,.panel,.post,.composer,.profile-card,.story-card,.settings-card,.notification-card,.friend-card,.reel-card,
+  .faceapp-dialog,.faceapp-share-sheet,.faceapp-message-actions,.dm-menu,.post-more-menu,.post-more-dropdown,.face-menu-list{
+    background:var(--fa-surface);
+  }
+}
+html[data-theme="dark"]{
+  --fa-glass:rgba(12,19,29,.70);
+  --fa-glass-strong:rgba(15,24,36,.84);
+  --fa-glass-edge:rgba(148,166,190,.20);
+  --fa-glass-shadow:0 18px 48px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.055);
+}
+html[data-theme="dark"] body{
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(24,119,242,.14),transparent 38%),
+    radial-gradient(ellipse at 88% 22%,rgba(139,105,73,.10),transparent 34%);
+}
+html[data-theme="dark"] .top,html[data-theme="dark"] .mobile-nav,
+html[data-theme="dark"] .dm-topbar,html[data-theme="dark"] .dm-chat-send{
+  background:rgba(9,15,24,.72);
+  border-color:rgba(148,166,190,.18);
+}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .post,html[data-theme="dark"] .composer,
+html[data-theme="dark"] .profile-card,html[data-theme="dark"] .story-card,html[data-theme="dark"] .settings-card,
+html[data-theme="dark"] .notification-card,html[data-theme="dark"] .friend-card,html[data-theme="dark"] .reel-card{
+  background:rgba(17,26,39,.74);
+  border-color:rgba(148,166,190,.18);
+  box-shadow:var(--fa-glass-shadow);
+}
+html[data-theme="dark"] .faceapp-dialog,html[data-theme="dark"] .faceapp-share-sheet,
+html[data-theme="dark"] .faceapp-message-actions,html[data-theme="dark"] .dm-menu,
+html[data-theme="dark"] .post-more-menu,html[data-theme="dark"] .post-more-dropdown,
+html[data-theme="dark"] .faceapp-install-help,html[data-theme="dark"] .reel-comments,
+html[data-theme="dark"] .face-menu-list{
+  background:rgba(13,21,33,.82);
+  border-color:rgba(148,166,190,.22);
+  box-shadow:var(--fa-glass-shadow);
+}
+html[data-theme="dark"] .field,html[data-theme="dark"] .select,html[data-theme="dark"] .composehead textarea,
+html[data-theme="dark"] .searchbox,html[data-theme="dark"] .secondary,html[data-theme="dark"] .theme-toggle{
+  background:rgba(9,16,27,.70);
+  border-color:rgba(148,166,190,.22);
+}
+html[data-theme="dark"] .face-menu-row:hover{background:rgba(35,65,100,.55)}
+@media(prefers-reduced-transparency:reduce){
+  .top,.mobile-nav,.panel,.post,.composer,.profile-card,.story-card,.settings-card,.notification-card,.friend-card,.reel-card,
+  .faceapp-dialog,.faceapp-share-sheet,.faceapp-message-actions,.dm-menu,.post-more-menu,.post-more-dropdown,.face-menu-list,
+  .dm-topbar,.dm-chat-send{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--fa-surface)}
+}
