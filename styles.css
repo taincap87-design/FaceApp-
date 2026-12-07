@@ -944,3 +944,103 @@ html[data-theme="dark"] .market-like.is-liked{background:#fff;color:#050505;bord
 .faceapp-message-action-grid button{width:auto;display:flex;text-align:center;border:0}
 .faceapp-message-emoji-grid button{width:100%;display:grid;place-items:center;padding:3px;border:0;text-align:center}
 @media(max-width:600px){.faceapp-message-actions{padding:8px}.faceapp-message-reaction-quick button{min-width:32px;font-size:21px}.faceapp-message-action-grid button{font-size:10px}}
+
+
+/* =========================================================
+   FACEAPP DESIGN SYSTEM — unified app-wide visual upgrade
+   White-first surfaces, ink/navy structure, blue interaction
+   ========================================================= */
+:root{
+ --fa-blue:#2878e8;--fa-blue-strong:#1766d2;--fa-blue-soft:#eaf3ff;
+ --fa-ink:#101827;--fa-navy:#101a2a;--fa-surface:#fff;--fa-canvas:#f5f7fb;
+ --fa-line:#e5eaf1;--fa-muted:#718096;--fa-radius:18px;
+ --fa-shadow:0 8px 28px rgba(16,35,64,.065);
+ --panel:var(--fa-surface);--soft:var(--fa-canvas);--line:var(--fa-line);--muted:var(--fa-muted);--ink:var(--fa-ink);
+}
+html,body{background:var(--fa-canvas);color:var(--fa-ink)}
+body{font-family:'DM Sans',sans-serif;letter-spacing:.005em}
+button,input,textarea,select{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(40,120,232,.19);border-color:var(--fa-blue)!important}
+.shell{background:transparent}
+.top{background:rgba(255,255,255,.94);border-color:var(--fa-line);box-shadow:0 2px 14px rgba(16,35,64,.035)}
+.brand{color:var(--fa-ink);letter-spacing:1.25px}
+.brand span{color:var(--fa-blue)}
+.topnav button{border-radius:12px;color:#596579;font-weight:700}
+.topnav button.active,.topnav button:hover{background:var(--fa-navy);color:#fff;box-shadow:0 4px 12px rgba(16,26,42,.15)}
+.topright button,.theme-toggle{border-radius:12px}
+.layout{gap:22px}
+.panel,.post,.composer,.authcard,.profile-card,.story-card,.market-card,.conversation-row,.notice,.menu-item,.settings-card,.notification-card,.friend-card{
+ border-radius:var(--fa-radius);border:1px solid var(--fa-line);box-shadow:var(--fa-shadow);background:var(--fa-surface)
+}
+.panel,.post,.composer{padding:17px}
+.post{margin-bottom:15px}
+.panel h3,.section-head h1,.content h1{color:var(--fa-ink);letter-spacing:-.025em}
+.field,.select,.composehead textarea,.searchbox{background:#f7f9fc;border:1px solid var(--fa-line);border-radius:13px;color:var(--fa-ink)}
+.field:focus,.select:focus,.composehead textarea:focus,.searchbox:focus-within{background:#fff;border-color:var(--fa-blue);box-shadow:0 0 0 3px rgba(40,120,232,.11)}
+.primary{background:var(--fa-blue);border:1px solid var(--fa-blue);border-radius:12px;color:#fff;padding:10px 16px;font-weight:750;box-shadow:0 4px 12px rgba(40,120,232,.16)}
+.primary:hover{background:var(--fa-blue-strong);border-color:var(--fa-blue-strong);transform:translateY(-1px)}
+.secondary{background:#fff;border:1px solid #dce4ee;border-radius:12px;color:var(--fa-ink)}
+.secondary:hover,.toolbtn:hover{background:var(--fa-blue-soft);border-color:#c8ddfb;color:var(--fa-blue-strong)}
+.toolbtn{border-radius:11px}
+.avatar{background:#e9eff7;color:#31425a}
+.menu-item{padding:14px 15px;margin:0 0 8px;border-bottom:1px solid var(--fa-line);font-weight:650}
+.menu-item:hover{background:#f4f8ff;border-color:#d6e6fc;color:var(--fa-blue-strong)}
+.story-card{overflow:hidden}
+.story-card img,.story-card video{background:#edf2f8}
+.postmedia{border-radius:14px}
+.postactions{border-color:var(--fa-line)}
+.postactions button,.toolbtn{border-radius:11px}
+.conversation-row{padding:12px 13px;margin-bottom:8px;box-shadow:none}
+.conversation-row:hover{background:#f4f8ff;border-color:#d4e4fb}
+.chat-bubble{border-radius:17px;background:#edf1f7;color:var(--fa-ink)}
+.chat-bubble.mine{background:var(--fa-blue);color:#fff}
+.dm-chat-send{background:var(--fa-surface);border-top:1px solid var(--fa-line)}
+.mobile-nav{background:rgba(255,255,255,.97);border-top:1px solid var(--fa-line);box-shadow:0 -5px 24px rgba(16,35,64,.06)}
+.mobile-nav button{color:#78869a}
+.mobile-nav button.active{color:var(--fa-blue);background:var(--fa-blue-soft);border-radius:13px}
+.notice{padding:13px 15px}
+.faceapp-dialog{border-radius:22px;border-color:var(--fa-line);box-shadow:0 24px 80px rgba(12,25,45,.24)}
+.faceapp-dialog-mark{background:var(--fa-navy);border-radius:13px}
+.faceapp-message-actions{border-radius:20px;background:#111b2b;border:1px solid #26374e;color:#f7f9fc;box-shadow:0 20px 60px rgba(4,12,24,.35)}
+.faceapp-message-reaction-quick button,.faceapp-message-emoji-grid button{border-radius:12px}
+.message-reaction-chip.mine{background:#153d68;border-color:#438ce8}
+.theme-toggle{border:1px solid var(--fa-line);background:#fff;color:var(--fa-ink)}
+.theme-toggle:hover{background:var(--fa-blue-soft);border-color:#c8ddfb}
+a{color:var(--fa-blue-strong)}
+a:hover{color:#0f55b6}
+.reels-feed,.reel-view{background:#070d18}
+.reel-author .avatar{border-color:var(--fa-blue)}
+@media(max-width:760px){
+ .layout{padding:15px 12px 92px;gap:14px}
+ .panel,.post,.composer{padding:14px;border-radius:16px}
+ .top{box-shadow:0 2px 12px rgba(16,35,64,.04)}
+ .mobile-nav{padding-bottom:max(5px,env(safe-area-inset-bottom))}
+}
+
+/* Dark appearance: same components, same blue accent, deeper navy surfaces */
+html[data-theme="dark"]{
+ --fa-blue:#4b9aff;--fa-blue-strong:#78b4ff;--fa-blue-soft:#152b45;
+ --fa-ink:#f2f6fc;--fa-navy:#0c1523;--fa-surface:#111c2b;--fa-canvas:#080f1a;
+ --fa-line:#27364a;--fa-muted:#9aa9bd;--fa-shadow:0 8px 28px rgba(0,0,0,.18);
+ --panel:var(--fa-surface);--soft:#172437;--line:var(--fa-line);--muted:var(--fa-muted);--ink:var(--fa-ink);
+}
+html[data-theme="dark"],html[data-theme="dark"] body{background:var(--fa-canvas);color:var(--fa-ink)}
+html[data-theme="dark"] .top{background:rgba(8,15,26,.96);border-color:var(--fa-line)}
+html[data-theme="dark"] .topnav button{color:#aab8ca}
+html[data-theme="dark"] .topnav button.active,html[data-theme="dark"] .topnav button:hover{background:#263b57;color:#fff}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .post,html[data-theme="dark"] .composer,html[data-theme="dark"] .authcard,html[data-theme="dark"] .profile-card,html[data-theme="dark"] .story-card,html[data-theme="dark"] .market-card,html[data-theme="dark"] .conversation-row,html[data-theme="dark"] .notice,html[data-theme="dark"] .menu-item,html[data-theme="dark"] .settings-card,html[data-theme="dark"] .notification-card,html[data-theme="dark"] .friend-card{background:var(--fa-surface);border-color:var(--fa-line);color:var(--fa-ink);box-shadow:var(--fa-shadow)}
+html[data-theme="dark"] .field,html[data-theme="dark"] .select,html[data-theme="dark"] .composehead textarea,html[data-theme="dark"] .searchbox{background:#0c1624;border-color:var(--fa-line);color:#f5f8fc}
+html[data-theme="dark"] .field:focus,html[data-theme="dark"] .select:focus,html[data-theme="dark"] .composehead textarea:focus,html[data-theme="dark"] .searchbox:focus-within{background:#101e30;border-color:var(--fa-blue)}
+html[data-theme="dark"] .primary{background:var(--fa-blue);border-color:var(--fa-blue);color:#071321}
+html[data-theme="dark"] .primary:hover{background:#78b4ff;border-color:#78b4ff}
+html[data-theme="dark"] .secondary,html[data-theme="dark"] .theme-toggle{background:#142236;border-color:#344760;color:#f2f6fc}
+html[data-theme="dark"] .menu-item:hover,html[data-theme="dark"] .conversation-row:hover{background:#17283e;border-color:#345274;color:#fff}
+html[data-theme="dark"] .chat-bubble{background:#1a2a40;color:#f2f6fc}
+html[data-theme="dark"] .chat-bubble.mine{background:#216dc6;color:#fff}
+html[data-theme="dark"] .mobile-nav{background:rgba(8,15,26,.97);border-color:var(--fa-line)}
+html[data-theme="dark"] .mobile-nav button{color:#9aa9bd}
+html[data-theme="dark"] .mobile-nav button.active{color:#83baff;background:#172c45}
+html[data-theme="dark"] .faceapp-message-actions{background:#111b2b;border-color:#26374e}
+html[data-theme="dark"] .postactions{border-color:var(--fa-line)}
+html[data-theme="dark"] .avatar{background:#26364a;color:#edf4ff}
+html[data-theme="dark"] .faceapp-dialog{background:var(--fa-surface);border-color:var(--fa-line);color:var(--fa-ink)}
