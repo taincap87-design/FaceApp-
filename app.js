@@ -73,11 +73,7 @@ function setupGlobalMessageAlerts(){
    if(n.entity_id&&activeChat===n.entity_id)return;
    let count=1;
    if(n.entity_id){const {count:total}=await db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('kind','new_message').eq('entity_id',n.entity_id).is('read_at',null);count=total||1}
-   let toast=document.getElementById('faceapp-message-toast');
-   if(!toast){toast=document.createElement('button');toast.id='faceapp-message-toast';toast.type='button';toast.className='faceapp-message-toast';document.body.appendChild(toast)}
-   toast.innerHTML='<span class="toast-message-icon">✉</span><span class="toast-message-copy"><b>New message</b><small>'+esc(n.body||'You received a new message')+'</small></span><strong class="toast-message-count">'+(count>99?'99+':count)+'</strong>';
-   toast.hidden=false;toast.onclick=()=>{toast.hidden=true;navigateTo('Messages')};
-   clearTimeout(window.faceappMessageToastTimer);window.faceappMessageToastTimer=setTimeout(()=>{toast.hidden=true},6500);
+   // Keep message alerts in the unread badge; never show a floating popup.
   }).subscribe();
 }
 const SECTION_KEY='faceapp:last-section:';
