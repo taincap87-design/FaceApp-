@@ -1587,3 +1587,139 @@ html[data-theme="dark"] .dm-screen .dm-menu button{color:var(--fa-ink)}
  .dm-screen .dm-chat-messages .chat-bubble{max-width:88%;font-size:14px}
  .dm-screen .dm-chat-send{padding:10px 11px calc(10px + env(safe-area-inset-bottom))}
 }
+
+
+/* FACEAPP visual refresh — clean light default, blue accents, black typography.
+   This is a presentation-only layer: no app logic, data, routes, or auth changes. */
+:root{
+ color-scheme:light;
+ --panel:#ffffff;--soft:#f4f7fb;--line:#e5eaf1;--muted:#718096;--ink:#111827;
+ --fa-blue:#2878e8;--fa-blue-strong:#1766d2;--fa-blue-soft:#eaf3ff;
+ --fa-ink:#111827;--fa-navy:#101a2a;--fa-surface:#fff;--fa-canvas:#f5f7fb;--fa-line:#e5eaf1;--fa-muted:#718096;
+}
+html:not([data-theme="dark"]),html[data-theme="light"]{color-scheme:light}
+html:not([data-theme="dark"]) body,html[data-theme="light"] body{
+ background:#f5f7fb!important;color:#111827!important;
+}
+html:not([data-theme="dark"]) .shell,html[data-theme="light"] .shell{background:#f5f7fb;color:#111827}
+html:not([data-theme="dark"]) .top,html[data-theme="light"] .top{
+ position:sticky;top:0;z-index:100;background:rgba(255,255,255,.94)!important;
+ color:#111827!important;border-bottom:1px solid #e6ebf2!important;
+ box-shadow:0 4px 18px rgba(16,35,64,.045);backdrop-filter:blur(18px);
+}
+html:not([data-theme="dark"]) .brand,html:not([data-theme="dark"]) .brand span,
+html[data-theme="light"] .brand,html[data-theme="light"] .brand span{color:#101827!important}
+html:not([data-theme="dark"]) .brand-home,html[data-theme="light"] .brand-home{
+ font-size:25px;font-weight:900;letter-spacing:1px;color:#101827;
+}
+html:not([data-theme="dark"]) .topnav button,html[data-theme="light"] .topnav button{
+ min-height:48px;padding:7px 11px;border:1px solid transparent;border-radius:13px;
+ color:#596579;background:transparent;font-weight:750;gap:5px;
+}
+html:not([data-theme="dark"]) .topnav button .nav-icon,html[data-theme="light"] .topnav button .nav-icon{width:20px;height:20px}
+html:not([data-theme="dark"]) .topnav button.active,html[data-theme="light"] .topnav button.active{
+ color:#1766d2;background:#eaf3ff;border-color:#d6e7ff;box-shadow:none;
+}
+html:not([data-theme="dark"]) .topnav button:hover,html[data-theme="light"] .topnav button:hover{
+ color:#1766d2;background:#f1f6fd;border-color:#e4eefb;
+}
+html:not([data-theme="dark"]) .topright .secondary,html[data-theme="light"] .topright .secondary,
+html:not([data-theme="dark"]) .theme-toggle,html[data-theme="light"] .theme-toggle{
+ color:#243247;background:#fff;border:1px solid #e2e8f0;border-radius:12px;
+}
+html:not([data-theme="dark"]) .layout,html[data-theme="light"] .layout{max-width:1180px;margin:0 auto;padding-top:22px}
+html:not([data-theme="dark"]) .content,html[data-theme="light"] .content{min-width:0}
+html:not([data-theme="dark"]) .panel,html:not([data-theme="dark"]) .post,
+html:not([data-theme="dark"]) .composer,html:not([data-theme="dark"]) .profile-card,
+html:not([data-theme="dark"]) .story-card,html:not([data-theme="dark"]) .settings-card,
+html:not([data-theme="dark"]) .notification-card,html:not([data-theme="dark"]) .friend-card,
+html[data-theme="light"] .panel,html[data-theme="light"] .post,
+html[data-theme="light"] .composer,html[data-theme="light"] .profile-card,
+html[data-theme="light"] .story-card,html[data-theme="light"] .settings-card,
+html[data-theme="light"] .notification-card,html[data-theme="light"] .friend-card{
+ background:#fff!important;color:#111827!important;border:1px solid #e6ebf2!important;
+ border-radius:18px;box-shadow:0 5px 22px rgba(16,35,64,.045);
+}
+html:not([data-theme="dark"]) .panel h1,html:not([data-theme="dark"]) .panel h2,
+html:not([data-theme="dark"]) .panel h3,html:not([data-theme="dark"]) .post,
+html:not([data-theme="dark"]) .post b,html[data-theme="light"] .panel h1,
+html[data-theme="light"] .panel h2,html[data-theme="light"] .panel h3,
+html[data-theme="light"] .post,html[data-theme="light"] .post b{color:#111827}
+html:not([data-theme="dark"]) .muted,html[data-theme="light"] .muted{color:#718096}
+html:not([data-theme="dark"]) .field,html:not([data-theme="dark"]) .select,
+html:not([data-theme="dark"]) .composehead textarea,html[data-theme="light"] .field,
+html[data-theme="light"] .select,html[data-theme="light"] .composehead textarea{
+ background:#f7f9fc;color:#111827;border:1px solid #e1e7ef;border-radius:13px;
+}
+html:not([data-theme="dark"]) .secondary,html[data-theme="light"] .secondary{
+ background:#fff;color:#243247;border:1px solid #dfe6ef;
+}
+html:not([data-theme="dark"]) .menu-item,html[data-theme="light"] .menu-item{
+ background:#fff;color:#182335;border:1px solid #e8edf3;border-radius:13px;
+}
+html:not([data-theme="dark"]) .home-stories,html[data-theme="light"] .home-stories{
+ width:100%;max-width:100%;padding:14px;background:#fff;border:1px solid #e6ebf2;
+ border-radius:18px;box-shadow:0 5px 22px rgba(16,35,64,.045);
+}
+html:not([data-theme="dark"]) .home-stories-heading h2,html[data-theme="light"] .home-stories-heading h2{color:#111827}
+html:not([data-theme="dark"]) .home-story-card,html[data-theme="light"] .home-story-card{
+ border:1px solid #e5eaf1;border-radius:14px;background:#f7f9fc;color:#111827;
+}
+html:not([data-theme="dark"]) .home-story-image,html[data-theme="light"] .home-story-image{background:#eaf0f7}
+html:not([data-theme="dark"]) .create-story-image,html[data-theme="light"] .create-story-image{
+ background:linear-gradient(160deg,#eaf3ff,#dce9f8);
+}
+html:not([data-theme="dark"]) .home-story-placeholder,html[data-theme="light"] .home-story-placeholder{color:#2878e8}
+html:not([data-theme="dark"]) .create-story-plus,html[data-theme="light"] .create-story-plus{border-color:#fff}
+html:not([data-theme="dark"]) .mobile-nav,html[data-theme="light"] .mobile-nav{
+ background:rgba(255,255,255,.96);border-top:1px solid #e5eaf1;
+ box-shadow:0 -5px 22px rgba(16,35,64,.055);backdrop-filter:blur(20px);
+}
+html:not([data-theme="dark"]) .mobile-nav button,html[data-theme="light"] .mobile-nav button{
+ color:#718096;background:transparent;border:1px solid transparent;border-radius:12px;
+}
+html:not([data-theme="dark"]) .mobile-nav button.active,html[data-theme="light"] .mobile-nav button.active{
+ color:#1766d2;background:#eaf3ff;border-color:#d6e7ff;
+}
+html:not([data-theme="dark"]) .authwrap,html[data-theme="light"] .authwrap{
+ background:radial-gradient(ellipse at top,#eaf3ff 0,#f5f7fb 58%)!important;
+}
+html:not([data-theme="dark"]) .authcard,html[data-theme="light"] .authcard{
+ background:#fff;color:#111827;border:1px solid #e6ebf2;
+ box-shadow:0 18px 55px rgba(16,35,64,.10);
+}
+html:not([data-theme="dark"]) .authcard .brand,html[data-theme="light"] .authcard .brand{color:#101827}
+html:not([data-theme="dark"]) .auth-label,html[data-theme="light"] .auth-label{color:#344256}
+html:not([data-theme="dark"]) .postactions,html[data-theme="light"] .postactions{border-color:#edf0f4}
+html:not([data-theme="dark"]) .chat-bubble,html[data-theme="light"] .chat-bubble{background:#eef2f7;color:#172033}
+html:not([data-theme="dark"]) .chat-bubble.mine,html[data-theme="light"] .chat-bubble.mine{background:#2878e8;color:#fff}
+@media(max-width:760px){
+ html:not([data-theme="dark"]) .top,html[data-theme="light"] .top{padding:10px 13px}
+ html:not([data-theme="dark"]) .layout,html[data-theme="light"] .layout{padding:13px 11px calc(92px + env(safe-area-inset-bottom))}
+ html:not([data-theme="dark"]) .home-stories,html[data-theme="light"] .home-stories{padding:12px}
+}
+html[data-theme="dark"]{
+ color-scheme:dark;--panel:#111821;--soft:#182333;--line:#293548;--muted:#a5b2c4;--ink:#f5f7fb;
+ --fa-ink:#f5f7fb;--fa-surface:#111821;--fa-canvas:#080d15;--fa-line:#293548;--fa-muted:#a5b2c4;
+}
+html[data-theme="dark"] body,html[data-theme="dark"] .shell{background:#080d15!important;color:#f5f7fb!important}
+html[data-theme="dark"] .top{background:rgba(8,13,21,.94)!important;color:#f5f7fb!important;border-color:#293548!important}
+html[data-theme="dark"] .brand,html[data-theme="dark"] .brand span{color:#fff!important}
+html[data-theme="dark"] .topnav button{color:#a5b2c4}
+html[data-theme="dark"] .topnav button.active{background:#172b45;color:#8bbdff;border-color:#294d79}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .post,html[data-theme="dark"] .composer,
+html[data-theme="dark"] .profile-card,html[data-theme="dark"] .story-card,
+html[data-theme="dark"] .settings-card,html[data-theme="dark"] .notification-card,
+html[data-theme="dark"] .friend-card{background:#111821!important;color:#f5f7fb!important;border-color:#293548!important}
+html[data-theme="dark"] .panel h1,html[data-theme="dark"] .panel h2,html[data-theme="dark"] .panel h3,
+html[data-theme="dark"] .post,html[data-theme="dark"] .post b{color:#f5f7fb}
+html[data-theme="dark"] .field,html[data-theme="dark"] .select,html[data-theme="dark"] .composehead textarea{background:#0c1624;color:#f5f7fb;border-color:#34445a}
+html[data-theme="dark"] .home-stories{background:#111821;border-color:#293548}
+html[data-theme="dark"] .home-stories-heading h2{color:#f5f7fb}
+html[data-theme="dark"] .home-story-card{background:#0c1624;border-color:#293548;color:#f5f7fb}
+html[data-theme="dark"] .mobile-nav{background:rgba(8,13,21,.97);border-color:#293548}
+html[data-theme="dark"] .mobile-nav button{color:#9eacc0}
+html[data-theme="dark"] .mobile-nav button.active{background:#172b45;color:#8bbdff;border-color:#294d79}
+html[data-theme="dark"] .authwrap{background:radial-gradient(ellipse at top,#17263a 0,#080d15 58%)!important}
+html[data-theme="dark"] .authcard{background:#111821;color:#f5f7fb;border-color:#293548}
+html[data-theme="dark"] .auth-label{color:#dce5f1}
