@@ -1307,3 +1307,117 @@ html[data-theme="dark"] .dm-menu button{color:#f5f7fb}
   .mobile-nav button{border-radius:10px}
   .mobile-nav button span:not(.nav-badge){font-size:8px}
 }
+
+
+/* FACEAPP sign-in and account-creation screen: same compact, separated
+   component treatment as the rest of the app; retain the current palette. */
+.authwrap{
+  min-height:100svh;
+  padding:clamp(14px,4vw,28px);
+  align-items:center;
+}
+.authcard{
+  width:min(100%,420px);
+  padding:clamp(20px,5vw,30px);
+  border-radius:18px;
+  box-shadow:0 14px 42px rgba(0,0,0,.12);
+}
+.authcard>.brand{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  padding:7px 12px;
+  margin-bottom:10px;
+  border:1px solid var(--line,#e5e7eb);
+  border-radius:10px;
+  letter-spacing:1.8px;
+}
+.authcard h1{font-size:clamp(25px,6vw,30px);line-height:1.15;margin:8px 0 5px}
+.authcard #authhint{margin:0 0 18px}
+.authcard .auth-label{
+  display:block;
+  margin:12px 0 5px;
+  font-size:12px;
+  font-weight:750;
+}
+.authcard .field{
+  display:block;
+  width:100%;
+  min-height:46px;
+  margin:0;
+  padding:11px 13px;
+  border-radius:11px;
+  border:1px solid var(--line,#d9dce2);
+  background:var(--panel,#fff);
+  color:var(--ink,#171717);
+  outline:none;
+}
+.authcard .field:focus{
+  border-color:#1877f2;
+  box-shadow:0 0 0 3px rgba(24,119,242,.14);
+}
+.authcard .password-field{
+  display:flex;
+  align-items:stretch;
+  gap:7px;
+  margin:0;
+}
+.authcard .password-field .field{flex:1;min-width:0}
+.authcard .password-toggle{
+  min-width:62px;
+  margin:0;
+  padding:0 12px;
+  border-radius:10px;
+}
+.authcard .profile-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:0 0 14px;
+}
+.authcard .profile-actions button{
+  min-height:42px;
+  border-radius:10px;
+}
+.authcard #namefield{
+  padding:12px;
+  margin:0 0 13px;
+  border:1px solid var(--line,#e5e7eb);
+  border-radius:12px;
+}
+.authcard #namefield.hidden{display:none}
+.authcard #emailFields,#authcard #phoneFields{min-width:0}
+.authcard #authsubmit,
+.authcard #googleSignIn{
+  display:flex;
+  width:100%;
+  min-height:46px;
+  align-items:center;
+  justify-content:center;
+  margin:12px 0 0;
+  border-radius:11px;
+}
+.authcard #googleSignIn{margin-top:9px}
+.authcard #toggleauth{
+  display:block;
+  width:100%;
+  min-height:42px;
+  margin:10px 0 0;
+  padding:8px 10px;
+  border:1px solid var(--line,#e5e7eb);
+  border-radius:10px;
+  text-decoration:none;
+}
+.authcard #toggleauth:hover{border-color:#1877f2}
+.authcard #authmsg{
+  min-height:0;
+  overflow-wrap:anywhere;
+  margin:9px 0 0;
+}
+.authcard #authmsg:empty{display:none}
+.authcard .small{line-height:1.5}
+@media(max-width:480px){
+  .authwrap{padding:12px}
+  .authcard{padding:20px 16px;border-radius:16px}
+}
