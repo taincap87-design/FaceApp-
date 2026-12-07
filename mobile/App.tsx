@@ -83,14 +83,14 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#FFFFFF' },
-  container: { flex: 1, backgroundColor: '#050505' },
-  webview: { flex: 1, backgroundColor: '#050505' },
+  safe: { flex: 1, backgroundColor: '#F4F7FB' },
+  container: { flex: 1, backgroundColor: '#F4F7FB' },
+  webview: { flex: 1, backgroundColor: '#F4F7FB' },
   loading: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#050505',
+    backgroundColor: '#F4F7FB',
   },
   loadingOverlay: {
     position: 'absolute',
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#050505',
+    backgroundColor: '#F4F7FB',
   },
   errorOverlay: {
     position: 'absolute',
