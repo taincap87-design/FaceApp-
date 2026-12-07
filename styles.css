@@ -1,3 +1,4 @@
+/* FACEAPP Social brand lockup */
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap');
 
 /* FACEAPP — refreshed Telegram-inspired interface. One unified stylesheet. */
@@ -482,7 +483,6 @@ html[data-theme="dark"] .faceapp-inline-status,html[data-theme="dark"] .notice{b
 .reel-comments{position:absolute;inset:auto 0 0;z-index:5;max-height:65%;overflow:auto;border-radius:18px 18px 0 0;background:var(--fa-surface);color:var(--fa-ink)}
 @media(max-width:600px){.reels-feed{height:calc(100svh - 104px);margin:0 -10px;border-radius:0}.reel-view{min-height:420px}.reel-side-actions{right:10px;bottom:94px}.reel-details{padding-left:14px}}
 
-
 /* Mobile chat composer: keep the message field visible at normal zoom. */
 @media(max-width:760px){
   .dm-screen{
@@ -534,7 +534,6 @@ html[data-theme="dark"] .faceapp-inline-status,html[data-theme="dark"] .notice{b
   .dm-topbar{min-height:52px}
   .dm-chat-send{min-height:58px;padding-top:6px;padding-bottom:6px}
 }
-
 
 /* FACEAPP frosted-glass visual system — based on the supplied WhatsApp reference. */
 :root{
@@ -670,7 +669,6 @@ html[data-theme="dark"] .face-menu-row:hover{background:rgba(35,65,100,.55)}
   .faceapp-dialog,.faceapp-share-dialog,.faceapp-message-actions-menu,.dm-menu,.post-more-menu,.post-more-dropdown,.face-menu-list,
   .dm-topbar,.dm-chat-send{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--fa-surface)}
 }
-
 
 /* Unified glass dialogs and anchored action menus — no bottom-sheet presentation. */
 .faceapp-share-overlay{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:16px;background:rgba(18,28,42,.28);-webkit-backdrop-filter:blur(9px) saturate(1.2);backdrop-filter:blur(9px) saturate(1.2)}
