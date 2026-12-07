@@ -900,7 +900,31 @@ function shareChatMessageToFriends(message){
 function bindChatMessageActions(container){
  if(!container)return;
  container.querySelectorAll('[data-open-shared-post]').forEach(button=>{button.onclick=async()=>{const postId=button.dataset.openSharedPost;section='Home';await loadSection();setTimeout(()=>{const target=document.querySelector('[data-post="'+postId+'"]');if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('post-notification-highlight');setTimeout(()=>target.classList.remove('post-notification-highlight'),2200)}else showInlineActionMessage('This post may no longer be available in your feed.')},350)}});
- container.querySelectorAll('.chat-bubble:not([data-tap-actions-bound])').forEach(bubble=>{bubble.dataset.tapActionsBound='1';bubble.addEventListener('click',event=>{if(event.target.closest('[data-open-shared-post],[data-message-reaction]'))return;const id=bubble.dataset.message;const message=(window.__faceappChatMessages||[]).find(m=>m.id===id)||{id,sender_id:bubble.classList.contains('mine')?user.id:null,body:bubble.innerText};showMessageActionSheet(message,bubble)})});
+ container.querySelectorAll('.chat-bubble:not([data-tap-actions-bound])').forEach(bubble=>{
+  bubble.dataset.tapActionsBound='1';
+  let swipeStart=null;
+  bubble.addEventListener('pointerdown',event=>{
+   if(event.pointerType==='mouse'&&event.button!==0)return;
+   swipeStart={x:event.clientX,y:event.clientY};
+  });
+  bubble.addEventListener('pointerup',event=>{
+   if(!swipeStart)return;
+   const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;swipeStart=null;
+   if(dx>58&&Math.abs(dy)<48){
+    const id=bubble.dataset.message;
+    const message=(window.__faceappChatMessages||[]).find(m=>m.id===id)||{id,sender_id:bubble.classList.contains('mine')?user.id:null,body:bubble.innerText};
+    bubble.dataset.suppressTapUntil=String(Date.now()+650);
+    bubble.classList.add('message-swipe-replied');setTimeout(()=>bubble.classList.remove('message-swipe-replied'),260);
+    window.__faceappReplyToMessage?.(message);
+   }
+  });
+  bubble.addEventListener('pointercancel',()=>{swipeStart=null});
+  bubble.addEventListener('click',event=>{
+   if(Number(bubble.dataset.suppressTapUntil||0)>Date.now()){event.preventDefault();event.stopPropagation();return}
+   if(event.target.closest('[data-open-shared-post],[data-message-reaction]'))return;
+   const id=bubble.dataset.message;const message=(window.__faceappChatMessages||[]).find(m=>m.id===id)||{id,sender_id:bubble.classList.contains('mine')?user.id:null,body:bubble.innerText};showMessageActionSheet(message,bubble)
+  });
+ });
  bindMessageReactionButtons(container);
 }
 function messageHtml(m,seen=false,senderProfile=null){
