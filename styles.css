@@ -910,3 +910,34 @@ html[data-theme="dark"] .market-like.is-liked{background:#fff;color:#050505;bord
  .dm-screen .dm-chat-messages .chat-bubble{max-width:88%;font-size:16px}
  .dm-screen .dm-chat-send{padding:10px 11px calc(10px + env(safe-area-inset-bottom))}
 }
+
+
+/* iPhone-style tap actions and message reactions */
+.faceapp-message-actions-overlay{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.16);display:block;padding:0}
+.faceapp-message-actions{box-sizing:border-box;max-width:calc(100vw - 24px);padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:#171d27;color:#f7f9fc;box-shadow:0 18px 55px rgba(0,0,0,.48);animation:faceapp-message-pop .16s ease-out}
+.faceapp-message-reaction-quick{display:flex;gap:3px;align-items:center;overflow-x:auto;padding:2px 0 9px;border-bottom:1px solid rgba(255,255,255,.12);scrollbar-width:none}
+.faceapp-message-reaction-quick button,.faceapp-message-emoji-grid button{flex:0 0 auto;min-width:34px;height:38px;padding:3px;border:0;border-radius:11px;background:transparent;color:#fff;font-size:23px;line-height:1}
+.faceapp-message-reaction-quick button:hover,.faceapp-message-emoji-grid button:hover{background:#2b3545;transform:scale(1.08)}
+.faceapp-message-reaction-quick .more-emoji{font-size:20px;background:#2a3443}
+.faceapp-message-action-grid{display:flex;justify-content:space-around;gap:4px;padding-top:7px}
+.faceapp-message-action-grid button{display:flex;flex:1;flex-direction:column;align-items:center;gap:5px;padding:9px 3px;border:0;border-radius:11px;background:transparent;color:#f3f6fb;font-size:11px;font-weight:700}
+.faceapp-message-action-grid button span{font-size:21px}
+.faceapp-message-action-grid button:hover{background:#2a3443}
+.faceapp-message-action-grid button.danger{color:#ff7777}
+.faceapp-message-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;max-height:190px;overflow:auto;padding-top:9px;border-top:1px solid rgba(255,255,255,.12)}
+.faceapp-message-emoji-grid button{width:100%;font-size:25px}
+.message-reaction-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.message-reaction-list[hidden]{display:none}
+.message-reaction-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border:1px solid #35445a;border-radius:15px;background:#1b293b;color:#fff;font-size:15px;line-height:1.1}
+.message-reaction-chip small{margin:0!important;color:#dce7f7!important;font-size:10px!important}
+.message-reaction-chip.mine{border-color:#4a9aff;background:#153d68}
+.message-reply-context{display:grid;gap:3px;margin:0 0 8px;padding:7px 9px;border-left:3px solid #65a9ff;border-radius:7px;background:rgba(255,255,255,.08);font-size:11px}
+.message-reply-context span{opacity:.78;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-reply-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;border-top:1px solid #26364b;background:#101a29;color:#f4f7fc}
+.dm-reply-preview.hidden{display:none}
+.dm-reply-preview>div{display:grid;gap:3px;min-width:0;border-left:3px solid #4d9cff;padding-left:9px}
+.dm-reply-preview b{font-size:11px;color:#75b4ff}
+.dm-reply-preview span{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-reply-preview button{width:30px;height:30px;border:0;border-radius:50%;background:#26364b;color:#fff;font-size:20px}
+@keyframes faceapp-message-pop{from{opacity:0;transform:translateY(5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.faceapp-message-actions{padding:8px}.faceapp-message-reaction-quick button{min-width:32px;font-size:21px}.faceapp-message-action-grid button{font-size:10px}}
