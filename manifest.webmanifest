@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "FaceApp",
-  "short_name": "FaceApp",
-  "description": "Connect, share and meet people on FaceApp.",
+  "name": "FACEAPP Social",
+  "short_name": "FACEAPP",
+  "description": "FACEAPP Social is a place to connect with friends and meet new people.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
