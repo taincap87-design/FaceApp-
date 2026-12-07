@@ -940,4 +940,7 @@ html[data-theme="dark"] .market-like.is-liked{background:#fff;color:#050505;bord
 .dm-reply-preview span{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dm-reply-preview button{width:30px;height:30px;border:0;border-radius:50%;background:#26364b;color:#fff;font-size:20px}
 @keyframes faceapp-message-pop{from{opacity:0;transform:translateY(5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.faceapp-message-reaction-quick button{width:auto;display:inline-flex;align-items:center;justify-content:center;padding:3px;border:0;text-align:center}
+.faceapp-message-action-grid button{width:auto;display:flex;text-align:center;border:0}
+.faceapp-message-emoji-grid button{width:100%;display:grid;place-items:center;padding:3px;border:0;text-align:center}
 @media(max-width:600px){.faceapp-message-actions{padding:8px}.faceapp-message-reaction-quick button{min-width:32px;font-size:21px}.faceapp-message-action-grid button{font-size:10px}}
