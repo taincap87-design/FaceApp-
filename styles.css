@@ -74,7 +74,13 @@ button,input,textarea,select{font-family:inherit}
   border-radius:16px;background:transparent;color:#667085;font-size:10px;font-weight:750;
   transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease
 }
-.topnav button .nav-icon,.mobile-nav .nav-icon{width:21px;height:21px;stroke:currentColor;stroke-width:1.8}
+.topnav button .nav-icon,.mobile-nav .nav-icon{
+  width:31px;height:31px;padding:5px;display:block;flex:none;
+  border-radius:11px;background:transparent;stroke:currentColor;stroke-width:1.8;
+  transition:background .18s ease,transform .18s ease
+}
+.topnav button.active .nav-icon,.mobile-nav button.active .nav-icon{background:#dcecff}
+.topnav button:hover .nav-icon,.mobile-nav button:hover .nav-icon{background:#edf5ff}
 .topnav button .label{display:block;font-size:10px;white-space:nowrap}
 .topnav button.active,.topnav button:hover{
   color:var(--fa-blue);background:#edf5ff;border-color:#d7e8ff
