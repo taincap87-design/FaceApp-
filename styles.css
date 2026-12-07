@@ -1426,3 +1426,164 @@ html[data-theme="dark"] .dm-menu button{color:#f5f7fb}
 /* Telegram-inspired swipe-to-reply interaction */
 .dm-chat-messages .chat-bubble{touch-action:pan-y;transition:transform .18s ease,box-shadow .18s ease; -webkit-user-select:text;user-select:text}
 .dm-chat-messages .chat-bubble.message-swipe-replied{transform:translateX(7px);box-shadow:0 0 0 2px rgba(24,119,242,.16)}
+
+
+/* FACEAPP refined messenger-inspired finish — preserves the existing blue/black identity */
+:root{
+  --fa-radius:20px;
+  --fa-shadow:0 10px 30px rgba(16,35,64,.065);
+}
+html,body{font-family:'DM Sans',sans-serif}
+button,input,textarea,select{font-family:inherit}
+.panel,.post,.composer,.authcard,.profile-card,.story-card,.market-card,.settings-card,.notification-card,.friend-card{
+  border-radius:20px;
+  box-shadow:0 7px 24px rgba(16,35,64,.055);
+}
+.panel,.post,.composer{border-color:var(--fa-line);transition:border-color .18s ease,box-shadow .18s ease}
+.post:hover,.composer:focus-within{box-shadow:0 10px 30px rgba(16,35,64,.075)}
+.top{min-height:68px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.brand-home,.brand{letter-spacing:1.1px}
+.primary,.secondary,.toolbtn,.menu-item,.topnav button,.mobile-nav button{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.primary,.secondary{border-radius:13px}
+.field,.select,.composehead textarea,.searchbox{border-radius:14px}
+.avatar{overflow:hidden}
+.postmedia,.profile-cover,.story-card,.market-card{border-radius:16px}
+.postactions{gap:8px}
+.postactions button{border-radius:12px;padding:10px 8px}
+.menu-item{border-radius:13px}
+.mobile-nav{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+/* Restore the app's regular DM Sans chat typography and remove the unrelated neon/pattern treatment. */
+.dm-screen{
+  border:1px solid var(--fa-line);
+  border-radius:22px;
+  background:var(--fa-canvas);
+  color:var(--fa-ink);
+  box-shadow:0 12px 38px rgba(16,35,64,.08);
+}
+.dm-screen .dm-topbar{
+  min-height:72px;
+  padding:11px 16px;
+  background:var(--fa-surface);
+  border-bottom:1px solid var(--fa-line);
+  color:var(--fa-ink);
+  box-shadow:0 2px 12px rgba(16,35,64,.035);
+}
+.dm-screen .dm-back,.dm-screen .dm-menu-trigger{
+  width:42px;height:42px;flex:0 0 42px;
+  border:1px solid var(--fa-line);border-radius:14px;
+  background:var(--fa-canvas);color:var(--fa-ink);
+}
+.dm-screen .dm-top-identity h3,
+.dm-screen .dm-person-link,.dm-screen .dm-person-link b{color:var(--fa-ink)}
+.dm-screen .dm-person-link small{color:var(--fa-muted)}
+.dm-screen .dm-person-link .avatar{border:2px solid var(--fa-blue-soft);background:#eaf3ff;color:#24466f}
+.dm-screen .dm-menu{border:1px solid var(--fa-line);border-radius:15px;background:var(--fa-surface);box-shadow:0 14px 38px rgba(16,35,64,.15)}
+.dm-screen .dm-menu button{color:var(--fa-ink)}
+.dm-screen .dm-chat-messages{
+  background:var(--fa-canvas);
+  background-image:none;
+  gap:13px;
+  padding:22px clamp(12px,3vw,24px);
+  scroll-behavior:smooth;
+}
+.dm-screen .dm-chat-messages .chat-bubble{
+  max-width:min(80%,540px);
+  padding:11px 15px;
+  border:1px solid var(--fa-line);
+  border-radius:19px 19px 19px 6px;
+  background:var(--fa-surface);
+  color:var(--fa-ink);
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  font-weight:500;
+  line-height:1.5;
+  letter-spacing:normal;
+  box-shadow:0 3px 12px rgba(16,35,64,.045);
+}
+.dm-screen .dm-chat-messages .chat-bubble.mine{
+  align-self:flex-end;
+  border:1px solid #1877f2;
+  border-radius:19px 19px 6px 19px;
+  background:#1877f2;
+  color:#fff;
+  box-shadow:0 4px 13px rgba(24,119,242,.16);
+}
+.dm-screen .dm-chat-messages .chat-bubble small,
+.dm-screen .dm-chat-messages .chat-bubble .message-meta{
+  color:var(--fa-muted);
+  font-family:'DM Sans',sans-serif;
+  font-size:10px;
+  font-weight:600;
+}
+.dm-screen .dm-chat-messages .chat-bubble.mine small,
+.dm-screen .dm-chat-messages .chat-bubble.mine .message-meta,
+.dm-screen .dm-chat-messages .chat-bubble.mine .message-seen-status{color:#e5f0ff}
+.dm-screen .dm-chat-send{
+  gap:10px;
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--fa-line);
+  background:var(--fa-surface);
+}
+.dm-screen .dm-chat-send .field{
+  height:48px;
+  border:1px solid var(--fa-line);
+  border-radius:25px;
+  background:var(--fa-canvas);
+  color:var(--fa-ink);
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  font-weight:400;
+}
+.dm-screen .dm-chat-send .field::placeholder{color:var(--fa-muted)}
+.dm-screen .dm-chat-send .primary{
+  width:48px;min-width:48px;height:48px;
+  border:0;border-radius:50%;
+  background:#1877f2;color:#fff;
+  box-shadow:0 4px 13px rgba(24,119,242,.18);
+}
+.dm-screen .dm-chat-send .primary::after{color:#fff}
+.dm-screen .dm-chat-messages .chat-bubble.message-swipe-replied{
+  transform:translateX(8px);
+  box-shadow:0 0 0 2px rgba(24,119,242,.22),0 5px 16px rgba(16,35,64,.08);
+}
+.dm-screen .message-reply-context{
+  margin:-2px 0 8px;padding:7px 9px;
+  border-left:3px solid #1877f2;border-radius:8px;
+  background:rgba(24,119,242,.08);
+}
+.dm-screen .chat-bubble.mine .message-reply-context{background:rgba(255,255,255,.13);border-left-color:#fff}
+.dm-screen .message-reply-context b,.dm-screen .message-reply-context span{font-family:'DM Sans',sans-serif}
+.dm-inbox .chat-list{border-radius:21px;box-shadow:0 10px 30px rgba(16,35,64,.06)}
+.dm-inbox .conversation-row{min-height:82px;transition:background .18s ease}
+.dm-inbox .conversation-row:hover{transform:none}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .post,html[data-theme="dark"] .composer,
+html[data-theme="dark"] .profile-card,html[data-theme="dark"] .story-card,
+html[data-theme="dark"] .settings-card,html[data-theme="dark"] .notification-card,
+html[data-theme="dark"] .friend-card{box-shadow:0 9px 28px rgba(0,0,0,.16)}
+html[data-theme="dark"] .dm-screen{border-color:var(--fa-line);background:var(--fa-canvas);color:var(--fa-ink)}
+html[data-theme="dark"] .dm-screen .dm-topbar,
+html[data-theme="dark"] .dm-screen .dm-chat-send{background:var(--fa-surface);border-color:var(--fa-line)}
+html[data-theme="dark"] .dm-screen .dm-back,
+html[data-theme="dark"] .dm-screen .dm-menu-trigger{background:#17263a;border-color:#31445d;color:#f2f6fc}
+html[data-theme="dark"] .dm-screen .dm-top-identity h3,
+html[data-theme="dark"] .dm-screen .dm-person-link,
+html[data-theme="dark"] .dm-screen .dm-person-link b{color:var(--fa-ink)}
+html[data-theme="dark"] .dm-screen .dm-person-link small{color:var(--fa-muted)}
+html[data-theme="dark"] .dm-screen .dm-chat-messages{background:var(--fa-canvas);background-image:none}
+html[data-theme="dark"] .dm-screen .dm-chat-messages .chat-bubble{background:#172337;border-color:#2b3b52;color:#f5f7fb}
+html[data-theme="dark"] .dm-screen .dm-chat-messages .chat-bubble.mine{background:#1877f2;border-color:#1877f2;color:#fff}
+html[data-theme="dark"] .dm-screen .dm-chat-send .field{background:#0c1624;border-color:var(--fa-line);color:#fff}
+html[data-theme="dark"] .dm-screen .dm-chat-messages .chat-bubble small,
+html[data-theme="dark"] .dm-screen .dm-chat-messages .chat-bubble .message-meta{color:#aabbd2}
+html[data-theme="dark"] .dm-screen .dm-chat-messages .chat-bubble.mine small,
+html[data-theme="dark"] .dm-screen .dm-chat-messages .chat-bubble.mine .message-meta,
+html[data-theme="dark"] .dm-screen .dm-chat-messages .chat-bubble.mine .message-seen-status{color:#e5f0ff}
+html[data-theme="dark"] .dm-screen .dm-menu{background:var(--fa-surface);border-color:var(--fa-line)}
+html[data-theme="dark"] .dm-screen .dm-menu button{color:var(--fa-ink)}
+@media(max-width:600px){
+ .dm-screen{min-height:calc(100dvh - 70px);margin:-5px -5px 0;border:0;border-radius:0}
+ .dm-screen .dm-topbar{min-height:66px;padding:9px 12px}
+ .dm-screen .dm-chat-messages{min-height:calc(100dvh - 180px);padding:16px 12px}
+ .dm-screen .dm-chat-messages .chat-bubble{max-width:88%;font-size:14px}
+ .dm-screen .dm-chat-send{padding:10px 11px calc(10px + env(safe-area-inset-bottom))}
+}
