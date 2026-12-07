@@ -35,7 +35,7 @@ img,video{max-width:100%}
 }
 .brand-stack{display:flex;align-items:center;flex:none}
 .brand,.brand span,.brand-home{color:var(--fa-ink);font-family:Manrope,sans-serif;font-weight:800;letter-spacing:-.65px}
-.brand-home{padding:7px 0;border:0;background:transparent;font-size:24px;white-space:nowrap}
+.brand-home{display:inline-flex;align-items:center;gap:4px;padding:7px 0;border:0;background:transparent;font-size:24px;white-space:nowrap}
 .topnav{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;min-width:0}
 .topnav button{
   min-width:64px;min-height:54px;padding:7px 10px;display:flex;flex-direction:column;
@@ -47,7 +47,7 @@ img,video{max-width:100%}
 .topnav button .label{display:block;font-size:10px;white-space:nowrap}
 .topnav button.active,.topnav button:hover{color:var(--fa-blue);background:#edf5ff;border-color:#d9e9ff}
 .topnav button:active,.mobile-nav button:active{transform:scale(.96)}
-.topnav button:focus-visible,.mobile-nav button:focus-visible,.brand-home:focus-visible{outline:2px solid var(--fa-blue);outline-offset:2px}
+.topnav button:focus-visible,.mobile-nav button:focus-visible,.brand-home:focus-visible{outline:2px solid var(--fa-blue);outline-offset:2px}\n.brand-social{margin-left:4px;color:var(--fa-blue)!important;font-size:.56em;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
 .topright{display:flex;align-items:center;gap:8px;flex:none}
 .theme-toggle,.topright .secondary{
   min-height:40px;padding:8px 13px;border:1px solid var(--fa-line);border-radius:12px;
