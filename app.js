@@ -743,7 +743,7 @@ async function messages(v){
   const title=x.kind==='group'?cleanLabel(x.title,names.join(', ')||'Group chat'):cleanLabel(primary?.display_name,primary?.username?'@'+primary.username:'FaceApp member');
   const username=primary?.username&&String(primary.username).toLowerCase()!=='private chat'?'@'+primary.username:'';
   const pics=others.slice(0,3).map(avatar).join(''),latest=latestByConversation.get(x.id);
-  const preview=latest?((latest.sender_id===user.id?'You: ':'')+String(latest.body||'').replace(/\\s+/g,' ').slice(0,90)):'No messages yet';
+  const preview=latest?((latest.sender_id===user.id?'You: ':'')+messagePreviewText(latest.body).replace(/\\s+/g,' ').slice(0,90)):'No messages yet';
   const subtitle=x.kind==='group'?names.join(', '):(username&&title!==username?username:'');
   const stamp=latest?.created_at||x.updated_at,unread=unreadByConversation.get(x.id)||0;
   return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b>'+(subtitle?'<small>'+esc(subtitle)+'</small>':'')+'<small class="conversation-preview">'+esc(preview)+'</small></span><time class="conversation-time">'+(stamp?new Date(stamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')+'</time>'+(unread?'<span class="conversation-unread" aria-label="'+unread+' unread messages">'+(unread>99?'99+':unread)+'</span>':'')+'</button>';
@@ -855,7 +855,7 @@ async function openChat(id,openOptions=false){
  const replyBar=$('#replyingTo'),replyName=$('#replyingToName'),replyText=$('#replyingToText'),chatInput=$('#chatSend input');
  const clearReply=()=>{replyTarget=null;replyBar?.classList.add('hidden');if(replyName)replyName.textContent='Replying to message';if(replyText)replyText.textContent=''};
  if($('#cancelReply'))$('#cancelReply').onclick=clearReply;
- window.__faceappReplyToMessage=message=>{replyTarget=message;const person=(window.__faceappChatPeople||[]).find(p=>p.id===message.sender_id);if(replyName)replyName.textContent='Replying to '+(message.sender_id===user.id?'yourself':(person?.display_name||person?.username||'member'));if(replyText)replyText.textContent=String(message.body||'').replace(/^FACEAPP_REPLY::[^\n]*\n/,'').replace(/^FACEAPP_STORY_REPLY::[^\n]*\n/,'').slice(0,120);replyBar?.classList.remove('hidden');chatInput?.focus()};
+ window.__faceappReplyToMessage=message=>{replyTarget=message;const person=(window.__faceappChatPeople||[]).find(p=>p.id===message.sender_id);if(replyName)replyName.textContent='Replying to '+(message.sender_id===user.id?'yourself':(person?.display_name||person?.username||'member'));if(replyText)replyText.textContent=messagePreviewText(message.body).slice(0,120);replyBar?.classList.remove('hidden');chatInput?.focus()};
  const box=$('#chatMessages');if(box)box.scrollTop=box.scrollHeight;
   const typingNode=$('#chatTyping');let typingTimer=null,lastTypingSent=0;
   const sendTyping=async active=>{if(!chatChannel)return;try{await chatChannel.send({type:'broadcast',event:'typing',payload:{user_id:user.id,active}})}catch(error){}};
@@ -991,12 +991,13 @@ function bindChatMessageActions(container){
  });
  bindMessageReactionButtons(container);
 }
+function messagePreviewText(value){let body=String(value||'');body=body.replace(/^(?:FACEAPP_REPLY::[^\n]*\n|FACEAPP_STORY_REPLY::[^\n]*\n)/,'');if(body.startsWith('FACEAPP_VOICE::'))return 'Voice message';if(body.startsWith('FACEAPP_POST_SHARE::'))return 'Shared a post';return body.replace(/\s+/g,' ').trim()}
 function messageHtml(m,seen=false,senderProfile=null){
  const original=String(m.body||'');let body=original,replyHeaders=[],storyReply=null,replyDepth=0;
  while(replyDepth++<6){
-  const match=body.match(/^FACEAPP_REPLY::([^:]+)::([^:]*?)::([^\\n]*)\\n([\\s\\S]*)$/);
+  const match=body.match(/^FACEAPP_REPLY::([^:]+)::([^:]*?)::([^\n]*)\n([\s\S]*)$/);
   if(match){let quotedName='Member',quotedText='';try{quotedName=decodeURIComponent(match[2])||'Member';quotedText=decodeURIComponent(match[3])}catch(e){}const target=(window.__faceappChatMessages||[]).find(row=>String(row.id)===String(match[1]));const responder=m.sender_id===user.id?'You':(senderProfile?.display_name||senderProfile?.username||'A friend');let label;if(m.sender_id===user.id){label='You replied to '+(target?.sender_id===user.id?'yourself':quotedName)+"’s message"}else if(target?.sender_id===user.id){label=responder+' replied to your message'}else{label=responder+' replied to '+quotedName+"'s message"}replyHeaders.push('<div class="message-reply-label">'+esc(label)+'</div>');if(quotedText)replyHeaders.push('<div class="message-reply-context"><span>'+esc(quotedText)+'</span></div>');body=match[4];continue}
-  storyReply=body.match(/^FACEAPP_STORY_REPLY::(image|video)::([^\\n]+?)(?:::(.*))?\\n([\\s\\S]*)$/);
+  storyReply=body.match(/^FACEAPP_STORY_REPLY::(image|video)::([^\n]+?)(?:::(.*))?\n([\s\S]*)$/);
   break;
  }
  let content,voiceMessage=null;
