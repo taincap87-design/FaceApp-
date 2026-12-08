@@ -983,3 +983,47 @@ html[data-theme="dark"] .dm-screen{
   overflow:auto;
   border-radius:20px;
 }
+
+
+/* FACEAPP DM inbox: each conversation is its own separated card */
+.dm-conversation-list{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  overflow:visible;
+  padding:0;
+  border:0!important;
+  border-radius:0;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.dm-conversation-list .conversation-row{
+  width:100%;
+  min-height:82px;
+  margin:0;
+  padding:14px 15px;
+  border:1px solid var(--fa-line)!important;
+  border-radius:17px!important;
+  background:var(--fa-surface)!important;
+  box-shadow:0 5px 16px rgba(25,83,164,.075);
+}
+.dm-conversation-list .conversation-row:last-child{border-bottom:1px solid var(--fa-line)!important}
+.dm-conversation-list .conversation-row:hover,
+.dm-conversation-list .conversation-row:focus-visible{
+  background:var(--fa-soft)!important;
+  border-color:var(--fa-blue)!important;
+  box-shadow:0 7px 20px rgba(25,100,210,.12);
+}
+html:not([data-theme="dark"]) .dm-conversation-list .conversation-row{
+  background:rgba(255,255,255,.97)!important;
+  border-color:#d5e3f6!important;
+}
+html[data-theme="dark"] .dm-conversation-list .conversation-row{
+  background:rgba(16,33,56,.96)!important;
+  border-color:#29496f!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.20);
+}
+@media(max-width:600px){
+  .dm-conversation-list{gap:10px}
+  .dm-conversation-list .conversation-row{min-height:78px;padding:12px}
+}
