@@ -1402,3 +1402,6 @@ html[data-theme="dark"] .post-more-dropdown .post-delete-option{color:#ff8d86!im
   .faceapp-message-action-grid{gap:5px!important}
   .faceapp-message-action-grid button{min-height:45px!important;padding:5px 2px!important}
 }
+
+/* Keep the six-item mobile navigation out of the way while the on-screen keyboard is open. */
+html.faceapp-keyboard-open .mobile-nav{display:none!important}
