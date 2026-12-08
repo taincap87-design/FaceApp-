@@ -779,7 +779,7 @@ async function messages(v){
   const preview=latest?((latest.sender_id===user.id?'You: ':'')+messagePreviewText(latest.body).replace(/\\s+/g,' ').slice(0,90)):'No messages yet';
   const subtitle=x.kind==='group'?names.join(', '):(username&&title!==username?username:'');
   const stamp=latest?.created_at||x.updated_at,unread=unreadByConversation.get(x.id)||0;
-  return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b>'+(subtitle?'<small>'+esc(subtitle)+'</small>':'')+'<small class="conversation-preview">'+esc(preview)+'</small></span><time class="conversation-time">'+(stamp?new Date(stamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')+'</time>'+(unread?'<span class="conversation-unread" aria-label="'+unread+' unread messages">'+(unread>99?'99+':unread)+'</span>':'')+'</button>';
+  return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b>'+(subtitle?'<small>'+esc(subtitle)+'</small>':'')+(primary&&x.kind!=='group'?activeStatusMarkup(primary):'')+'<small class="conversation-preview">'+esc(preview)+'</small></span><time class="conversation-time">'+(stamp?new Date(stamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')+'</time>'+(unread?'<span class="conversation-unread" aria-label="'+unread+' unread messages">'+(unread>99?'99+':unread)+'</span>':'')+'</button>';
  }).join('')||'<p class="muted small">No conversations yet. Start a chat from someone&#39;s profile.</p>')+'</div></section>';
  document.querySelectorAll('[data-chat]').forEach(btn=>{
   btn.onclick=()=>{if(btn.dataset.longPressed==='1')return;openChat(btn.dataset.chat)};
@@ -863,7 +863,7 @@ async function openChat(id,openOptions=false){
  const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(others[0]?.username?'@'+others[0].username:(others[0]?.display_name||'Member'));
  const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small></span></div>').join('');
  const primary=others[0]||people[0]||null;
- const headerIdentity=isGroup?'<div class="dm-group-people">'+identity+'</div>':(primary?'<button class="dm-person-link" id="dmPersonProfile" type="button">'+avatar(primary)+'<span><b>'+esc(primary.display_name||primary.username||'FaceApp member')+'</b><small>@'+esc(primary.username||'member')+'</small></span></button>':'');
+ const headerIdentity=isGroup?'<div class="dm-group-people">'+identity+'</div>':(primary?'<button class="dm-person-link" id="dmPersonProfile" type="button">'+avatar(primary)+'<span><b>'+esc(primary.display_name||primary.username||'FaceApp member')+'</b><small>@'+esc(primary.username||'member')+'</small>'+activeStatusMarkup(primary)+'</span></button>':'');
  const chatRows=data||[];
  window.__faceappChatMessages=chatRows;
  const chatMessageIds=chatRows.map(m=>m.id);
