@@ -1188,3 +1188,56 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
 .layout:has(.dm-screen) .dm-screen{width:100%!important;max-width:none!important;box-sizing:border-box}
 .dm-chat-send{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
 .dm-chat-send .field{flex:1 1 auto!important;width:100%!important;min-width:0!important}
+
+/* Active conversation: explicitly expand the page and glass composer edge-to-edge.
+   This class is toggled by the chat route, avoiding reliance on :has() support. */
+.layout.dm-fullscreen-layout{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+.layout.dm-fullscreen-layout > .content{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+.layout.dm-fullscreen-layout .dm-screen{
+  display:flex!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  border-left:0!important;
+  border-right:0!important;
+  border-radius:0!important;
+  box-sizing:border-box!important;
+}
+.layout.dm-fullscreen-layout .dm-chat-messages{
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+.layout.dm-fullscreen-layout .dm-chat-send{
+  display:flex!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  padding-left:12px!important;
+  padding-right:12px!important;
+}
+.layout.dm-fullscreen-layout .dm-chat-send .field{
+  display:block!important;
+  flex:1 1 0!important;
+  width:0!important;
+  min-width:0!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+}
