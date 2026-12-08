@@ -1257,3 +1257,19 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
 .faceapp-active-status i{width:7px;height:7px;border-radius:50%;background:#9aa5b5;display:inline-block}
 .faceapp-active-status.is-active{color:#15945a}
 .faceapp-active-status.is-active i{background:#19c477;box-shadow:0 0 0 3px #19c47722}
+
+
+/* FACEAPP chat bubbles: stretch every message fully across the conversation width */
+.layout.dm-fullscreen-layout .dm-chat-messages{
+  padding-left:8px!important;
+  padding-right:8px!important;
+}
+.layout.dm-fullscreen-layout .dm-chat-messages .chat-bubble,
+.layout.dm-fullscreen-layout .dm-chat-messages .chat-bubble.mine{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+}
