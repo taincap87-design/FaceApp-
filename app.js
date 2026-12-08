@@ -667,11 +667,25 @@ async function openNotificationTarget(n){
  else navigateTo('Notifications');
 }
 function notificationDisplayText(value,kind=''){
- let body=String(value||'').trim();
- const marker=body.search(/(?:^|\\n)FACEAPP_(?:REPLY|STORY_REPLY)::/);
- if(marker>=0)body=body.slice(0,marker).trim();
- if(!body&&String(kind).toLowerCase().includes('message'))return 'New message';
- return body||'New notification';
+ const raw=String(value||'').trim();
+ const markerIndex=raw.indexOf('FACEAPP_REPLY::');
+ if(markerIndex>=0){
+  const prefix=raw.slice(0,markerIndex).replace(/\\\\n/g,' ').replace(/[\\r\\n]+/g,' ').trim();
+  const header=raw.slice(markerIndex).split(/\\r?\\n|\\\\n/,1)[0];
+  const parts=header.split('::');
+  let quotedText='';
+  try{quotedText=decodeURIComponent(parts[3]||'').trim()}catch(error){quotedText=String(parts[3]||'').trim()}
+  const label=prefix||'Message reply';
+  return label+(quotedText?' ('+quotedText+')':'');
+ }
+ const storyMarker=raw.indexOf('FACEAPP_STORY_REPLY::');
+ if(storyMarker>=0){
+  const prefix=raw.slice(0,storyMarker).replace(/\\\\n/g,' ').replace(/[\\r\\n]+/g,' ').trim();
+  return prefix||'Story reply';
+ }
+ const clean=raw.replace(/FACEAPP_(?:REPLY|STORY_REPLY)::[^\\r\\n]*(?:\\r?\\n|\\\\n)?/g,'').trim();
+ if(!clean&&String(kind).toLowerCase().includes('message'))return 'New message';
+ return clean||'New notification';
 }
 async function notifications(v){
  const {data,error}=await db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
