@@ -1325,3 +1325,7 @@ html[data-theme="dark"] .faceapp-message-action-grid button{background:#1b2b40!i
 .post-more-dropdown .post-delete-option{color:#b42318!important;font-weight:800;background:rgba(180,35,24,.06)!important;border-radius:9px}
 
 .reel-top{display:flex;align-items:center;gap:12px}.reel-top>span{margin-left:auto}.reel-top .reel-delete-post{margin-left:8px;width:38px;height:38px;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(15,23,42,.55);color:#fff;font-size:20px;font-weight:800;letter-spacing:2px;cursor:pointer;display:grid;place-items:center}
+
+/* Keep the Reel owner's delete control clear of the global FaceApp header and theme controls. */
+.reel-top .reel-delete-post{position:absolute;top:64px;right:14px;z-index:40;margin:0;width:42px;height:42px;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:rgba(8,12,20,.88);color:#fff;font-size:21px;font-weight:800;letter-spacing:2px;box-shadow:0 4px 16px rgba(0,0,0,.38);display:grid;place-items:center;pointer-events:auto}
+.reel-top .reel-delete-post:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
