@@ -1307,3 +1307,12 @@ html[data-theme="dark"] .faceapp-message-reaction-quick{background:linear-gradie
 html[data-theme="dark"] .faceapp-message-reaction-quick button,html[data-theme="dark"] .faceapp-message-emoji-grid button{background:#22344c!important;color:#fff!important}
 html[data-theme="dark"] .faceapp-message-action-grid button{background:#1b2b40!important;border-color:#30445f!important;color:#e8eff9!important}
 @media(max-width:420px){.faceapp-message-actions-menu{padding:11px!important}.faceapp-message-reaction-quick{grid-template-columns:repeat(7,minmax(0,1fr))}.faceapp-message-reaction-quick button{min-height:35px;font-size:21px!important}}
+
+/* Keep the post overflow menu easy to open and make the owner's delete action unmistakable. */
+.postactions{position:relative;overflow:visible}
+.post-more-menu{position:relative;flex:0 0 auto;align-self:center}
+.post-more-menu>summary{display:grid;place-items:center;min-width:42px;min-height:38px;padding:4px 10px;border-radius:10px;cursor:pointer;list-style:none;font-size:23px;line-height:1;color:var(--fa-ink)}
+.post-more-menu>summary::-webkit-details-marker{display:none}
+.post-more-menu[open]{z-index:40}
+.post-more-dropdown{position:absolute;right:0;top:calc(100% + 6px);min-width:190px;padding:5px;z-index:50}
+.post-more-dropdown .post-delete-option{color:#b42318!important;font-weight:800;background:rgba(180,35,24,.06)!important;border-radius:9px}
