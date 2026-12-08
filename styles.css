@@ -1264,14 +1264,20 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
   padding-left:8px!important;
   padding-right:8px!important;
 }
-.layout.dm-fullscreen-layout .dm-chat-messages .chat-bubble,
-.layout.dm-fullscreen-layout .dm-chat-messages .chat-bubble.mine{
+.layout.dm-fullscreen-layout .dm-chat-messages .chat-bubble{
   display:block!important;
   width:80%!important;
   max-width:80%!important;
   min-width:0!important;
-  align-self:auto!important;
+  align-self:flex-start!important;
+  margin-left:0!important;
+  margin-right:auto!important;
   box-sizing:border-box!important;
+}
+.layout.dm-fullscreen-layout .dm-chat-messages .chat-bubble.mine{
+  align-self:flex-end!important;
+  margin-left:auto!important;
+  margin-right:0!important;
 }
 
 
