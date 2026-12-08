@@ -768,3 +768,163 @@ html[data-theme="dark"] .voice-message-play{background:rgba(20,35,55,.72);border
 .voice-play-loading{width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:voicePlaySpin .7s linear infinite}
 @keyframes voicePlaySpin{to{transform:rotate(360deg)}}
 html[data-theme="dark"] .voice-message-play{background:rgba(20,35,55,.8);border-color:rgba(255,255,255,.16);color:#91bdff}
+
+
+/* FACEAPP vivid blue glass system — balanced for light and dark mode */
+:root{
+  --fa-blue:#1268f5;
+  --fa-blue-deep:#084fc7;
+  --fa-canvas:#edf4ff;
+  --fa-surface:#ffffff;
+  --fa-soft:#e4efff;
+  --fa-line:#cbdcf5;
+  --fa-glass:rgba(255,255,255,.94);
+  --fa-shadow:0 12px 32px rgba(25,83,164,.12);
+}
+html:not([data-theme="dark"]) body{
+  background:
+    radial-gradient(ellipse at 4% 0%,rgba(39,126,255,.14),transparent 36%),
+    radial-gradient(ellipse at 100% 30%,rgba(89,163,255,.10),transparent 34%),
+    linear-gradient(180deg,#f8fbff 0%,#edf4ff 100%);
+}
+html:not([data-theme="dark"]) .shell{background:transparent}
+html:not([data-theme="dark"]) .top{
+  background:rgba(255,255,255,.95);
+  border-bottom:1px solid rgba(87,143,218,.22);
+  box-shadow:0 5px 22px rgba(31,83,153,.08);
+}
+html:not([data-theme="dark"]) .brand-home{color:#101d35}
+html:not([data-theme="dark"]) .panel,
+html:not([data-theme="dark"]) .post,
+html:not([data-theme="dark"]) .composer,
+html:not([data-theme="dark"]) .profile-card,
+html:not([data-theme="dark"]) .story-card,
+html:not([data-theme="dark"]) .settings-card,
+html:not([data-theme="dark"]) .notification-card,
+html:not([data-theme="dark"]) .friend-card,
+html:not([data-theme="dark"]) .reel-card{
+  background:rgba(255,255,255,.91)!important;
+  border:1px solid rgba(76,139,224,.24)!important;
+  box-shadow:0 12px 30px rgba(26,81,155,.10),inset 0 1px rgba(255,255,255,.98)!important;
+}
+html:not([data-theme="dark"]) .topnav button.active,
+html:not([data-theme="dark"]) .mobile-nav button.active{
+  background:linear-gradient(135deg,#1268f5 0%,#4296ff 100%)!important;
+  border-color:#2d83fa!important;
+  color:#fff!important;
+  box-shadow:0 6px 18px rgba(18,104,245,.28);
+}
+html:not([data-theme="dark"]) .topnav button.active .nav-icon,
+html:not([data-theme="dark"]) .mobile-nav button.active .nav-icon{stroke:currentColor}
+html:not([data-theme="dark"]) .primary,
+html:not([data-theme="dark"]) .chat-submit{
+  border-color:#1268f5;
+  background:linear-gradient(135deg,#1268f5,#368cff);
+  box-shadow:0 6px 16px rgba(18,104,245,.22);
+}
+html:not([data-theme="dark"]) .primary:hover,
+html:not([data-theme="dark"]) .chat-submit:hover{background:linear-gradient(135deg,#0755d8,#2479ed)}
+html:not([data-theme="dark"]) .secondary,
+html:not([data-theme="dark"]) .theme-toggle{
+  background:rgba(246,250,255,.96);
+  border-color:#c7dcfa;
+  color:#17345f;
+}
+html:not([data-theme="dark"]) .notification-row{
+  background:rgba(235,244,255,.82);
+  border-color:rgba(80,142,220,.18)!important;
+}
+html:not([data-theme="dark"]) .notification-symbol,
+html:not([data-theme="dark"]) .friend-status{
+  background:#dceaff;
+  color:#075bdc;
+}
+html:not([data-theme="dark"]) .dm-screen{
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(65,143,255,.12),transparent 48%),
+    linear-gradient(180deg,#f2f7ff,#eaf2ff);
+  border-color:#c9dcf6;
+}
+html:not([data-theme="dark"]) .dm-chat-messages .chat-bubble.mine{
+  background:linear-gradient(135deg,#1974f7,#4b9bff)!important;
+  border:1px solid rgba(255,255,255,.55);
+  color:#fff!important;
+  box-shadow:0 5px 16px rgba(20,100,220,.16);
+}
+html:not([data-theme="dark"]) .dm-chat-messages .chat-bubble:not(.mine){
+  background:rgba(255,255,255,.96)!important;
+  border:1px solid rgba(93,145,215,.20);
+  color:#15243c!important;
+}
+html:not([data-theme="dark"]) .mobile-nav{
+  background:rgba(255,255,255,.97);
+  border-top:1px solid rgba(80,135,210,.20);
+  box-shadow:0 -6px 24px rgba(24,73,138,.08);
+}
+html:not([data-theme="dark"]) .postactions button:hover,
+html:not([data-theme="dark"]) .toolbtn:hover{background:#e4efff;color:#075bdc}
+
+/* Keep the same clear cobalt accent in dark mode */
+html[data-theme="dark"]{
+  --fa-blue:#58a0ff;
+  --fa-blue-deep:#2e83f5;
+  --fa-canvas:#071326;
+  --fa-surface:#10213a;
+  --fa-soft:#142d4d;
+  --fa-line:#29496f;
+  --fa-glass:rgba(7,19,38,.94);
+  --fa-shadow:0 12px 32px rgba(0,0,0,.28);
+}
+html[data-theme="dark"] body{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(31,112,225,.20),transparent 38%),
+    radial-gradient(ellipse at 100% 35%,rgba(23,86,171,.14),transparent 35%),
+    linear-gradient(180deg,#071326 0%,#091a31 100%);
+}
+html[data-theme="dark"] .top{
+  background:rgba(7,19,38,.94);
+  border-color:rgba(91,153,230,.20);
+}
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .post,
+html[data-theme="dark"] .composer,
+html[data-theme="dark"] .profile-card,
+html[data-theme="dark"] .story-card,
+html[data-theme="dark"] .settings-card,
+html[data-theme="dark"] .notification-card,
+html[data-theme="dark"] .friend-card,
+html[data-theme="dark"] .reel-card{
+  background:rgba(15,34,58,.88)!important;
+  border-color:rgba(94,157,235,.22)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.055)!important;
+}
+html[data-theme="dark"] .topnav button.active,
+html[data-theme="dark"] .mobile-nav button.active{
+  background:linear-gradient(135deg,#145fca,#287fe9)!important;
+  border-color:rgba(116,177,255,.45)!important;
+  color:#fff!important;
+  box-shadow:0 6px 18px rgba(20,105,220,.28);
+}
+html[data-theme="dark"] .primary,
+html[data-theme="dark"] .chat-submit{
+  background:linear-gradient(135deg,#1768d9,#398fff);
+  border-color:#398fff;
+  box-shadow:0 6px 18px rgba(26,116,235,.24);
+}
+html[data-theme="dark"] .notification-row{
+  background:rgba(23,48,78,.78);
+  border-color:rgba(91,153,230,.18)!important;
+}
+html[data-theme="dark"] .notification-symbol,
+html[data-theme="dark"] .friend-status{
+  background:rgba(35,104,190,.24);
+  color:#83baff;
+}
+html[data-theme="dark"] .dm-screen{
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(45,126,235,.20),transparent 48%),
+    linear-gradient(180deg,#0c1b31,#09162a);
+  border-color:rgba(91,153,230,.24);
+}
+/* Old cached header markup must not reintroduce the secondary Social label */
+.brand-social{display:none!important}
