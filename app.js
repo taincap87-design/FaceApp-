@@ -670,8 +670,8 @@ function notificationDisplayText(value,kind=''){
  const raw=String(value||'').trim();
  const markerIndex=raw.indexOf('FACEAPP_REPLY::');
  if(markerIndex>=0){
-  const prefix=raw.slice(0,markerIndex).replace(/\\\\n/g,' ').replace(/[\\r\\n]+/g,' ').trim();
-  const header=raw.slice(markerIndex).split(/\\r?\\n|\\\\n/,1)[0];
+  const prefix=raw.slice(0,markerIndex).replace(/\\n/g,' ').replace(/[\r\n]+/g,' ').trim();
+  const header=raw.slice(markerIndex).split(/\r?\n|\\n/,1)[0];
   const parts=header.split('::');
   let quotedText='';
   try{quotedText=decodeURIComponent(parts[3]||'').trim()}catch(error){quotedText=String(parts[3]||'').trim()}
@@ -680,10 +680,10 @@ function notificationDisplayText(value,kind=''){
  }
  const storyMarker=raw.indexOf('FACEAPP_STORY_REPLY::');
  if(storyMarker>=0){
-  const prefix=raw.slice(0,storyMarker).replace(/\\\\n/g,' ').replace(/[\\r\\n]+/g,' ').trim();
+  const prefix=raw.slice(0,storyMarker).replace(/\\n/g,' ').replace(/[\r\n]+/g,' ').trim();
   return prefix||'Story reply';
  }
- const clean=raw.replace(/FACEAPP_(?:REPLY|STORY_REPLY)::[^\\r\\n]*(?:\\r?\\n|\\\\n)?/g,'').trim();
+ const clean=raw.replace(/FACEAPP_(?:REPLY|STORY_REPLY)::[^\r\n]*(?:\r?\n|\\n)?/g,'').trim();
  if(!clean&&String(kind).toLowerCase().includes('message'))return 'New message';
  return clean||'New notification';
 }
