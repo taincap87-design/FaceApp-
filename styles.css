@@ -1241,3 +1241,19 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
   max-width:none!important;
   box-sizing:border-box!important;
 }
+
+/* FaceApp active-mode presence */
+.active-mode-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.active-mode-heading h3{margin:0 0 5px}
+.active-mode-heading p{margin:0;max-width:460px}
+.faceapp-switch{position:relative;display:inline-flex;flex:0 0 52px;width:52px;height:30px;cursor:pointer}
+.faceapp-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.faceapp-switch span{position:absolute;inset:0;border-radius:999px;background:var(--muted-bg,#d5dce8);border:1px solid var(--border-color,#cbd5e1);transition:background .2s}
+.faceapp-switch span:after{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:transform .2s}
+.faceapp-switch input:checked+span{background:#1877f2;border-color:#1877f2}
+.faceapp-switch input:checked+span:after{transform:translateX(22px)}
+.faceapp-switch input:focus-visible+span{outline:3px solid #1877f266;outline-offset:3px}
+.faceapp-active-status{display:inline-flex;align-items:center;gap:6px;margin-top:3px;color:var(--muted,#718096);font-size:11px;font-weight:600}
+.faceapp-active-status i{width:7px;height:7px;border-radius:50%;background:#9aa5b5;display:inline-block}
+.faceapp-active-status.is-active{color:#15945a}
+.faceapp-active-status.is-active i{background:#19c477;box-shadow:0 0 0 3px #19c47722}
