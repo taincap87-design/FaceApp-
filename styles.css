@@ -1133,3 +1133,26 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
  .reel-view .reel-side-actions{right:9px;bottom:clamp(104px,14vh,140px);gap:11px}
  .reel-view .reel-side-actions button{min-width:50px;width:50px;min-height:54px;border-radius:15px!important}
 }
+
+
+/* FACEAPP Messages: use the full available screen width for every conversation */
+.dm-inbox{
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  box-sizing:border-box;
+}
+.dm-inbox > h1{width:100%;}
+.dm-inbox .dm-conversation-list{
+  width:100%!important;
+  max-width:none!important;
+  box-sizing:border-box;
+  align-items:stretch;
+}
+.dm-inbox .dm-conversation-list .conversation-row{
+  display:grid;
+  width:100%!important;
+  max-width:none!important;
+  box-sizing:border-box;
+  align-self:stretch;
+}
