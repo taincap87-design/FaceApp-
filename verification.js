@@ -21,13 +21,13 @@
   const originalMenu = menu;
   menu = async function(view) {
     await originalMenu(view);
-    const list = view.querySelector('.menu-list');
+    const list = view.querySelector('.face-menu-list');
     if (list && !list.querySelector('[data-open-verification]')) {
       const button = document.createElement('button');
       button.className = 'menu-item';
       button.type = 'button';
       button.dataset.openVerification = '1';
-      button.innerHTML = 'Verification & blue badge <span>›</span>';
+      button.innerHTML = 'Verification Admin & blue badge <span>›</span>';
       list.appendChild(button);
       button.addEventListener('click', async () => {
         const account = document.getElementById('accountPanel');
@@ -37,19 +37,6 @@
         await mountVerificationPanel(account);
       });
     }
-    // Opening Account Center must also expose verification tools to authorized admins.
-    // The account toggle's own onclick runs first, so check visibility in the next microtask.
-    const accountToggle = view.querySelector('#accountOpen');
-    if (accountToggle && !accountToggle.dataset.verificationAdminBound) {
-      accountToggle.dataset.verificationAdminBound = '1';
-      accountToggle.addEventListener('click', () => {
-        const account = view.querySelector('#accountPanel');
-        if (account && !account.classList.contains('hidden')) {
-          Promise.resolve().then(() => mountVerificationPanel(account));
-        }
-      });
-    }
-
     // Re-open the verification subpanel if Android/WebView re-renders Menu after returning from the gallery.
     let restoreVerification = false;
     try { restoreVerification = sessionStorage.getItem('faceapp:verification-panel-open') === '1'; } catch(e) {}
