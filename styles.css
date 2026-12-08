@@ -1156,3 +1156,23 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
   box-sizing:border-box;
   align-self:stretch;
 }
+
+
+/* Messages page must escape the global 760px content column and fill the viewport */
+.layout:has(.dm-inbox){
+  grid-template-columns:minmax(0,1fr)!important;
+  justify-content:stretch!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+.layout:has(.dm-inbox) > .content{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+}
+.layout:has(.dm-inbox) .dm-inbox,
+.layout:has(.dm-inbox) .dm-conversation-list,
+.layout:has(.dm-inbox) .conversation-row{
+  width:100%!important;
+  max-width:none!important;
+}
