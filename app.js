@@ -184,6 +184,7 @@ async function loadProfile(){
  profileSetupRequired=user.app_metadata?.provider==='google'&&meta.faceapp_profile_setup_complete!==true;
 }
 async function loadSection(){
+ document.querySelector('.layout')?.classList.remove('dm-fullscreen-layout');
  const v=$('#view');if(!v)return;
  const page=section;v.innerHTML='<div class="empty" role="status">Loading FACEAPP…</div>';
  try{
@@ -822,6 +823,7 @@ function bindLongPress(element,action){
  },true);
 }
 async function openChat(id,openOptions=false){
+ document.querySelector('.layout')?.classList.add('dm-fullscreen-layout');
  activeChat=id;const view=$('#view');if(!view)return;view.innerHTML='<section class="dm-screen"><div class="dm-loading">Loading conversation…</div></section>';
  const [{data,error},{data:participantRows, error:peopleError}]=await Promise.all([
   db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),
