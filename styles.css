@@ -1180,3 +1180,11 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
 
 /* Keep the post media picker rendered but visually hidden. Android Chrome can fail to resume a PWA reliably when a display:none file input is opened programmatically. */
 .post-media-picker{position:fixed!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important}
+
+
+/* Full-width message composer and conversation view */
+.layout:has(.dm-screen){grid-template-columns:minmax(0,1fr)!important;justify-content:stretch!important;padding-left:0!important;padding-right:0!important}
+.layout:has(.dm-screen)>.content{width:100%!important;max-width:none!important;min-width:0!important}
+.layout:has(.dm-screen) .dm-screen{width:100%!important;max-width:none!important;box-sizing:border-box}
+.dm-chat-send{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+.dm-chat-send .field{flex:1 1 auto!important;width:100%!important;min-width:0!important}
