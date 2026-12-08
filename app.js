@@ -1036,6 +1036,10 @@ function showStartupFailure(error){
 async function applyAuthSession(session,eventName='INITIAL_SESSION'){
  const previousUserId=user?.id||null;
  startupSession=session||null;authStateInitialized=true;user=session?.user||null;
+ // A routine token refresh must not rebuild the app shell. In particular, Android may refresh
+ // the Supabase session while the native photo picker is open; rendering here would discard
+ // the selected File object and close the media editor before its change handler can run.
+ if(previousUserId&&session?.user?.id===previousUserId&&(eventName==='TOKEN_REFRESHED'||nativeFilePickerOpen))return;
  try{
   if(user){
    // Restore the last visited section on reload and auth refresh.
