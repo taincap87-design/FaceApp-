@@ -1033,7 +1033,8 @@ function messageHtml(m,seen=false,senderProfile=null){
  while(replyDepth++<6){
   const match=body.match(/^FACEAPP_REPLY::([^:]+)::([^:]*?)::([^\n]*)\n([\s\S]*)$/);
   if(match){let quotedName='Member',quotedText='';try{quotedName=decodeURIComponent(match[2])||'Member';quotedText=decodeURIComponent(match[3])}catch(e){}const target=(window.__faceappChatMessages||[]).find(row=>String(row.id)===String(match[1]));if(target){const resolvedQuote=messageReplyQuoteText(target.body);if(resolvedQuote)quotedText=resolvedQuote;}const responder=m.sender_id===user.id?'You':(senderProfile?.display_name||senderProfile?.username||'A friend');let label;if(m.sender_id===user.id){label='You replied to '+(target?.sender_id===user.id?'yourself':quotedName)+"’s message"}else if(target?.sender_id===user.id){label=responder+' replied to your message'}else{label=responder+' replied to '+quotedName+"'s message"}replyHeaders.push('<div class="message-reply-label">'+esc(label)+'</div>');if(quotedText)replyHeaders.push('<div class="message-reply-context"><span>'+esc(quotedText)+'</span></div>');body=match[4];continue}
-  const storyReplyMatch=body.match(/^FACEAPP_STORY_REPLY::(image|video)::([^\n]+)\n([\s\S]*)$/);\n  if(storyReplyMatch){const header=storyReplyMatch[0].slice(0,storyReplyMatch[0].indexOf('\\n'));const fields=header.split('::');storyReply={kind:fields[1],url:fields[2],ownerId:fields.length>=5?fields[3]:'',ownerName:fields.length>=5?fields[4]:(fields[3]||''),reply:storyReplyMatch[3]};}
+  const storyReplyMatch=body.match(/^FACEAPP_STORY_REPLY::(image|video)::([^\n]+)\n([\s\S]*)$/);
+  if(storyReplyMatch){const header=body.slice(0,body.indexOf('\n'));const fields=header.split('::');storyReply={kind:fields[1],url:fields[2],ownerId:fields.length>=5?fields[3]:'',ownerName:fields.length>=5?fields[4]:(fields[3]||''),reply:storyReplyMatch[3]};}
   break;
  }
  let content,voiceMessage=null;
