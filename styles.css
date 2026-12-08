@@ -1176,3 +1176,7 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
   width:100%!important;
   max-width:none!important;
 }
+
+
+/* Keep the post media picker rendered but visually hidden. Android Chrome can fail to resume a PWA reliably when a display:none file input is opened programmatically. */
+.post-media-picker{position:fixed!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important}
