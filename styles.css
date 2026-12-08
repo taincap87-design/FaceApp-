@@ -744,3 +744,12 @@ html[data-theme="dark"] .post-more-menu,html[data-theme="dark"] .post-more-dropd
 
 /* Clear, human-readable reply context inside each glass message bubble */
 .message-reply-label{display:block;margin:0 0 5px;padding:0 0 5px;border-bottom:1px solid rgba(110,130,160,.2);font-size:11px;font-weight:750;line-height:1.35;color:var(--fa-blue,#2878e8)}.message-reply-context{display:block;margin:0 0 7px;padding:6px 9px;border-left:2px solid var(--fa-blue,#2878e8);border-radius:0 9px 9px 0;background:rgba(120,150,190,.09);font-size:12px;line-height:1.4;color:var(--fa-muted,#667085);overflow-wrap:anywhere}.story-reply-label{font-weight:750}
+
+/* Recorded voice notes */
+.chat-recording-status{flex:0 1 auto;max-width:92px;overflow:hidden;color:var(--fa-blue);font-size:10px;font-weight:750;white-space:nowrap;text-overflow:ellipsis}
+.chat-mic.is-recording{background:rgba(220,53,69,.13);border-color:rgba(220,53,69,.42);color:#d33b4b;animation:chatMicPulse 1s infinite}
+.voice-message{display:grid;gap:7px;min-width:190px;max-width:100%}
+.voice-message-label{font-size:11px;font-weight:750;color:var(--fa-muted)}
+.voice-message audio{display:block;width:min(100%,280px);height:38px;max-width:100%;accent-color:var(--fa-blue)}
+.dm-chat-messages .chat-bubble.mine .voice-message-label{color:inherit;opacity:.78}
+@media(max-width:420px){.chat-recording-status{max-width:68px;font-size:9px}.voice-message{min-width:165px}.voice-message audio{width:230px}}
