@@ -287,8 +287,9 @@ async function openComments(id,container){
  await renderCommentsArea(area,id);
 }
 function commentCardHtml(c,postOwner){
- const reactions=c.comment_reactions||[],mine=reactions.some(r=>r.user_id===user.id),replies=c.reply_count||0;
- return '<article class="face-comment" data-comment-id="'+c.id+'">'+avatar(c.profiles)+'<div class="face-comment-main"><div class="face-comment-bubble"><b>'+esc(c.profiles?.display_name||'FACEAPP member')+' '+verifiedBadge(c.profiles)+'</b><p>'+esc(c.body)+'</p></div><div class="face-comment-tools"><time>'+new Date(c.created_at).toLocaleString()+'</time><button type="button" data-comment-like="'+c.id+'" aria-pressed="'+mine+'">'+(mine?'Liked':'Like')+(reactions.length?' · '+reactions.length:'')+'</button><button type="button" data-comment-reply="'+c.id+'">Reply</button>'+(c.author_id===user.id||postOwner===user.id?'<button type="button" data-delete-comment="'+c.id+'">Delete</button>':'')+'</div>'+(replies?'<button type="button" class="comment-view-replies" data-view-replies="'+c.id+'">⌄ View '+replies+' '+(replies===1?'reply':'replies')+'</button>':'')+'</div></article>';
+ const reactions=c.comment_reactions||[],mine=reactions.some(r=>String(r.user_id)===String(user.id)),replies=c.reply_count||0;
+ const canDelete=String(c.author_id)===String(user?.id)||String(postOwner)===String(user?.id);
+ return '<article class="face-comment" data-comment-id="'+c.id+'">'+avatar(c.profiles)+'<div class="face-comment-main"><div class="face-comment-bubble"><b>'+esc(c.profiles?.display_name||'FACEAPP member')+' '+verifiedBadge(c.profiles)+'</b><p>'+esc(c.body)+'</p></div><div class="face-comment-tools"><time>'+new Date(c.created_at).toLocaleString()+'</time><button type="button" data-comment-like="'+c.id+'" aria-pressed="'+mine+'">'+(mine?'Liked':'Like')+(reactions.length?' · '+reactions.length:'')+'</button><button type="button" data-comment-reply="'+c.id+'">Reply</button>'+(canDelete?'<button type="button" class="face-comment-delete" data-delete-comment="'+c.id+'" aria-label="Delete comment" title="Delete comment">Delete</button>':'')+'</div>'+(replies?'<button type="button" class="comment-view-replies" data-view-replies="'+c.id+'">⌄ View '+replies+' '+(replies===1?'reply':'replies')+'</button>':'')+'</div></article>';
 }
 async function renderCommentsArea(area,postId,threadId=''){
  area.dataset.threadId=threadId||'';
