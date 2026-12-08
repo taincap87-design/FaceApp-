@@ -665,11 +665,18 @@ async function openNotificationTarget(n){
  else if(kind.includes('message'))navigateTo('Messages');
  else navigateTo('Notifications');
 }
+function notificationDisplayText(value,kind=''){
+ let body=String(value||'').trim();
+ const marker=body.search(/(?:^|\\n)FACEAPP_(?:REPLY|STORY_REPLY)::/);
+ if(marker>=0)body=body.slice(0,marker).trim();
+ if(!body&&String(kind).toLowerCase().includes('message'))return 'New message';
+ return body||'New notification';
+}
 async function notifications(v){
  const {data,error}=await db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
  if(error){v.innerHTML='<h1>Notifications</h1><div class="notice">'+esc(error.message)+'</div>';return}
  const rows=data||[],unread=rows.filter(n=>!n.read_at).length;
- v.innerHTML='<section class="notifications-page"><div class="notifications-heading"><div><h1>Notifications</h1><p class="muted small">'+(unread?unread+' unread notification'+(unread===1?'':'s'):'You are all caught up')+'</p></div>'+(unread?'<button type="button" class="secondary" id="markAllNotificationsRead">Mark all read</button>':'')+'</div><div class="panel notifications-list">'+(rows.map(n=>'<button type="button" class="notification-row '+(n.read_at?'is-read':'is-unread')+'" data-notification-id="'+esc(n.id)+'"><span class="notification-symbol" aria-hidden="true">'+(String(n.kind||'').toLowerCase().includes('message')?'✉':String(n.kind||'').toLowerCase().includes('friend')?'♙':String(n.kind||'').toLowerCase().includes('story')?'◉':String(n.kind||'').toLowerCase().includes('comment')?'▤':'♡')+'</span><span class="notification-copy"><b>'+(esc(n.body||n.kind||'New notification'))+'</b><small>'+new Date(n.created_at).toLocaleString()+'</small></span><span class="notification-chevron" aria-hidden="true">›</span></button>').join('')||'<div class="empty">No notifications yet.</div>')+'</div></section>';
+ v.innerHTML='<section class="notifications-page"><div class="notifications-heading"><div><h1>Notifications</h1><p class="muted small">'+(unread?unread+' unread notification'+(unread===1?'':'s'):'You are all caught up')+'</p></div>'+(unread?'<button type="button" class="secondary" id="markAllNotificationsRead">Mark all read</button>':'')+'</div><div class="panel notifications-list">'+(rows.map(n=>'<button type="button" class="notification-row '+(n.read_at?'is-read':'is-unread')+'" data-notification-id="'+esc(n.id)+'"><span class="notification-symbol" aria-hidden="true">'+(String(n.kind||'').toLowerCase().includes('message')?'✉':String(n.kind||'').toLowerCase().includes('friend')?'♙':String(n.kind||'').toLowerCase().includes('story')?'◉':String(n.kind||'').toLowerCase().includes('comment')?'▤':'♡')+'</span><span class="notification-copy"><b>'+(esc(notificationDisplayText(n.body,n.kind)))+'</b><small>'+new Date(n.created_at).toLocaleString()+'</small></span><span class="notification-chevron" aria-hidden="true">›</span></button>').join('')||'<div class="empty">No notifications yet.</div>')+'</div></section>';
  v.querySelectorAll('[data-notification-id]').forEach(row=>row.addEventListener('click',()=>{const n=rows.find(x=>x.id===row.dataset.notificationId);if(n)openNotificationTarget(n)}));
  const all=v.querySelector('#markAllNotificationsRead');
  if(all)all.onclick=async()=>{const {error:readError}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('user_id',user.id).is('read_at',null);if(readError){showInlineActionMessage(readError.message);return}await notifications(v);refreshNavBadges()};
