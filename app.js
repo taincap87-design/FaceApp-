@@ -268,7 +268,34 @@ function bindDoubleTapLike(root=document){
   },{passive:false});
  });
 }
+async function refreshOwnPostDeleteActions(root=document){
+ if(!user?.id)return;
+ const cards=[...root.querySelectorAll('article.post[data-post]')];
+ const ids=[...new Set(cards.map(card=>card.dataset.post).filter(Boolean))];
+ if(!ids.length)return;
+ const {data:ownedRows,error}=await db.from('posts').select('id').eq('author_id',user.id).in('id',ids);
+ if(error){console.warn('Could not refresh owner Delete actions:',error.message);return}
+ const ownedIds=new Set((ownedRows||[]).map(row=>String(row.id)));
+ cards.forEach(card=>{
+  if(!ownedIds.has(String(card.dataset.post)))return;
+  card.dataset.ownPost='true';
+  const menu=card.querySelector('.post-more-dropdown');
+  if(!menu||menu.querySelector('[data-delete]'))return;
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='post-delete-option';
+  button.dataset.delete=card.dataset.post;
+  button.textContent='⌫ Delete';
+  button.addEventListener('click',()=>{
+   const details=button.closest('details');
+   if(details)details.open=false;
+   deletePost(button.dataset.delete);
+  });
+  menu.appendChild(button);
+ });
+}
 function bindPostActions(root=document){
+ refreshOwnPostDeleteActions(root);
  root.querySelectorAll('[data-open-reel]').forEach(el=>{const open=()=>openReelsAt(el.dataset.openReel);el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}});
  bindDoubleTapLike(root);
  root.querySelectorAll('[data-like]').forEach(b=>b.onclick=()=>like(b.dataset.like));
