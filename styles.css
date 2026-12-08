@@ -221,7 +221,7 @@ h2,h3,h4{color:var(--fa-ink)}
   overscroll-behavior:contain;
 }
 .dm-chat-messages .chat-bubble{
-  position:relative;max-width:min(78%,520px);padding:10px 13px;border:1px solid #e2e9f2;border-radius:17px 17px 17px 5px;
+  position:relative;width:min(92%,760px);max-width:none;box-sizing:border-box;align-self:flex-start;padding:10px 13px;border:1px solid #e2e9f2;border-radius:17px 17px 17px 5px;
   background:rgba(255,255,255,.96);color:#182230;box-shadow:0 2px 6px rgba(16,35,64,.045);
   touch-action:pan-y;transition:transform .18s ease,box-shadow .18s ease;user-select:text
 }
