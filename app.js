@@ -1006,11 +1006,11 @@ function bindChatMessageActions(container){
   bubble.addEventListener('pointerup',event=>{
    if(!swipeStart)return;
    const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;swipeStart=null;
-   if(dx>58&&Math.abs(dy)<48){
+   if(dx>36&&Math.abs(dy)<44){
     const id=bubble.dataset.message;
     const message=(window.__faceappChatMessages||[]).find(m=>m.id===id)||{id,sender_id:bubble.classList.contains('mine')?user.id:null,body:bubble.innerText};
-    bubble.dataset.suppressTapUntil=String(Date.now()+650);
-    bubble.classList.add('message-swipe-replied');setTimeout(()=>bubble.classList.remove('message-swipe-replied'),260);
+    bubble.dataset.suppressTapUntil=String(Date.now()+420);
+    bubble.classList.add('message-swipe-replied');setTimeout(()=>bubble.classList.remove('message-swipe-replied'),180);
     window.__faceappReplyToMessage?.(message);
    }
   });
