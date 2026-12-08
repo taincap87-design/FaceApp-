@@ -202,7 +202,8 @@ h2,h3,h4{color:var(--fa-ink)}
 .dm-top-identity h3{margin:0;color:var(--fa-ink);font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dm-person-link{display:flex;align-items:center;gap:9px;min-width:0;padding:0;border:0;background:transparent;color:var(--fa-ink);text-align:left}
 .dm-person-link .avatar{width:42px;height:42px}
-.dm-person-link span{display:flex;flex-direction:column;gap:2px}
+.dm-person-link > span{display:flex;flex-direction:column;gap:2px}
+.dm-person-link .faceapp-active-status{display:inline-flex;flex-direction:row;align-items:center;align-self:flex-start;gap:5px;margin-top:3px;white-space:nowrap}
 .dm-person-link b{font-size:13px}
 .dm-person-link small{color:var(--fa-muted);font-size:10px}
 .dm-menu-wrap{position:relative}
@@ -1261,7 +1262,7 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
 .faceapp-switch input:checked+span:after{transform:translateX(22px)}
 .faceapp-switch input:focus-visible+span{outline:3px solid #1877f266;outline-offset:3px}
 .faceapp-active-status{display:inline-flex;align-items:center;gap:6px;margin-top:3px;color:var(--muted,#718096);font-size:11px;font-weight:600}
-.faceapp-active-status i{width:7px;height:7px;border-radius:50%;background:#9aa5b5;display:inline-block}
+.faceapp-active-status i{width:7px;height:7px;min-width:7px;height:7px;border-radius:50%;background:#9aa5b5;display:inline-block;flex:0 0 7px;position:static;transform:none}
 .faceapp-active-status.is-active{color:#15945a}
 .faceapp-active-status.is-active i{background:#19c477;box-shadow:0 0 0 3px #19c47722}
 
