@@ -1027,3 +1027,54 @@ html[data-theme="dark"] .dm-conversation-list .conversation-row{
   .dm-conversation-list{gap:10px}
   .dm-conversation-list .conversation-row{min-height:78px;padding:12px}
 }
+
+
+/* FACEAPP notifications: full-width, individually separated rows like the DM inbox */
+.notifications-list.panel{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:10px;
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+  padding:0!important;
+  margin:0 0 14px;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.notifications-list .notification-row{
+  display:flex;
+  align-items:center;
+  width:100%;
+  min-width:0;
+  min-height:78px;
+  box-sizing:border-box;
+  flex:0 0 auto;
+  margin:0!important;
+  padding:14px 16px!important;
+  gap:13px;
+  border:1px solid #d5e3f6!important;
+  border-radius:17px!important;
+  background:rgba(255,255,255,.97)!important;
+  box-shadow:0 6px 18px rgba(25,83,155,.075)!important;
+  text-align:left;
+}
+.notifications-list .notification-row:last-child{border-bottom:1px solid #d5e3f6!important}
+.notifications-list .notification-copy{flex:1 1 auto;min-width:0;text-align:left}
+.notifications-list .notification-copy b{display:block;overflow-wrap:anywhere}
+.notifications-list .notification-copy small{display:block}
+.notifications-list .notification-chevron{flex:0 0 auto;margin-left:auto}
+html[data-theme="dark"] .notifications-list .notification-row{
+  background:rgba(15,34,58,.96)!important;
+  border-color:#29496f!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.20)!important;
+}
+html[data-theme="dark"] .notifications-list .notification-row:last-child{border-bottom:1px solid #29496f!important}
+@media(max-width:600px){
+  .notifications-list.panel{gap:10px}
+  .notifications-list .notification-row{min-height:76px;padding:12px 14px!important}
+}
