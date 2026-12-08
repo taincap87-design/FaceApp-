@@ -1273,3 +1273,31 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
   align-self:auto!important;
   box-sizing:border-box!important;
 }
+
+
+/* Clear, polished message reaction and action panel */
+.faceapp-message-actions-menu{padding:13px!important;border-radius:22px!important;border:1px solid rgba(95,150,225,.25)!important;background:rgba(255,255,255,.96)!important;box-shadow:0 18px 48px rgba(20,50,90,.20),inset 0 1px rgba(255,255,255,.9)!important}
+.faceapp-reaction-heading{display:flex;align-items:center;justify-content:space-between;padding:3px 5px 11px}
+.faceapp-reaction-heading>div{display:flex;flex-direction:column;gap:3px}
+.faceapp-reaction-heading b{font-size:14px;font-weight:800;letter-spacing:-.2px;color:#172b47}
+.faceapp-reaction-heading small{font-size:11px;color:#718096}
+.faceapp-reaction-spark{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#e6f1ff,#f2eaff);color:#287be8;font-size:18px}
+.faceapp-message-reaction-quick{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px!important;padding:9px!important;border:1px solid #e3edfb!important;border-radius:16px!important;background:linear-gradient(135deg,#f7fbff,#eef5ff)!important}
+.faceapp-message-reaction-quick button,.faceapp-message-emoji-grid button{display:grid;place-items:center;min-width:0;min-height:38px;border:1px solid transparent!important;border-radius:12px!important;background:rgba(255,255,255,.82)!important;font-size:23px!important;line-height:1;transition:transform .15s,border-color .15s,background .15s}
+.faceapp-message-reaction-quick button:active,.faceapp-message-emoji-grid button:active{transform:scale(.92)}
+.faceapp-message-reaction-quick button:hover,.faceapp-message-emoji-grid button:hover{border-color:#a9ceff!important;background:#fff!important}
+.faceapp-message-reaction-quick .more-emoji{font-size:20px!important;font-weight:800;color:#287be8!important}
+.faceapp-message-actions-label{padding:13px 5px 7px;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8292a8}
+.faceapp-message-action-grid{gap:7px!important}
+.faceapp-message-action-grid button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:58px;padding:8px 4px!important;border:1px solid #e6edf6!important;border-radius:13px!important;background:#fff!important;font-size:11px!important;font-weight:700!important;color:#31445f!important}
+.faceapp-message-action-grid button span{font-size:19px;color:#287be8}
+.faceapp-message-action-grid button.danger{color:#d33b50!important}
+.faceapp-message-action-grid button.danger span{color:#d33b50}
+.faceapp-message-emoji-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:10px 0 2px}
+html[data-theme="dark"] .faceapp-message-actions-menu{background:rgba(15,25,40,.97)!important;border-color:rgba(115,160,220,.22)!important}
+html[data-theme="dark"] .faceapp-reaction-heading b{color:#f2f6fc}
+html[data-theme="dark"] .faceapp-reaction-heading small,html[data-theme="dark"] .faceapp-message-actions-label{color:#9aabc2}
+html[data-theme="dark"] .faceapp-message-reaction-quick{background:linear-gradient(135deg,#17263b,#1b2d46)!important;border-color:#2b4260!important}
+html[data-theme="dark"] .faceapp-message-reaction-quick button,html[data-theme="dark"] .faceapp-message-emoji-grid button{background:#22344c!important;color:#fff!important}
+html[data-theme="dark"] .faceapp-message-action-grid button{background:#1b2b40!important;border-color:#30445f!important;color:#e8eff9!important}
+@media(max-width:420px){.faceapp-message-actions-menu{padding:11px!important}.faceapp-message-reaction-quick{grid-template-columns:repeat(7,minmax(0,1fr))}.faceapp-message-reaction-quick button{min-height:35px;font-size:21px!important}}
