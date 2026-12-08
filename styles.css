@@ -308,6 +308,13 @@ h2,h3,h4{color:var(--fa-ink)}
 .poll-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:5px 0;padding:10px 12px;border:1px solid var(--fa-line);border-radius:11px;background:#fff;color:var(--fa-ink);text-align:left}
 .poll-option:hover{border-color:var(--fa-blue)}
 .comments-area{margin-top:12px;padding-top:10px;border-top:1px solid var(--fa-line)}
+.face-comment-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:7px}
+.face-comment-tools time{font-size:11px;color:var(--fa-muted)}
+.face-comment-tools button{border:0;background:transparent;color:var(--fa-muted);font-size:12px;font-weight:650;padding:4px 2px;cursor:pointer}
+.face-comment-tools button:hover{color:var(--fa-blue)}
+.face-comment-tools .face-comment-delete{color:#d92d20;font-weight:750}
+.face-comment-tools .face-comment-delete:hover{color:#b42318;text-decoration:underline}
+
 .comment-row{padding:9px 4px;border-bottom:1px solid var(--fa-line);font-size:13px}
 .comment-row p{margin:5px 0;white-space:pre-wrap}
 .comment-row small{color:var(--fa-muted);font-size:10px}
