@@ -1330,3 +1330,14 @@ html[data-theme="dark"] .faceapp-message-action-grid button{background:#1b2b40!i
 .reel-top .reel-delete-post{position:absolute;top:64px;right:14px;z-index:40;margin:0;width:42px;height:42px;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:rgba(8,12,20,.88);color:#fff;font-size:21px;font-weight:800;letter-spacing:2px;box-shadow:0 4px 16px rgba(0,0,0,.38);display:grid;place-items:center;pointer-events:auto}
 .reel-top .reel-delete-post:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
 
+
+
+/* Home post overflow menu: keep the owner actions visible and tappable above the feed. */
+.post{position:relative;overflow:visible}
+.postactions{position:relative;z-index:6;overflow:visible}
+.post-more-menu{z-index:7}
+.post-more-menu[open]{z-index:80}
+.post-more-dropdown{display:block;min-width:196px;max-width:min(82vw,260px);z-index:90}
+.post-more-dropdown button{display:block!important;flex:0 0 auto!important;width:100%!important;min-height:42px;text-align:left!important;white-space:normal}
+.post-more-dropdown .post-delete-option{color:#b42318!important;font-weight:850!important;background:rgba(180,35,24,.09)!important;border-radius:9px}
+html[data-theme="dark"] .post-more-dropdown .post-delete-option{color:#ff8d86!important;background:rgba(255,100,90,.13)!important}
