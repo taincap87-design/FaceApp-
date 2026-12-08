@@ -1259,7 +1259,7 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
 .faceapp-active-status.is-active i{background:#19c477;box-shadow:0 0 0 3px #19c47722}
 
 
-/* FACEAPP chat bubbles: stretch every message fully across the conversation width */
+/* FACEAPP chat bubbles: keep messages comfortably inset from screen edges */
 .layout.dm-fullscreen-layout .dm-chat-messages{
   padding-left:8px!important;
   padding-right:8px!important;
@@ -1267,9 +1267,9 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
 .layout.dm-fullscreen-layout .dm-chat-messages .chat-bubble,
 .layout.dm-fullscreen-layout .dm-chat-messages .chat-bubble.mine{
   display:block!important;
-  width:100%!important;
-  max-width:none!important;
+  width:80%!important;
+  max-width:80%!important;
   min-width:0!important;
-  align-self:stretch!important;
+  align-self:auto!important;
   box-sizing:border-box!important;
 }
