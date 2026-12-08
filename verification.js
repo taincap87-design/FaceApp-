@@ -37,6 +37,19 @@
         await mountVerificationPanel(account);
       });
     }
+    // Opening Account Center must also expose verification tools to authorized admins.
+    // The account toggle's own onclick runs first, so check visibility in the next microtask.
+    const accountToggle = view.querySelector('#accountOpen');
+    if (accountToggle && !accountToggle.dataset.verificationAdminBound) {
+      accountToggle.dataset.verificationAdminBound = '1';
+      accountToggle.addEventListener('click', () => {
+        const account = view.querySelector('#accountPanel');
+        if (account && !account.classList.contains('hidden')) {
+          Promise.resolve().then(() => mountVerificationPanel(account));
+        }
+      });
+    }
+
     // Re-open the verification subpanel if Android/WebView re-renders Menu after returning from the gallery.
     let restoreVerification = false;
     try { restoreVerification = sessionStorage.getItem('faceapp:verification-panel-open') === '1'; } catch(e) {}
