@@ -1665,3 +1665,9 @@ html[data-theme="dark"] .chat-media-item{background:#1d2a3c;color:#f4f7fc}
 .post:has(.post-more-menu[open]) .faceapp-post-actions{z-index:1000!important;overflow:visible!important}
 .post:has(.post-more-menu[open]) .post-more-menu{z-index:1001!important}
 .post:has(.post-more-menu[open]) .post-more-dropdown{z-index:1002!important}
+
+/* Home story rail: one stacked tile per person, with their remaining stories opened together. */
+.home-story-stack{position:relative;isolation:isolate}
+.home-story-stack::before,.home-story-stack::after{content:"";position:absolute;inset:5px -4px 7px 4px;border:1px solid var(--fa-border,rgba(120,140,165,.28));border-radius:17px;background:var(--fa-card,#fff);z-index:-1;box-shadow:0 2px 7px rgba(20,35,55,.08)}
+.home-story-stack::after{inset:2px -2px 5px 2px;z-index:-1}
+.home-story-count{position:absolute;right:7px;top:7px;z-index:2;padding:3px 7px;border-radius:12px;background:rgba(15,25,40,.72);color:#fff;font-size:10px;font-weight:800}
