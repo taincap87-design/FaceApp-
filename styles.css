@@ -1765,3 +1765,15 @@ html[data-theme="dark"] .header-message-button{background:rgba(17,28,42,.9);bord
   }
   .mobile-nav button span:not(.nav-badge){font-size:9px!important;white-space:nowrap!important}
 }
+
+/* Full-width mobile canvas fix: prevent the feed column shrinking beside empty canvas. */
+@media(max-width:760px){
+  html,body,#app,.shell{width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important}
+  body{overflow-x:hidden!important}
+  .shell{overflow-x:clip!important}
+  .layout{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding-left:10px!important;padding-right:10px!important;}
+  .layout>.content,#view{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin-left:0!important;margin-right:0!important}
+  #view>*{max-width:100%!important}
+  .post,.home-story-panel,.stories-section,.home-stories,.feed-post,.post-card{max-width:100%!important;width:100%!important;min-width:0!important}
+  .top{width:100%!important;max-width:100%!important;}
+}
