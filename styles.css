@@ -1446,3 +1446,10 @@ html.faceapp-keyboard-open .mobile-nav{display:none!important}
 .faceapp-action-rail button{gap:3px}
 .faceapp-action-rail button[aria-label="Save post"],.faceapp-action-rail button[aria-label="Save Reel"],.faceapp-action-rail button[aria-label="Share post"],.faceapp-action-rail button[aria-label="Share Reel"]{min-height:48px}
 @media(max-width:600px){.faceapp-action-rail button svg{width:39px;height:39px}}
+
+
+/* Multiple-photo posts: swipe horizontally through the photos in one post. */
+.post-media-gallery{display:flex;gap:8px;width:100%;margin-top:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.post-media-gallery .postmedia{flex:0 0 100%;width:100%;max-width:100%;height:auto;max-height:520px;margin:0;object-fit:contain;scroll-snap-align:start;background:var(--fa-soft)}
+.media-editor-preview:has(img:nth-child(2)){display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.media-editor-preview:has(img:nth-child(2)) img{flex:0 0 78%;width:78%;max-height:260px;object-fit:contain;border-radius:12px;background:var(--fa-soft);scroll-snap-align:start}
