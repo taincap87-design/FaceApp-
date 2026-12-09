@@ -57,13 +57,11 @@
       db.from('verification_admins').select('user_id').eq('user_id',user.id).maybeSingle()
     ]);
     const panel = document.getElementById('verificationUserPanel');
-    if (settingsError || ownError) {
-      panel.innerHTML = '<div class="notice">'+esc(settingsError?.message || ownError?.message)+'</div>';
-      return;
-    }
     const fee = Number(settings?.fee_ngn || 0);
     const current = own;
-    if (profile?.is_verified) {
+    if (settingsError || ownError) {
+      panel.innerHTML = '<div class="notice">Your verification application could not be loaded: '+esc(settingsError?.message || ownError?.message)+'</div>';
+    } else if (profile?.is_verified) {
       panel.innerHTML = '<div class="verify-success"><span class="verified-badge">✓</span><b>Your account is verified.</b><p class="muted small">Your blue badge is active across FACEAPP.</p></div>';
     } else {
       const statusText = current ? ({
@@ -78,8 +76,9 @@
         '<div class="verify-payment-instructions"><div class="verify-row"><span>Verification fee</span><strong>'+money(fee)+'</strong></div><p class="muted small">'+esc(settings?.payment_instructions || 'Payment instructions have not been configured yet. Check back soon.')+'</p></div>' +
         '<form id="verificationApplicationForm" class="verify-application-form"><label class="auth-label" for="verifyLegalName">Full legal name</label><input class="field" id="verifyLegalName" name="full_name" maxlength="120" required placeholder="Name on your identity document"><label class="auth-label" for="verifyReason">Why are you requesting verification?</label><textarea class="field" id="verifyReason" name="reason" maxlength="1000" required placeholder="Tell us why your account should be verified"></textarea><label class="auth-label" for="verifyReference">Payment reference / transfer narration</label><input class="field" id="verifyReference" name="payment_reference" maxlength="160" required placeholder="Enter your transaction reference"><label class="auth-label" for="verifyDocument">Payment proof / identity document (JPG, PNG, WEBP or PDF; max 10 MB)</label><input class="field" id="verifyDocument" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" required><p class="muted small">Your payment proof / identity document is stored in a private folder. Only you and authorized FACEAPP verification admins can access it.</p><button class="primary" id="submitVerification">Submit payment proof and application</button><p class="hint" id="verificationSubmitHint"></p></form>');
     }
-    if (!adminError && adminRow) await mountVerificationAdmin(document.getElementById('verificationAdminPanel'), settings);
-    else if (adminError) document.getElementById('verificationAdminPanel').innerHTML = '<div class="notice">Could not check admin access: '+esc(adminError.message)+'</div>';
+    const adminPanel = document.getElementById('verificationAdminPanel');
+    if (adminError) adminPanel.innerHTML = '<div class="notice">Could not check admin access: '+esc(adminError.message)+'</div>';
+    else if (adminRow) await mountVerificationAdmin(adminPanel, settings);
   }
 
   async function mountVerificationAdmin(target, settings) {
