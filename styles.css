@@ -1799,3 +1799,17 @@ html[data-theme="dark"] .header-message-button{background:rgba(17,28,42,.9);bord
 .header-message-button .header-message-badge{position:absolute;top:-3px;right:-4px;min-width:18px;padding:2px 5px;border:2px solid rgba(255,255,255,.9);border-radius:20px;background:#e53935;color:#fff;font-size:10px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.14)}
 html[data-theme="dark"] .header-message-button{background:rgba(22,34,52,.48);border-color:rgba(255,255,255,.18);color:#f4f7fb;box-shadow:0 7px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)}
 html[data-theme="dark"] .header-message-button:active{background:rgba(37,54,78,.72)}
+
+
+/* Reels: vertically separated action rail; More is its own control beneath Share. */
+.reel-view{position:relative}
+.reel-side-actions{position:absolute!important;z-index:9;right:12px;top:50%;bottom:auto;transform:translateY(-34%);display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:24px!important;padding:0!important;background:transparent!important}
+.reel-side-actions>button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:52px!important;height:58px!important;min-width:52px;padding:4px 0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;text-shadow:0 2px 5px rgba(0,0,0,.8);box-shadow:none!important}
+.reel-side-actions>button svg{width:31px!important;height:31px!important;stroke:currentColor!important;fill:none}
+.reel-side-actions>button small{font-size:11px;font-weight:750;color:#fff}
+.reel-more-menu{position:relative;display:block;flex:none;width:52px;height:54px;margin-top:2px;text-align:center}
+.reel-more-menu>summary{display:grid;place-items:center;width:48px;height:48px;margin:auto;list-style:none;border:0;border-radius:50%;background:rgba(10,15,24,.28);color:#fff;font-size:29px;font-weight:800;line-height:1;cursor:pointer;text-shadow:0 2px 5px rgba(0,0,0,.85)}
+.reel-more-menu>summary::-webkit-details-marker{display:none}
+.reel-more-menu[open] .post-more-dropdown{position:absolute;right:54px;bottom:0;top:auto;min-width:150px;z-index:20}
+.reel-more-menu .post-more-dropdown button{color:#172033}
+@media(max-width:520px){.reel-side-actions{right:8px;gap:21px!important;transform:translateY(-27%)}.reel-side-actions>button{width:46px!important;min-width:46px}.reel-more-menu{width:46px}}
