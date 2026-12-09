@@ -59,6 +59,8 @@
     }
   }, true);
 
+  window.openFaceAppVerificationAdmin = async function(account){const target=account||document.getElementById('accountPanel');if(!target)return;target.classList.remove('hidden');await mountVerificationPanel(target);};
+
   async function mountVerificationPanel(account) {
     let block = account.querySelector('.verification-block');
     if (!block) {
