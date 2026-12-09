@@ -1,6 +1,6 @@
-const CACHE_NAME = "faceapp-shell-v28";
+const CACHE_NAME = "faceapp-shell-v29";
 const BASE = new URL(".", self.registration.scope).pathname;
-const APP_SHELL = ["", "index.html", "styles.css", "app.js", "verification.css", "mobile/assets/faceapp-icon.png"].map((path) => BASE + path);
+const APP_SHELL = ["", "index.html", "styles.css", "app.js", "story-music.js", "verification.css", "mobile/assets/faceapp-icon.png"].map((path) => BASE + path);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
