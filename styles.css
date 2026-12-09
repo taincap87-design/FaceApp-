@@ -1521,3 +1521,66 @@ html[data-theme="dark"] .topnav button.active{color:#8bbdff!important;background
   .mobile-nav .nav-icon{width:27px!important;height:27px!important}
   .mobile-nav button span:not(.nav-badge){font-size:8.5px!important}
 }
+
+
+/* Post-type-specific actions: text-only updates stay in a clean horizontal row;
+   media posts and Reels retain the floating vertical social-action rail. */
+.post--text-only .faceapp-post-actions{
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  z-index:auto!important;
+  width:100%;
+  margin:12px 0 0;
+  padding:10px 0 0;
+  border-top:1px solid var(--fa-line,rgba(128,148,170,.22));
+  pointer-events:auto!important;
+}
+.post--text-only .faceapp-post-actions::before{display:none!important;content:none!important}
+.post--text-only .faceapp-action-rail{
+  position:static!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%;
+  gap:8px!important;
+  pointer-events:auto!important;
+}
+.post--text-only .faceapp-action-rail>button,
+.post--text-only .faceapp-action-rail>.post-more-menu{
+  position:static!important;
+  display:flex;
+  flex:1 1 0;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  min-width:0!important;
+  min-height:42px!important;
+  padding:5px 4px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--fa-text,#172033)!important;
+  text-shadow:none!important;
+  box-shadow:none!important;
+}
+.post--text-only .faceapp-action-rail>button svg{
+  width:23px!important;height:23px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:2.5!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+  filter:none!important;
+}
+.post--text-only .faceapp-action-rail>button.faceapp-action-like[aria-pressed="true"]{color:#ff3158!important}
+.post--text-only .faceapp-action-rail>button.faceapp-action-like[aria-pressed="true"] svg{fill:#ff3158!important;stroke:#ff3158!important}
+.post--text-only .faceapp-action-rail button small{
+  display:inline!important;max-width:none!important;
+  color:inherit!important;font-size:12px!important;font-weight:750!important;
+  text-shadow:none!important;
+}
+.post--text-only .post-more-menu{flex:0 0 38px!important}
+.post--text-only .post-more-menu summary{font-size:24px;line-height:1;list-style:none;cursor:pointer}
+.post--text-only .post-more-menu summary::-webkit-details-marker{display:none}
+html[data-theme="dark"] .post--text-only .faceapp-action-rail>button,
+html[data-theme="dark"] .post--text-only .faceapp-action-rail>.post-more-menu{color:#f4f7fb!important}
