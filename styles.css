@@ -1686,3 +1686,15 @@ html[data-theme="dark"] .chat-media-item{background:#1d2a3c;color:#f4f7fc}
 .story-emoji-button{flex:0 0 auto;width:34px;height:38px;border:0;border-radius:19px;background:rgba(255,255,255,.13);font-size:20px;line-height:1}
 .story-emoji-button:active{transform:scale(.9)}
 @media(max-width:420px){.story-viewer{padding:10px}.story-reply-form{width:100%;gap:5px}.story-emoji-rail{max-width:116px}.story-emoji-button{width:32px}}
+
+/* Story progress bars and top-right messages shortcut. */
+.story-progress{position:absolute;top:12px;left:14px;right:14px;z-index:30;display:flex;gap:4px;height:3px;pointer-events:none}
+.story-progress-segment{height:3px;flex:1;overflow:hidden;border-radius:8px;background:rgba(255,255,255,.38)}
+.story-progress-segment i{display:block;width:0;height:100%;background:#fff;border-radius:8px}
+.story-progress-segment i.is-complete{width:100%}
+.story-progress-segment i.is-current{width:100%;animation:faceapp-story-progress 6s linear forwards}
+@keyframes faceapp-story-progress{from{width:0}to{width:100%}}
+.story-viewer-top{padding-top:28px}
+.story-viewer-count{display:none!important}
+.header-message-button{width:42px;height:42px;border:1px solid var(--border,#dce3ee);border-radius:50%;background:var(--surface,#fff);color:var(--text,#172033);font-size:21px;display:grid;place-items:center}
+.settings-theme-toggle{padding:10px 16px;border-radius:12px;border:1px solid var(--border,#dce3ee);background:var(--surface,#fff);color:var(--text,#172033);font-weight:700}
