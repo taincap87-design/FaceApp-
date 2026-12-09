@@ -21,24 +21,6 @@
   const originalMenu = menu;
   menu = async function(view) {
     await originalMenu(view);
-    const list = view.querySelector('.face-menu-list');
-    if (list && !list.querySelector('[data-open-verification]')) {
-      const button = document.createElement('button');
-      button.className = 'menu-item';
-      button.type = 'button';
-      button.dataset.openVerification = '1';
-      const {data:adminAccess,error:adminAccessError}=await db.from('verification_admins').select('user_id').eq('user_id',user.id).maybeSingle();
-      button.innerHTML = !adminAccessError && adminAccess ? 'Verification Admin Center <span>›</span>' : 'Verification & blue badge <span>›</span>';
-      list.appendChild(button);
-      button.addEventListener('click', async () => {
-        const account = document.getElementById('accountPanel');
-        try { sessionStorage.setItem('faceapp:verification-panel-open', '1'); } catch(e) {}
-        account.classList.remove('hidden');
-        account.scrollIntoView({behavior:'smooth',block:'start'});
-        await mountVerificationPanel(account);
-        if (!adminAccessError && adminAccess) account.querySelector('.verification-admin')?.scrollIntoView({behavior:'smooth',block:'start'});
-      });
-    }
     // Re-open the verification subpanel if Android/WebView re-renders Menu after returning from the gallery.
     let restoreVerification = false;
     try { restoreVerification = sessionStorage.getItem('faceapp:verification-panel-open') === '1'; } catch(e) {}
