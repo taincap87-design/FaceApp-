@@ -1406,3 +1406,33 @@ html[data-theme="dark"] .post-more-dropdown .post-delete-option{color:#ff8d86!im
 
 /* Keep the six-item mobile navigation out of the way while the on-screen keyboard is open. */
 html.faceapp-keyboard-open .mobile-nav{display:none!important}
+
+/* FACEAPP unified vertical post action rail inspired by the Reels experience */
+.faceapp-post-actions{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:8;pointer-events:none}
+.faceapp-action-rail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;pointer-events:auto}
+.faceapp-action-rail button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:54px;min-height:54px;padding:2px 0;border:0;background:transparent;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.75);font-weight:800;cursor:pointer}
+.faceapp-action-rail button svg{display:block;width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.faceapp-action-rail button.faceapp-action-like svg{fill:rgba(255,255,255,.96);stroke:rgba(255,255,255,.96)}
+.faceapp-action-rail button[aria-pressed="true"]{color:#ff3158}
+.faceapp-action-rail button[aria-pressed="true"] svg{fill:#ff3158;stroke:#ff3158}
+.faceapp-action-rail button small{display:block;max-width:66px;font-size:12px;line-height:1.1;font-weight:850;color:#fff;text-align:center;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.post{position:relative;overflow:visible;padding-right:68px}
+.post .postmedia,.post .post-video-launch{max-width:100%}
+.post .post-video-launch{position:relative}
+.post .post-more-menu{position:relative}
+.post .post-more-menu>summary{list-style:none}
+.post .post-more-menu>summary::-webkit-details-marker{display:none}
+.post .post-more-menu>summary{font-size:24px;line-height:1}
+.post .post-more-dropdown{position:absolute;right:0;top:calc(100% + 6px)}
+.reel-side-actions.faceapp-action-rail{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:5;gap:18px}
+.reel-side-actions.faceapp-action-rail button{width:58px;min-width:58px;min-height:62px;border-radius:0!important;background:transparent!important;color:#fff!important}
+.reel-side-actions.faceapp-action-rail button svg{width:42px;height:42px}
+.reel-side-actions.faceapp-action-rail button small{font-size:14px}
+@media(max-width:600px){
+ .post{padding-right:64px}
+ .faceapp-post-actions{right:5px}
+ .faceapp-action-rail{gap:13px}
+ .faceapp-action-rail button{min-width:52px;min-height:50px}
+ .faceapp-action-rail button svg{width:34px;height:34px}
+ .faceapp-action-rail button small{font-size:11px}
+}
