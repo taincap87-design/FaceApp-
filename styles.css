@@ -1698,3 +1698,40 @@ html[data-theme="dark"] .chat-media-item{background:#1d2a3c;color:#f4f7fc}
 .story-viewer-count{display:none!important}
 .header-message-button{width:42px;height:42px;border:1px solid var(--border,#dce3ee);border-radius:50%;background:var(--surface,#fff);color:var(--text,#172033);font-size:21px;display:grid;place-items:center}
 .settings-theme-toggle{padding:10px 16px;border-radius:12px;border:1px solid var(--border,#dce3ee);background:var(--surface,#fff);color:var(--text,#172033);font-weight:700}
+
+
+.faceapp-story-editor-backdrop{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:12px;background:rgba(3,10,22,.82);overflow:auto}
+.faceapp-story-editor{width:min(560px,100%);max-height:96dvh;overflow:auto;border-radius:22px;background:var(--fa-card,#fff);color:var(--fa-ink,#172033);padding:14px;box-shadow:0 22px 70px #0008}
+.faceapp-story-editor>header,.faceapp-story-editor>footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.faceapp-story-editor>header{font-size:17px;margin-bottom:10px}
+.faceapp-story-editor>header button{border:0;border-radius:50%;width:36px;height:36px;font-size:25px;background:var(--fa-soft,#edf2f8);color:inherit}
+.story-editor-stage{position:relative;width:min(100%,300px);height:min(44dvh,520px);margin:0 auto 12px;overflow:hidden;border-radius:16px;background:#080d16;display:grid;place-items:center}
+.story-editor-stage>img,.story-editor-stage>video{width:100%;height:100%;object-fit:cover;transition:transform .12s}
+.story-editor-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:none;text-align:center;color:#fff;text-shadow:0 2px 8px #000}
+.story-editor-overlay span{font-size:42px}.story-editor-overlay b{font-size:22px;line-height:1.25;white-space:normal;max-width:90%}.story-editor-overlay small{font-size:14px;font-weight:800}
+.story-editor-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:10px 0}
+.story-editor-tools button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 2px;border:1px solid var(--fa-line,rgba(130,145,165,.24));border-radius:12px;background:var(--fa-soft,#f2f5f9);color:var(--fa-ink,#172033);font-size:19px;font-weight:800}
+.story-editor-tools button.active{border-color:#1877f2;background:rgba(24,119,242,.12);color:#1877f2}
+.story-editor-tools small{font-size:10px;font-weight:750}
+.story-editor-panel{display:grid;gap:9px;padding:10px 2px;min-height:74px}
+.story-editor-panel input:not([type=range]),.story-editor-panel textarea{width:100%;min-width:0;padding:11px;border:1px solid var(--fa-line,#dce3ee);border-radius:11px;background:var(--fa-surface,#fff);color:var(--fa-ink,#172033)}
+.story-editor-stickers{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.story-editor-stickers button{border:0;border-radius:9px;background:var(--fa-soft,#f1f4f8);font-size:24px;min-height:42px}
+.story-editor-track{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid var(--fa-line,#e5e9ef)}
+.story-editor-track>span{flex:1;min-width:0;display:grid}.story-editor-track small{color:var(--fa-muted,#6d7788)}
+.story-editor-track button,.story-editor-person{border:1px solid var(--fa-line,#dce3ee);border-radius:9px;padding:7px 10px;background:var(--fa-soft,#f2f5f9);color:var(--fa-ink,#172033)}
+.story-editor-person{display:block;width:100%;text-align:left;margin:4px 0}
+.faceapp-story-editor>footer{padding-top:10px;border-top:1px solid var(--fa-line,#e5e9ef)}
+.faceapp-story-editor>footer label{font-size:12px;font-weight:700}.faceapp-story-editor>footer select{display:block;margin-top:5px;padding:8px;border:1px solid var(--fa-line,#dce3ee);border-radius:9px;background:var(--fa-surface,#fff);color:var(--fa-ink,#172033)}
+.story-editor-hint{min-height:18px;margin:8px 0 0;font-size:12px}
+.music-library-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.music-track-row{display:flex;align-items:center;gap:9px;padding:12px 0;border-bottom:1px solid var(--fa-line,#e5e9ef)}
+.music-track-art{width:40px;height:40px;display:grid;place-items:center;flex:0 0 40px;border-radius:12px;background:rgba(24,119,242,.12);color:#1877f2;font-size:23px}
+.music-track-info{display:grid;flex:1;min-width:0}.music-track-info small{color:var(--fa-muted,#687487)}
+.music-track-row audio{width:min(150px,32vw);height:34px}
+.music-save-button{border:0;background:transparent;color:#1877f2;font-size:23px;padding:6px}
+.music-rights-check{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fa-muted,#667085)}
+.music-upload-panel form{display:grid;gap:9px}
+html[data-theme="dark"] .faceapp-story-editor{background:#111d2d;color:#f4f7fc}
+html[data-theme="dark"] .story-editor-tools button,html[data-theme="dark"] .story-editor-track button,html[data-theme="dark"] .story-editor-person{background:#1d2b40;color:#f4f7fc;border-color:#34445b}
+@media(max-width:480px){.faceapp-story-editor-backdrop{padding:0}.faceapp-story-editor{width:100%;max-height:100dvh;height:100dvh;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}.story-editor-stage{height:min(39dvh,430px)}.music-track-row{flex-wrap:wrap}.music-track-row audio{order:3;width:100%}}
