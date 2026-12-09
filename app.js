@@ -157,7 +157,7 @@ let authMode='email',authOtpSent=false;
 function setAuthMode(mode){authMode=mode;authOtpSent=false;$('#emailFields').classList.toggle('hidden',mode!=='email');$('#phoneFields').classList.toggle('hidden',mode!=='phone');$('#authOtpArea').classList.add('hidden');$('#authmsg').textContent='';$('#emailMode').classList.toggle('primary',mode==='email');$('#phoneMode').classList.toggle('primary',mode==='phone');$('#forgotPassword').classList.toggle('hidden',mode!=='email'||!$('#namefield').classList.contains('hidden'));$('#phoneTrouble').classList.toggle('hidden',mode!=='phone'||!$('#namefield').classList.contains('hidden'));$('#authsubmit').textContent=mode==='phone'?(authOtpSent?'Verify code':'Send SMS code'):($('#namefield').classList.contains('hidden')?'Sign in':'Create account');}
 async function requestPhoneSignInCode(){
  const phone=String($('#authPhone')?.value||'').trim(),msg=$('#authmsg'),btn=$('#phoneTrouble');
- if(!/^+[1-9]d{7,14}$/.test(phone)){msg.textContent='Enter the phone number linked to your account in international format, e.g. +2348012345678.';$('#authPhone')?.focus();return}
+ if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){msg.textContent='Enter the phone number linked to your account in international format, e.g. +2348012345678.';$('#authPhone')?.focus();return}
  btn.disabled=true;msg.textContent='Sending a fresh SMS verification code…';
  try{
   const {error}=await db.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});
