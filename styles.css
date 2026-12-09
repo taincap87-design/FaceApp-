@@ -1777,3 +1777,25 @@ html[data-theme="dark"] .header-message-button{background:rgba(17,28,42,.9);bord
   .post,.home-story-panel,.stories-section,.home-stories,.feed-post,.post-card{max-width:100%!important;width:100%!important;min-width:0!important}
   .top{width:100%!important;max-width:100%!important;}
 }
+
+
+/* Header Messages: restore the original six-nav speech-bubble icon in a frosted-glass button. */
+.header-message-button{
+  position:relative;
+  width:46px;height:46px;min-width:46px;
+  display:grid;place-items:center;padding:9px;
+  border:1px solid rgba(255,255,255,.76);
+  border-radius:50%;
+  background:rgba(255,255,255,.48);
+  color:var(--fa-ink);
+  box-shadow:0 7px 22px rgba(26,52,88,.12),inset 0 1px 0 rgba(255,255,255,.88);
+  -webkit-backdrop-filter:blur(18px) saturate(1.55);
+  backdrop-filter:blur(18px) saturate(1.55);
+  cursor:pointer;
+  transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.header-message-button:active{transform:scale(.96);background:rgba(255,255,255,.68)}
+.header-message-button .nav-icon{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.header-message-button .header-message-badge{position:absolute;top:-3px;right:-4px;min-width:18px;padding:2px 5px;border:2px solid rgba(255,255,255,.9);border-radius:20px;background:#e53935;color:#fff;font-size:10px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+html[data-theme="dark"] .header-message-button{background:rgba(22,34,52,.48);border-color:rgba(255,255,255,.18);color:#f4f7fb;box-shadow:0 7px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)}
+html[data-theme="dark"] .header-message-button:active{background:rgba(37,54,78,.72)}
