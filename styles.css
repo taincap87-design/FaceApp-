@@ -1584,3 +1584,35 @@ html[data-theme="dark"] .topnav button.active{color:#8bbdff!important;background
 .post--text-only .post-more-menu summary::-webkit-details-marker{display:none}
 html[data-theme="dark"] .post--text-only .faceapp-action-rail>button,
 html[data-theme="dark"] .post--text-only .faceapp-action-rail>.post-more-menu{color:#f4f7fb!important}
+
+
+/* TikTok-inspired comment dots and curved share-forward glyphs. */
+.faceapp-action-rail svg.fa-comment-dots,
+.reel-side-actions svg.fa-comment-dots{
+  overflow:visible;
+}
+.faceapp-action-rail svg.fa-comment-dots>path,
+.reel-side-actions svg.fa-comment-dots>path{
+  fill:currentColor!important;
+  stroke:currentColor!important;
+  stroke-width:1.15!important;
+}
+.faceapp-action-rail svg.fa-comment-dots>circle,
+.reel-side-actions svg.fa-comment-dots>circle{
+  fill:var(--fa-icon-cutout,#071321)!important;
+  stroke:none!important;
+}
+.post--text-only .faceapp-action-rail svg.fa-comment-dots>circle{
+  fill:var(--fa-card,#fff)!important;
+}
+.faceapp-action-rail svg.fa-share-arrow,
+.reel-side-actions svg.fa-share-arrow{
+  overflow:visible;
+}
+.faceapp-action-rail svg.fa-share-arrow>path,
+.reel-side-actions svg.fa-share-arrow>path{
+  fill:currentColor!important;
+  stroke:currentColor!important;
+  stroke-width:.65!important;
+  stroke-linejoin:round!important;
+}
