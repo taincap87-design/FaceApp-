@@ -1438,3 +1438,11 @@ html.faceapp-keyboard-open .mobile-nav{display:none!important}
 }
 
 .faceapp-post-actions::before{content:"";position:absolute;inset:-9px -3px;z-index:-1;border-radius:24px;background:rgba(8,13,22,.48);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:0 4px 18px rgba(0,0,0,.18)}
+
+/* Crisp, icon-only social controls */
+.faceapp-action-rail button svg{width:42px;height:42px;fill:currentColor;stroke:none;shape-rendering:geometricPrecision;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.faceapp-action-rail button:not(.faceapp-action-like) svg path{fill:currentColor;stroke:none}
+.faceapp-action-rail button small{font-size:13px;font-weight:800;letter-spacing:.1px}
+.faceapp-action-rail button{gap:3px}
+.faceapp-action-rail button[aria-label="Save post"],.faceapp-action-rail button[aria-label="Save Reel"],.faceapp-action-rail button[aria-label="Share post"],.faceapp-action-rail button[aria-label="Share Reel"]{min-height:48px}
+@media(max-width:600px){.faceapp-action-rail button svg{width:39px;height:39px}}
