@@ -30,3 +30,26 @@
 .verification-document-toolbar{background:var(--fa-glass);border-color:var(--fa-line)}
 html[data-theme="dark"] .verification-document-dialog{background:rgba(13,21,33,.9);color:var(--fa-ink)}
 html[data-theme="dark"] .verification-document-toolbar{border-color:var(--fa-line)}
+
+
+/* Dedicated Verification Admin Center */
+.verification-admin{padding:18px;border-radius:20px;background:var(--fa-glass-strong,rgba(255,255,255,.92));border:1px solid var(--fa-glass-edge,rgba(148,163,184,.24));box-shadow:0 12px 34px rgba(15,35,65,.08)}
+.verification-admin-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.verification-admin-heading h2{margin:3px 0 6px;font-size:clamp(21px,4vw,28px);letter-spacing:-.04em}
+.verification-admin-heading .eyebrow{margin:0;color:var(--fa-blue,#1877f2);font-size:10px;font-weight:850;letter-spacing:.14em}
+.verification-admin-shield{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:14px;background:rgba(24,119,242,.1);color:var(--fa-blue,#1877f2);font-size:22px;font-weight:900}
+.verification-admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+.verification-admin-stats>div{min-width:0;padding:13px;border:1px solid var(--fa-line,rgba(120,140,170,.2));border-radius:14px;background:var(--fa-surface,rgba(255,255,255,.7))}
+.verification-admin-stats strong{display:block;font-size:24px;line-height:1.1;font-weight:850;font-variant-numeric:tabular-nums}
+.verification-admin-stats span{display:block;margin-top:5px;color:var(--fa-muted,#687386);font-size:11px;line-height:1.3}
+.verification-admin-row{padding:15px 0;border-bottom:1px solid var(--fa-line)}
+.verification-admin-row .verify-row{align-items:center;gap:10px}
+.verification-admin-row .verify-row>span{font-size:11px;font-weight:750;text-transform:capitalize;padding:5px 8px;border-radius:999px;background:rgba(24,119,242,.09);color:var(--fa-blue,#1877f2)}
+.verification-admin-row .profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.verification-admin-row .profile-actions button{min-height:40px}
+#verificationSettingsForm{display:grid;gap:9px}
+#verificationSettingsForm button{justify-self:start}
+#verificationApplications{margin-top:12px}
+html[data-theme="dark"] .verification-admin{background:rgba(14,24,39,.92);border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] .verification-admin-stats>div{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.1)}
+@media(max-width:520px){.verification-admin{padding:14px}.verification-admin-stats{gap:6px}.verification-admin-stats>div{padding:10px 8px}.verification-admin-stats strong{font-size:21px}.verification-admin-stats span{font-size:10px}.verification-admin-heading h2{font-size:22px}.verification-admin-row .profile-actions button{flex:1 1 calc(50% - 8px)}}
