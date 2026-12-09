@@ -1658,3 +1658,10 @@ html[data-theme="dark"] .chat-media-item{background:#1d2a3c;color:#f4f7fc}
 .post-more-dropdown button{display:flex!important;align-items:center!important;width:100%!important;min-height:42px!important;padding:10px 12px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--fa-ink,#172033)!important;text-align:left!important;font-size:14px!important;font-weight:700!important;white-space:nowrap!important}
 .post-more-dropdown .post-delete-option{color:#d92f35!important;background:rgba(220,45,55,.09)!important}
 .post-more-menu[open]{z-index:120!important}
+
+/* Lift the entire post above its siblings while its overflow menu is open. */
+.post:has(.post-more-menu[open]){position:relative!important;z-index:999!important}
+.post:has(.post-more-menu[open]) .postactions,
+.post:has(.post-more-menu[open]) .faceapp-post-actions{z-index:1000!important;overflow:visible!important}
+.post:has(.post-more-menu[open]) .post-more-menu{z-index:1001!important}
+.post:has(.post-more-menu[open]) .post-more-dropdown{z-index:1002!important}
