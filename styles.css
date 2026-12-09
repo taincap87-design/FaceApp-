@@ -1453,3 +1453,71 @@ html.faceapp-keyboard-open .mobile-nav{display:none!important}
 .post-media-gallery .postmedia{flex:0 0 100%;width:100%;max-width:100%;height:auto;max-height:520px;margin:0;object-fit:contain;scroll-snap-align:start;background:var(--fa-soft)}
 .media-editor-preview:has(img:nth-child(2)){display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
 .media-editor-preview:has(img:nth-child(2)) img{flex:0 0 78%;width:78%;max-height:260px;object-fit:contain;border-radius:12px;background:var(--fa-soft);scroll-snap-align:start}
+
+
+/* FACEAPP navigation refresh — six destinations, bold glass-outline icons, no backing sheet. */
+.mobile-nav{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  padding:8px 7px calc(8px + env(safe-area-inset-bottom))!important;
+  gap:2px!important;
+}
+.mobile-nav button,
+.topnav button{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+.mobile-nav button{
+  min-height:60px!important;
+  color:var(--fa-muted,#667085)!important;
+  gap:5px!important;
+  padding:4px 1px!important;
+}
+.mobile-nav .nav-icon,
+.topnav .nav-icon{
+  width:29px!important;
+  height:29px!important;
+  stroke:currentColor!important;
+  stroke-width:2.75!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  fill:none!important;
+  filter:drop-shadow(0 1px 2px rgba(24,119,242,.12));
+  shape-rendering:geometricPrecision;
+}
+.mobile-nav button span:not(.nav-badge){
+  font-size:9px!important;
+  line-height:1.1!important;
+  font-weight:800!important;
+  letter-spacing:.05px!important;
+}
+.mobile-nav button.active,
+.topnav button.active{
+  color:#1877f2!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.mobile-nav button.active .nav-icon,
+.topnav button.active .nav-icon{
+  stroke-width:3!important;
+  filter:drop-shadow(0 0 4px rgba(24,119,242,.24));
+}
+.mobile-nav button:active,
+.topnav button:active{transform:scale(.94)!important}
+html[data-theme="dark"] .mobile-nav,
+html[data-theme="dark"] .topnav{background:transparent!important;box-shadow:none!important;border:0!important}
+html[data-theme="dark"] .mobile-nav button,
+html[data-theme="dark"] .topnav button{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-theme="dark"] .mobile-nav button.active,
+html[data-theme="dark"] .topnav button.active{color:#8bbdff!important;background:transparent!important}
+@media(max-width:390px){
+  .mobile-nav{gap:0!important;padding-left:3px!important;padding-right:3px!important}
+  .mobile-nav .nav-icon{width:27px!important;height:27px!important}
+  .mobile-nav button span:not(.nav-badge){font-size:8.5px!important}
+}
