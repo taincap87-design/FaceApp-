@@ -1616,3 +1616,30 @@ html[data-theme="dark"] .post--text-only .faceapp-action-rail>.post-more-menu{co
   stroke-width:.65!important;
   stroke-linejoin:round!important;
 }
+
+
+/* FaceApp's dedicated emoji drawer in the DM composer, positioned before the + attachment control. */
+.dm-chat-send{position:relative!important}
+.chat-emoji{
+ display:grid;place-items:center;flex:0 0 36px;width:36px;height:40px;padding:0;
+ border:0;border-radius:50%;background:transparent;color:var(--fa-ink);cursor:pointer;
+}
+.chat-emoji svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.chat-emoji:hover{color:var(--fa-blue);background:rgba(52,127,240,.09)}
+.chat-emoji-picker{
+ position:absolute;left:8px;bottom:calc(100% + 10px);z-index:80;
+ width:min(330px,calc(100vw - 28px));max-height:min(350px,48dvh);overflow:auto;
+ padding:12px;border:1px solid rgba(255,255,255,.72);border-radius:19px;
+ background:rgba(255,255,255,.94);color:#172033;
+ box-shadow:0 14px 40px rgba(12,28,52,.2),inset 0 1px rgba(255,255,255,.9);
+ -webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)
+}
+.chat-emoji-picker.hidden{display:none!important}
+.chat-emoji-picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px;font-size:13px}
+.chat-emoji-picker-head button{width:28px;height:28px;border:0;border-radius:50%;background:rgba(120,140,165,.12);font-size:20px;color:inherit}
+.chat-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.chat-emoji-option{display:grid;place-items:center;min-width:0;aspect-ratio:1;border:0;border-radius:9px;background:transparent;font-size:23px;cursor:pointer}
+.chat-emoji-option:hover,.chat-emoji-option:focus-visible{background:rgba(52,127,240,.13);outline:none}
+html[data-theme="dark"] .chat-emoji-picker{background:rgba(15,26,42,.97);border-color:rgba(255,255,255,.14);color:#f4f7fc}
+html[data-theme="dark"] .chat-emoji-picker-head button{background:rgba(255,255,255,.1);color:#f4f7fc}
+@media(max-width:390px){.chat-emoji{flex-basis:32px;width:32px}.chat-emoji-picker{left:4px;width:min(310px,calc(100vw - 20px))}.chat-emoji-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
