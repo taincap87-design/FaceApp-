@@ -371,7 +371,6 @@ h2,h3,h4{color:var(--fa-ink)}
 .mobile-nav button span:not(.nav-badge){font-size:9px;font-weight:700;white-space:nowrap}
 .mobile-nav button.active{background:rgba(231,242,255,.92);border-color:#d7e8ff;color:var(--fa-blue)}
 .mobile-nav button.active .nav-icon{stroke-width:2.1}
-.pull-refresh-hint{text-align:center;color:var(--fa-muted);font-size:11px;padding:4px}
 .reel-card{border-radius:17px}
 .faceapp-share-dialog{background:var(--fa-surface);color:var(--fa-ink);border:1px solid var(--fa-line);border-radius:20px}
 .faceapp-share-person{border-radius:12px}
