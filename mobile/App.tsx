@@ -14,7 +14,7 @@ type Profile = { id: string; username: string | null; display_name: string; avat
 type Post = { id: string; body: string; media_url: string | null; media_type: string | null; media_urls?: string[]; audience: string; created_at: string; author: Profile };
 
 const tabs = ['Home', 'Friends', 'Reels', 'Notifications', 'Menu'] as const;
-type Tab = typeof tabs[number];
+type Tab = typeof tabs[number] | 'Messages';
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -36,7 +36,7 @@ export default function App() {
   const loadProfile = useCallback(async (userId: string, userEmail?: string, metadata?: Record<string, any>) => {
     const { data, error: profileError } = await supabase.from('profiles').select('id,username,display_name,avatar_url,is_verified').eq('id', userId).maybeSingle();
     if (profileError) throw profileError;
-    if (data) { setProfile(data as Profile); setProfileSetup(!data.username); return; }
+    if (data) { setProfile(data as Profile); setFullName(data.display_name || ''); setUsername(data.username || ''); setProfileSetup(!data.username); return; }
     const displayName = String(metadata?.display_name || metadata?.full_name || metadata?.name || userEmail?.split('@')[0] || 'New member').trim();
     const base = (displayName.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 18) || 'member');
     const proposed = String(metadata?.username || (base + '_' + userId.slice(0, 4))).toLowerCase();
