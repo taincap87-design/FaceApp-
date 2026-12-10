@@ -27,7 +27,7 @@ FACEAPP Social is a social app for meeting people, building friendships, sharing
 - Row Level Security on application tables and private messaging.
 
 ## Mobile implementation
-The Expo / React Native app lives in `mobile/`. It includes authentication, profile setup, the feed, photo uploads, friends, direct/group chat, realtime messages, notifications and badge requests. An Android APK EAS build profile is provided in `mobile/eas.json`.
+The Expo / React Native app lives in `mobile/` and is a separate native client, not a WebView wrapper. Native authentication, profile setup, feed/posts, stories, friends, video Reels, notifications and basic direct messaging are under active implementation. Native feature parity is not complete and no signed APK has been released; see `mobile/README.md` for the verified status.
 
 ## Important configuration
 - Supabase Auth Site URL and Redirect URLs must include the production FACEAPP Social domain.
