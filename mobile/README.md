@@ -1,44 +1,36 @@
-# FaceApp mobile (Expo)
+# FaceApp native mobile app
 
-This is the Expo / React Native mobile client for FaceApp. The web app remains at the repository root.
+The Android/iOS client is built with Expo and React Native. The native client is separate from the web app at the repository root and does not embed the website in a WebView.
 
-## Setup in Termux (Android)
+## Development
 
-1. Install Termux from its official F-Droid or GitHub release (avoid outdated Play Store builds).
-2. In Termux run:
+```sh
+cd mobile
+npm install
+npm run typecheck
+npx expo start
+```
 
-   ```sh
-   pkg update -y && pkg upgrade -y
-   pkg install -y nodejs-lts git
-   git clone https://github.com/taincap87-design/FaceApp-.git
-   cd FaceApp-/mobile
-   npm install
-   npx expo start --tunnel
-   ```
+## Implemented native modules
 
-3. Install **Expo Go** on the Android phone and scan the QR code shown by Expo. If the tunnel is slow, try `npx expo start` while the phone and Termux share the same Wi-Fi.
-4. For later sessions, open Termux and run `cd FaceApp-/mobile && npx expo start --tunnel`.
+- Supabase email/password sign-in and sign-up, persisted sessions, profile setup.
+- Home feed backed by the existing posts table and its Row Level Security audience rules.
+- Text and multi-photo/video post creation, audience selection, post likes, comments, post owner edit/delete, viewer repost.
+- Stories gallery upload, active story listing, story viewer, view records, and segmented progress.
+- Friends search, friend requests (send, accept, decline, cancel), and starting direct conversations.
+- Reels listing from video posts and native video playback.
+- Notifications list and read state updates.
+- Direct messages with realtime incoming message updates.
+- Menu sign-out.
 
-The project already contains the FaceApp Supabase project URL and public publishable key. Optional: copy `.env.example` to `.env` only if you need to override them. Never put a Supabase secret or service-role key in this app.
+## Not yet complete
 
-To check TypeScript locally, run `npm run typecheck`.
-
-The client uses the FaceApp Supabase project and its public publishable key. Never put a Supabase secret or service-role key in this app.
-
-## Implemented mobile foundation
-
-- Email sign-up/sign-in with persisted sessions and automatic profile/username setup.
-- Real member feed and text posts.
-- Photo upload to the `faceapp-media` bucket.
-- Username search and friend requests.
-- Private direct messages and group chats with Realtime message updates.
-- Notifications and verification request submission.
-- Six primary destinations: Home, Friends, Reels, Messages, Notifications, Menu.
+Native parity with the web app is not complete. Remaining work includes profile and cover editing, full story creation tools (stickers, text, music, mentions, trim/crop), story likes and replies, richer chat/group controls, read receipts and active status, blocking/reporting, notification routing, settings and Account Center, dark mode, and end-to-end device testing.
 
 ## Android release
 
-`eas.json` contains a `preview` profile that builds an installable Android APK and a `production` profile for an Android App Bundle. The signed APK still requires the project to be linked to an authorized Expo account and an EAS build to complete.
+`eas.json` includes an installable preview APK profile and a production Android App Bundle profile. No signed APK is considered released until an EAS build completes and the installed app is tested on a physical Android device.
 
 ## Backend
 
-Messaging, saved posts, reposts, polls and verification requests use Supabase tables with Row Level Security. Private conversations and messages are restricted to their participants. The `messages` table is enabled for Supabase Realtime.
+The client uses the FaceApp Supabase project and public publishable key. Never put a Supabase secret or service-role key in the mobile app. Private/public/friends post visibility is enforced by database Row Level Security, not by trusting client-side filtering.
