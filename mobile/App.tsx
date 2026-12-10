@@ -1,229 +1,143 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, RefreshControl, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, KeyboardAvoidingView, Platform, RefreshControl, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import 'react-native-url-polyfill/auto';
 import { createClient, Session } from '@supabase/supabase-js';
 
 const SUPABASE_URL = 'https://fmwkjiuvablbsyxvawgz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_EgA3UtYBLXbkNC-ifOMNHQ_q7Xuw9Mu';
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
-});
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false } });
 
-type Profile = { id: string; username: string | null; display_name: string; avatar_url: string | null; is_verified: boolean };
-type Post = { id: string; body: string; media_url: string | null; media_type: string | null; media_urls?: string[]; audience: string; created_at: string; author: Profile };
+type Profile = { id:string; username:string|null; display_name:string; avatar_url:string|null; is_verified:boolean };
+type Post = { id:string; author_id:string; body:string; media_url:string|null; media_type:string|null; media_urls:string[]; audience:string; created_at:string; author:Profile; reactions?:{user_id:string}[]; comments?:{id:string;body:string;author_id:string;author:Profile}[] };
+type Tab = 'Home'|'Friends'|'Reels'|'Notifications'|'Menu'|'Messages';
+type Story = {id:string;user_id:string;media_url:string;media_type:string;created_at:string;expires_at:string;author:Profile};
+type Conversation = {id:string;kind:string;title:string|null;member:Profile|null;lastMessage:string;created_at:string};
+type Message = {id:string;conversation_id:string;sender_id:string;body:string;created_at:string};
 
-const tabs = ['Home', 'Friends', 'Reels', 'Notifications', 'Menu'] as const;
-type Tab = typeof tabs[number] | 'Messages';
+const tabs:Tab[]=['Home','Friends','Reels','Notifications','Menu'];
+const initials=(s:string)=>s.split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+const friendlyError=(e:any)=>e?.message||'Something went wrong. Please try again.';
 
 export default function App() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [ready, setReady] = useState(false);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [profileSetup, setProfileSetup] = useState(false);
-  const [tab, setTab] = useState<Tab>('Home');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [username, setUsername] = useState('');
-  const [creating, setCreating] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [draft, setDraft] = useState('');
-  const [refreshing, setRefreshing] = useState(false);
+ const [session,setSession]=useState<Session|null>(null),[ready,setReady]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[profileSetup,setProfileSetup]=useState(false);
+ const [tab,setTab]=useState<Tab>('Home'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[fullName,setFullName]=useState(''),[username,setUsername]=useState(''),[creating,setCreating]=useState(false);
+ const [busy,setBusy]=useState(false),[error,setError]=useState(''),[posts,setPosts]=useState<Post[]>([]),[draft,setDraft]=useState(''),[audience,setAudience]=useState('public'),[refreshing,setRefreshing]=useState(false);
+ const [stories,setStories]=useState<Story[]>([]),[storyIndex,setStoryIndex]=useState(0),[storyOpen,setStoryOpen]=useState(false);
+ const [search,setSearch]=useState(''),[people,setPeople]=useState<Profile[]>([]),[requests,setRequests]=useState<any[]>([]);
+ const [notifications,setNotifications]=useState<any[]>([]);
+ const [conversations,setConversations]=useState<Conversation[]>([]),[activeConversation,setActiveConversation]=useState<Conversation|null>(null),[messages,setMessages]=useState<Message[]>([]),[messageDraft,setMessageDraft]=useState('');
+ const [commentPost,setCommentPost]=useState<string|null>(null),[commentDraft,setCommentDraft]=useState(''),[commentRows,setCommentRows]=useState<any[]>([]);
 
-  const loadProfile = useCallback(async (userId: string, userEmail?: string, metadata?: Record<string, any>) => {
-    const { data, error: profileError } = await supabase.from('profiles').select('id,username,display_name,avatar_url,is_verified').eq('id', userId).maybeSingle();
-    if (profileError) throw profileError;
-    if (data) { setProfile(data as Profile); setFullName(data.display_name || ''); setUsername(data.username || ''); setProfileSetup(!data.username); return; }
-    const displayName = String(metadata?.display_name || metadata?.full_name || metadata?.name || userEmail?.split('@')[0] || 'New member').trim();
-    const base = (displayName.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 18) || 'member');
-    const proposed = String(metadata?.username || (base + '_' + userId.slice(0, 4))).toLowerCase();
-    const { data: inserted, error: insertError } = await supabase.from('profiles').insert({ id: userId, display_name: displayName, username: proposed }).select('id,username,display_name,avatar_url,is_verified').single();
-    if (insertError) throw insertError;
-    setProfile(inserted as Profile);
-    setProfileSetup(!inserted.username);
-  }, []);
+ const loadProfile=useCallback(async(userId:string,userEmail?:string,metadata?:Record<string,any>)=>{
+  const {data,error}=await supabase.from('profiles').select('id,username,display_name,avatar_url,is_verified').eq('id',userId).maybeSingle();
+  if(error) throw error;
+  if(data){setProfile(data as Profile);setFullName(data.display_name||'');setUsername(data.username||'');setProfileSetup(!data.username);return;}
+  const name=String(metadata?.display_name||metadata?.full_name||metadata?.name||userEmail?.split('@')[0]||'New member').trim();
+  const base=(name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,18)||'member');
+  const handle=String(metadata?.username||(base+'_'+userId.slice(0,4))).toLowerCase();
+  const {data:created,error:insertError}=await supabase.from('profiles').insert({id:userId,display_name:name,username:handle}).select('id,username,display_name,avatar_url,is_verified').single();
+  if(insertError) throw insertError;setProfile(created as Profile);setFullName(name);setUsername(handle);setProfileSetup(!created.username);
+ },[]);
 
-  const loadFeed = useCallback(async () => {
-    const { data, error: feedError } = await supabase.from('posts')
-      .select('id,body,media_url,media_type,media_urls,audience,created_at,author:profiles!posts_author_id_fkey(id,username,display_name,avatar_url,is_verified)')
-      .order('created_at', { ascending: false }).limit(40);
-    if (feedError) throw feedError;
-    setPosts((data || []) as unknown as Post[]);
-  }, []);
+ const loadFeed=useCallback(async(reels=false)=>{
+  let q=supabase.from('posts').select('id,author_id,body,media_url,media_type,media_urls,audience,created_at,author:profiles!posts_author_id_fkey(id,username,display_name,avatar_url,is_verified),reactions:post_reactions(user_id)').order('created_at',{ascending:false}).limit(50);
+  if(reels) q=q.eq('media_type','video');
+  const {data,error}=await q;if(error) throw error;
+  const rows=(data||[]) as any[];
+  setPosts(rows.map(p=>({...p,reactions:p.reactions||[]})) as Post[]);
+ },[]);
+ const loadStories=useCallback(async()=>{
+  const {data,error}=await supabase.from('stories').select('id,user_id,media_url,media_type,created_at,expires_at,author:profiles!stories_user_id_fkey(id,username,display_name,avatar_url,is_verified)').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(60);
+  if(error) throw error;setStories((data||[]) as unknown as Story[]);
+ },[]);
+ const loadFriends=useCallback(async()=>{
+  if(!session)return;
+  const {data,error}=await supabase.from('friend_requests').select('id,sender_id,receiver_id,status,created_at,sender:profiles!friend_requests_sender_id_fkey(id,username,display_name,avatar_url,is_verified),receiver:profiles!friend_requests_receiver_id_fkey(id,username,display_name,avatar_url,is_verified)').or('sender_id.eq.'+session.user.id+',receiver_id.eq.'+session.user.id).order('created_at',{ascending:false});
+  if(error)throw error;setRequests(data||[]);
+ },[session]);
+ const loadNotifications=useCallback(async()=>{
+  if(!session)return;const {data,error}=await supabase.from('notifications').select('id,kind,body,created_at,read_at,actor:profiles!notifications_actor_id_fkey(display_name,username,avatar_url)').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(50);
+  if(error)throw error;setNotifications(data||[]);
+ },[session]);
+ const loadMessages=useCallback(async()=>{
+  if(!session)return;
+  const {data:members,error}=await supabase.from('conversation_members').select('conversation_id,last_read_at').eq('user_id',session.user.id);
+  if(error)throw error;const ids=(members||[]).map(x=>x.conversation_id);if(!ids.length){setConversations([]);return;}
+  const {data:convs,error:convError}=await supabase.from('conversations').select('id,kind,title,created_at').in('id',ids).order('updated_at',{ascending:false});
+  if(convError)throw convError;
+  const output:Conversation[]=[];
+  for(const conv of convs||[]){
+   const {data:others}=await supabase.from('conversation_members').select('user_id').eq('conversation_id',conv.id).neq('user_id',session.user.id).limit(1);
+   const otherId=others?.[0]?.user_id;let person:Profile|null=null;
+   if(otherId){const {data:p}=await supabase.from('profiles').select('id,username,display_name,avatar_url,is_verified').eq('id',otherId).maybeSingle();person=p as Profile|null;}
+   const {data:last}=await supabase.from('messages').select('body,created_at').eq('conversation_id',conv.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+   output.push({...conv,member:person,lastMessage:last?.body||'No messages yet',created_at:last?.created_at||conv.created_at});
+  }setConversations(output);
+ },[session]);
+ const loadChat=useCallback(async(conv:Conversation)=>{
+  setActiveConversation(conv);const {data,error}=await supabase.from('messages').select('id,conversation_id,sender_id,body,created_at').eq('conversation_id',conv.id).order('created_at',{ascending:true}).limit(200);
+  if(error){setError(friendlyError(error));return;}setMessages(data||[]);
+  if(session) await supabase.from('conversation_members').update({last_read_at:new Date().toISOString()}).eq('conversation_id',conv.id).eq('user_id',session.user.id);
+ },[session]);
 
-  useEffect(() => {
-    let alive = true;
-    supabase.auth.getSession().then(async ({ data, error: sessionError }) => {
-      if (!alive) return;
-      if (sessionError) setError(sessionError.message);
-      setSession(data.session);
-      if (data.session) {
-        try { await loadProfile(data.session.user.id, data.session.user.email, data.session.user.user_metadata); }
-        catch (e) { setError(e instanceof Error ? e.message : 'Could not load your profile.'); }
-      }
-      setReady(true);
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
-      if (!next) { setProfile(null); setProfileSetup(false); setPosts([]); }
-    });
-    return () => { alive = false; listener.subscription.unsubscribe(); };
-  }, [loadProfile]);
+ useEffect(()=>{let alive=true;supabase.auth.getSession().then(async({data,error})=>{if(!alive)return;if(error)setError(error.message);setSession(data.session);if(data.session){try{await loadProfile(data.session.user.id,data.session.user.email,data.session.user.user_metadata);}catch(e){setError(friendlyError(e));}}setReady(true);});
+  const {data:listener}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);if(!next){setProfile(null);setProfileSetup(false);setPosts([]);}});
+  return()=>{alive=false;listener.subscription.unsubscribe();};
+ },[loadProfile]);
+ useEffect(()=>{if(!session||!profile||profileSetup)return;setError('');const run=async()=>{try{if(tab==='Home'){await Promise.all([loadFeed(false),loadStories()]);}else if(tab==='Reels')await loadFeed(true);else if(tab==='Friends')await loadFriends();else if(tab==='Notifications')await loadNotifications();else if(tab==='Messages')await loadMessages();}catch(e){setError(friendlyError(e));}};run();},[session,profile,profileSetup,tab,loadFeed,loadStories,loadFriends,loadNotifications,loadMessages]);
+ useEffect(()=>{if(!activeConversation)return;const channel=supabase.channel('native-chat-'+activeConversation.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+activeConversation.id},payload=>{const m=payload.new as Message;setMessages(old=>old.some(x=>x.id===m.id)?old:[...old,m]);}).subscribe();return()=>{supabase.removeChannel(channel);};},[activeConversation]);
 
-  useEffect(() => {
-    if (session && profile && !profileSetup && tab === 'Home') loadFeed().catch(e => setError(e instanceof Error ? e.message : 'Could not load posts.'));
-  }, [session, profile, profileSetup, tab, loadFeed]);
+ const authenticate=async()=>{setBusy(true);setError('');try{if(!email.trim()||!password)throw new Error('Enter your email and password.');if(creating){if(fullName.trim().length<2)throw new Error('Enter your full name.');const handle=username.trim().replace(/^@/,'').toLowerCase();if(!/^[a-z0-9_]{3,24}$/.test(handle))throw new Error('Username must be 3–24 letters, numbers or underscores.');const r=await supabase.auth.signUp({email:email.trim(),password,options:{data:{display_name:fullName.trim(),username:handle}}});if(r.error)throw r.error;if(r.data.session&&r.data.user)await loadProfile(r.data.user.id,r.data.user.email,r.data.user.user_metadata);else setError('Account created. Confirm your email, then sign in.');}else{const r=await supabase.auth.signInWithPassword({email:email.trim(),password});if(r.error)throw r.error;await loadProfile(r.data.user.id,r.data.user.email,r.data.user.user_metadata);}}catch(e){setError(friendlyError(e));}finally{setBusy(false);}};
+ const saveProfile=async()=>{if(!session)return;const name=fullName.trim(),handle=username.trim().replace(/^@/,'').toLowerCase();if(name.length<2||!/^[a-z0-9_]{3,24}$/.test(handle)){setError('Enter your name and a valid username (3–24 letters, numbers or underscores).');return;}setBusy(true);setError('');try{const {data,error}=await supabase.from('profiles').update({display_name:name,username:handle}).eq('id',session.user.id).select('id,username,display_name,avatar_url,is_verified').single();if(error)throw error;const u=await supabase.auth.updateUser({data:{display_name:name,username:handle}});if(u.error)throw u.error;setProfile(data as Profile);setProfileSetup(false);}catch(e){setError(friendlyError(e));}finally{setBusy(false);}};
+ const chooseMedia=async(kind:'post'|'story')=>{const perm=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!perm.granted){setError('Allow FaceApp access to your photos and videos.');return;}const pick=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images','videos'],allowsMultipleSelection:kind==='post',selectionLimit:10,quality:0.85});if(pick.canceled||!pick.assets.length)return;setBusy(true);setError('');try{const urls:string[]=[];for(const asset of pick.assets){const response=await fetch(asset.uri);const blob=await response.blob();const ext=(asset.fileName?.split('.').pop()|| (asset.type==='video'?'mp4':'jpg')).toLowerCase();const path=session!.user.id+'/'+Date.now()+'_'+Math.random().toString(36).slice(2)+'.'+ext;const {error}=await supabase.storage.from('faceapp-media').upload(path,blob,{contentType:asset.mimeType|| (asset.type==='video'?'video/mp4':'image/jpeg'),upsert:false});if(error)throw error;const {data}=supabase.storage.from('faceapp-media').getPublicUrl(path);urls.push(data.publicUrl);}
+   if(kind==='post'){const first=pick.assets[0];const {error}=await supabase.from('posts').insert({author_id:session!.user.id,body:draft.trim(),media_url:urls[0],media_urls:urls,audience,media_type:first.type==='video'?'video':'image'});if(error)throw error;setDraft('');await loadFeed(false);}
+   else{for(let i=0;i<urls.length;i++){const {error}=await supabase.from('stories').insert({user_id:session!.user.id,media_url:urls[i],media_type:pick.assets[i].type==='video'?'video':'image',audience:'friends'});if(error)throw error;}await loadStories();}
+  }catch(e){setError(friendlyError(e));}finally{setBusy(false);}};
+ const publishText=async()=>{if(!session||!draft.trim())return;setBusy(true);setError('');try{const {error}=await supabase.from('posts').insert({author_id:session.user.id,body:draft.trim(),audience});if(error)throw error;setDraft('');await loadFeed(false);}catch(e){setError(friendlyError(e));}finally{setBusy(false);}};
+ const toggleLike=async(post:Post)=>{if(!session)return;const liked=post.reactions?.some(x=>x.user_id===session.user.id);setPosts(old=>old.map(p=>p.id===post.id?{...p,reactions:liked?p.reactions?.filter(x=>x.user_id!==session.user.id):[...(p.reactions||[]),{user_id:session.user.id}]}:p));const r=liked?await supabase.from('post_reactions').delete().eq('post_id',post.id).eq('user_id',session.user.id):await supabase.from('post_reactions').insert({post_id:post.id,user_id:session.user.id,reaction:'like'});if(r.error){setError(r.error.message);await loadFeed(tab==='Reels');}};
+ const deletePost=async(post:Post)=>{if(!session||post.author_id!==session.user.id)return;const {error}=await supabase.from('posts').delete().eq('id',post.id).eq('author_id',session.user.id);if(error)setError(error.message);else setPosts(old=>old.filter(x=>x.id!==post.id));};
+ const openComments=async(post:Post)=>{setCommentPost(post.id);const {data,error}=await supabase.from('comments').select('id,body,author_id,author:profiles!comments_author_id_fkey(id,username,display_name,avatar_url,is_verified)').eq('post_id',post.id).order('created_at',{ascending:true});if(error)setError(error.message);else setCommentRows(data||[]);};
+ const sendComment=async()=>{if(!session||!commentPost||!commentDraft.trim())return;const {error}=await supabase.from('comments').insert({post_id:commentPost,author_id:session.user.id,body:commentDraft.trim()});if(error)setError(error.message);else{setCommentDraft('');const post=posts.find(x=>x.id===commentPost);if(post)await openComments(post);}};
+ const searchPeople=async()=>{if(!search.trim())return;setBusy(true);setError('');try{const term=search.trim().replace(/^@/,'');const {data,error}=await supabase.from('profiles').select('id,username,display_name,avatar_url,is_verified').neq('id',session!.user.id).or('username.ilike.%'+term+'%,display_name.ilike.%'+term+'%').limit(30);if(error)throw error;setPeople(data||[]);}catch(e){setError(friendlyError(e));}finally{setBusy(false);}};
+ const sendRequest=async(id:string)=>{const {error}=await supabase.from('friend_requests').insert({sender_id:session!.user.id,receiver_id:id,status:'pending'});if(error)setError(error.message);else await loadFriends();};
+ const updateRequest=async(id:string,status:string)=>{const {error}=await supabase.from('friend_requests').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)setError(error.message);else await loadFriends();};
+ const startChat=async(person:Profile)=>{if(!session)return;try{const {data:mine,error:mErr}=await supabase.from('conversation_members').select('conversation_id').eq('user_id',session.user.id);if(mErr)throw mErr;const ids=(mine||[]).map(x=>x.conversation_id);let existing:string|null=null;if(ids.length){const {data:other}=await supabase.from('conversation_members').select('conversation_id').eq('user_id',person.id).in('conversation_id',ids);existing=other?.[0]?.conversation_id||null;}let id=existing;if(!id){const {data:conv,error}=await supabase.from('conversations').insert({kind:'direct',created_by:session.user.id}).select('id').single();if(error)throw error;id=conv.id;const {error:memberError}=await supabase.from('conversation_members').insert([{conversation_id:id,user_id:session.user.id},{conversation_id:id,user_id:person.id}]);if(memberError)throw memberError;}const c:Conversation={id,kind:'direct',title:null,member:person,lastMessage:'No messages yet',created_at:new Date().toISOString()};setTab('Messages');await loadChat(c);}catch(e){setError(friendlyError(e));}};
+ const sendMessage=async()=>{if(!session||!activeConversation||!messageDraft.trim())return;const body=messageDraft.trim();setMessageDraft('');const {data,error}=await supabase.from('messages').insert({conversation_id:activeConversation.id,sender_id:session.user.id,body}).select('id,conversation_id,sender_id,body,created_at').single();if(error){setError(error.message);setMessageDraft(body);}else setMessages(old=>old.some(x=>x.id===data.id)?old:[...old,data]);};
+ const markNotificationsRead=async()=>{if(!session)return;const unread=notifications.filter(n=>!n.read_at).map(n=>n.id);if(unread.length){const {error}=await supabase.from('notifications').update({read_at:new Date().toISOString()}).in('id',unread);if(error)setError(error.message);else setNotifications(old=>old.map(n=>({...n,read_at:n.read_at||new Date().toISOString()})));}};
+ const refresh=async()=>{setRefreshing(true);setError('');try{if(tab==='Home'){await loadFeed();await loadStories();}else if(tab==='Reels')await loadFeed(true);else if(tab==='Friends')await loadFriends();else if(tab==='Notifications')await loadNotifications();else if(tab==='Messages')await loadMessages();}catch(e){setError(friendlyError(e));}finally{setRefreshing(false);}};
+ const signOut=()=>supabase.auth.signOut();
 
-  const authenticate = async () => {
-    setBusy(true); setError('');
-    try {
-      if (!email.trim() || !password) throw new Error('Enter your email and password.');
-      if (creating) {
-        if (fullName.trim().length < 2) throw new Error('Enter your full name.');
-        if (!/^[a-z0-9_]{3,24}$/.test(username.trim().replace(/^@/, '').toLowerCase())) throw new Error('Username must be 3–24 letters, numbers or underscores.');
-        const result = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { display_name: fullName.trim(), username: username.trim().replace(/^@/, '').toLowerCase() } } });
-        if (result.error) throw result.error;
-        if (result.data.session) await loadProfile(result.data.user.id, result.data.user.email, result.data.user.user_metadata);
-        else setError('Account created. Check your email to confirm your address, then sign in.');
-      } else {
-        const result = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (result.error) throw result.error;
-        await loadProfile(result.data.user.id, result.data.user.email, result.data.user.user_metadata);
-      }
-    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to continue right now.'); }
-    finally { setBusy(false); }
-  };
+ const renderPost=({item}:{item:Post})=><View style={styles.post}>
+  <View style={styles.postHead}><View style={styles.avatar}>{item.author?.avatar_url?<Image source={{uri:item.author.avatar_url}} style={styles.avatarImage}/>:<Text style={styles.avatarText}>{initials(item.author?.display_name||'F')}</Text>}</View><View style={{flex:1}}><Text style={styles.postName}>{item.author?.display_name||'FaceApp member'} {item.author?.is_verified?'✓':''}</Text><Text style={styles.username}>@{item.author?.username||'member'} · {new Date(item.created_at).toLocaleDateString()}</Text></View>{item.author_id===session?.user.id&&<TouchableOpacity onPress={()=>deletePost(item)}><Text style={styles.delete}>Delete</Text></TouchableOpacity>}</View>
+  {!!item.body&&<Text style={styles.postBody}>{item.body}</Text>}
+  {item.media_url&&<Image source={{uri:item.media_url}} style={styles.postMedia} resizeMode="cover"/>}
+  <View style={styles.postActions}><TouchableOpacity onPress={()=>toggleLike(item)}><Text style={[styles.action, item.reactions?.some(x=>x.user_id===session?.user.id)&&styles.actionActive]}>♥ {item.reactions?.length||0}</Text></TouchableOpacity><TouchableOpacity onPress={()=>openComments(item)}><Text style={styles.action}>Comment</Text></TouchableOpacity><TouchableOpacity onPress={()=>setError('Reposting is available to viewers in the web app; native repost is being added.') }><Text style={styles.action}>Share</Text></TouchableOpacity></View>
+ </View>;
 
-  const saveProfile = async () => {
-    if (!session) return;
-    const cleanName = fullName.trim();
-    const cleanUsername = username.trim().replace(/^@/, '').toLowerCase();
-    if (cleanName.length < 2) { setError('Enter your name.'); return; }
-    if (!/^[a-z0-9_]{3,24}$/.test(cleanUsername)) { setError('Username must be 3–24 letters, numbers or underscores.'); return; }
-    setBusy(true); setError('');
-    try {
-      const { data, error: updateError } = await supabase.from('profiles').update({ display_name: cleanName, username: cleanUsername }).eq('id', session.user.id).select('id,username,display_name,avatar_url,is_verified').single();
-      if (updateError) throw updateError;
-      const authUpdate = await supabase.auth.updateUser({ data: { display_name: cleanName, username: cleanUsername, faceapp_profile_setup_complete: true } });
-      if (authUpdate.error) throw authUpdate.error;
-      setProfile(data as Profile); setProfileSetup(false);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Could not save your profile.'); }
-    finally { setBusy(false); }
-  };
+ if(!ready)return <View style={styles.center}><ActivityIndicator size="large" color="#1877F2"/></View>;
+ if(!session)return <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content"/><KeyboardAvoidingView style={styles.form} behavior={Platform.OS==='ios'?'padding':undefined}><Text style={styles.brand}>FACEAPP</Text><Text style={styles.heading}>{creating?'Create your account':'Sign in'}</Text>{creating&&<><TextInput value={fullName} onChangeText={setFullName} placeholder="Full name" style={styles.input}/><TextInput value={username} onChangeText={setUsername} placeholder="Choose a username" autoCapitalize="none" style={styles.input}/></>}<TextInput value={email} onChangeText={setEmail} placeholder="Email" autoCapitalize="none" keyboardType="email-address" style={styles.input}/><TextInput value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry style={styles.input}/>{!!error&&<Text style={styles.error}>{error}</Text>}<TouchableOpacity disabled={busy} style={styles.primary} onPress={authenticate}>{busy?<ActivityIndicator color="#fff"/>:<Text style={styles.primaryText}>{creating?'Create account':'Sign in'}</Text>}</TouchableOpacity><TouchableOpacity style={styles.secondary} onPress={()=>{setCreating(!creating);setError('');}}><Text style={styles.secondaryText}>{creating?'I already have an account':'Create account'}</Text></TouchableOpacity></KeyboardAvoidingView></SafeAreaView>;
+ if(profileSetup||!profile)return <SafeAreaView style={styles.safe}><View style={styles.form}><Text style={styles.brand}>FACEAPP</Text><Text style={styles.heading}>Complete your profile</Text><TextInput value={fullName} onChangeText={setFullName} placeholder="Your name" style={styles.input}/><TextInput value={username} onChangeText={setUsername} placeholder="Choose a username" style={styles.input}/>{!!error&&<Text style={styles.error}>{error}</Text>}<TouchableOpacity style={styles.primary} onPress={saveProfile}><Text style={styles.primaryText}>Continue</Text></TouchableOpacity></View></SafeAreaView>;
 
-  const refresh = async () => {
-    setRefreshing(true); setError('');
-    try { await loadFeed(); } catch (e) { setError(e instanceof Error ? e.message : 'Could not refresh posts.'); }
-    finally { setRefreshing(false); }
-  };
-
-  const publish = async () => {
-    if (!session || !draft.trim()) return;
-    setBusy(true); setError('');
-    try {
-      const { error: postError } = await supabase.from('posts').insert({ author_id: session.user.id, body: draft.trim(), audience: 'public' });
-      if (postError) throw postError;
-      setDraft('');
-      await loadFeed();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Could not publish your post.'); }
-    finally { setBusy(false); }
-  };
-
-  if (!ready) return <View style={styles.center}><ActivityIndicator size="large" color="#1877F2" /></View>;
-
-  if (!session) return (
-    <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-      <KeyboardAvoidingView style={styles.form} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Text style={styles.brand}>FACEAPP</Text>
-        <Text style={styles.heading}>{creating ? 'Create your account' : 'Sign in'}</Text>
-        <Text style={styles.muted}>{creating ? 'Join FaceApp' : 'Sign in to your FaceApp account'}</Text>
-        {creating && <>
-          <TextInput value={fullName} onChangeText={setFullName} placeholder="Full name" placeholderTextColor="#8A8A8A" style={styles.input} />
-          <TextInput value={username} onChangeText={setUsername} placeholder="Choose a username" placeholderTextColor="#8A8A8A" autoCapitalize="none" style={styles.input} />
-        </>}
-        <TextInput value={email} onChangeText={setEmail} placeholder="Email" placeholderTextColor="#8A8A8A" autoCapitalize="none" keyboardType="email-address" style={styles.input} />
-        <TextInput value={password} onChangeText={setPassword} placeholder="Password" placeholderTextColor="#8A8A8A" secureTextEntry style={styles.input} />
-        {!!error && <Text style={styles.error}>{error}</Text>}
-        <TouchableOpacity disabled={busy} style={styles.primary} onPress={authenticate}>{busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryText}>{creating ? 'Create account' : 'Sign in'}</Text>}</TouchableOpacity>
-        <TouchableOpacity style={styles.secondary} onPress={() => { setCreating(!creating); setError(''); }}><Text style={styles.secondaryText}>{creating ? 'I already have an account' : 'Create account'}</Text></TouchableOpacity>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
-  );
-
-  if (profileSetup || !profile) return (
-    <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-      <View style={styles.form}><Text style={styles.brand}>FACEAPP</Text><Text style={styles.heading}>Complete your profile</Text>
-        <TextInput value={fullName || profile?.display_name || ''} onChangeText={setFullName} placeholder="Your name" placeholderTextColor="#8A8A8A" style={styles.input} />
-        <TextInput value={username || profile?.username || ''} onChangeText={setUsername} placeholder="Choose a username" placeholderTextColor="#8A8A8A" autoCapitalize="none" style={styles.input} />
-        {!!error && <Text style={styles.error}>{error}</Text>}
-        <TouchableOpacity style={styles.primary} disabled={busy} onPress={saveProfile}>{busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryText}>Continue</Text>}</TouchableOpacity>
-      </View>
-    </SafeAreaView>
-  );
-
-  return (
-    <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => setTab('Home')}><Text style={styles.brandSmall}>FACEAPP</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => setTab('Messages')}><Text style={styles.headerAction}>Messages</Text></TouchableOpacity>
-      </View>
-      {tab === 'Home' ? <FlatList
-        data={posts} keyExtractor={item => item.id}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#1877F2" />}
-        ListHeaderComponent={<View style={styles.composer}>
-          <Text style={styles.sectionTitle}>Home</Text>
-          <TextInput value={draft} onChangeText={setDraft} placeholder="What's on your mind?" placeholderTextColor="#8A8A8A" multiline style={styles.composerInput} />
-          <TouchableOpacity disabled={busy || !draft.trim()} style={[styles.primary, styles.publish]} onPress={publish}>{busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryText}>Post</Text>}</TouchableOpacity>
-          {!!error && <Text style={styles.error}>{error}</Text>}
-        </View>}
-        ListEmptyComponent={<Text style={styles.empty}>No posts to show yet.</Text>}
-        renderItem={({ item }) => <View style={styles.post}>
-          <Text style={styles.postName}>{item.author?.display_name || 'FaceApp member'} {item.author?.is_verified ? '✓' : ''}</Text>
-          {!!item.author?.username && <Text style={styles.username}>@{item.author.username}</Text>}
-          {!!item.body && <Text style={styles.postBody}>{item.body}</Text>}
-          <Text style={styles.postMeta}>{new Date(item.created_at).toLocaleString()}</Text>
-        </View>}
-      /> : <View style={styles.placeholder}>
-        <Text style={styles.sectionTitle}>{tab}</Text>
-        <Text style={styles.muted}>{tab === 'Messages' ? 'Native messaging is the next module being built.' : tab === 'Menu' ? 'Your account and app controls.' : 'This native section is not connected yet.'}</Text>
-      </View>}
-      <View style={styles.nav}>{[...tabs, 'Messages' as const].map(item => <TouchableOpacity key={item} onPress={() => setTab(item as Tab)} style={styles.navItem}><Text style={[styles.navText, tab === item && styles.navActive]}>{item === 'Messages' ? 'DMs' : item}</Text></TouchableOpacity>)}</View>
-    </SafeAreaView>
-  );
+ return <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" backgroundColor="#fff"/>
+  <View style={styles.header}><TouchableOpacity onPress={()=>{setTab('Home');setActiveConversation(null);}}><Text style={styles.brandSmall}>FACEAPP</Text></TouchableOpacity><TouchableOpacity onPress={()=>{setTab('Messages');setActiveConversation(null);}}><Text style={styles.headerAction}>Messages</Text></TouchableOpacity></View>
+  {tab==='Home'&&<FlatList data={posts} keyExtractor={x=>x.id} renderItem={renderPost} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh}/>} ListHeaderComponent={<View>
+    <View style={styles.storyStrip}><TouchableOpacity style={styles.storyAdd} onPress={()=>chooseMedia('story')}><Text style={styles.storyPlus}>＋</Text><Text style={styles.storyLabel}>Your story</Text></TouchableOpacity>{stories.map(s=><TouchableOpacity key={s.id} style={styles.storyItem} onPress={()=>{setStoryIndex(stories.findIndex(x=>x.id===s.id));setStoryOpen(true);supabase.from('story_views').upsert({story_id:s.id,viewer_id:session.user.id});}}><View style={styles.storyRing}>{s.author?.avatar_url?<Image source={{uri:s.author.avatar_url}} style={styles.storyAvatar}/>:<Text style={styles.avatarText}>{initials(s.author?.display_name||'F')}</Text>}</View><Text style={styles.storyLabel} numberOfLines={1}>{s.author?.display_name||'Member'}</Text></TouchableOpacity>)}</View>
+    <View style={styles.composer}><TextInput value={draft} onChangeText={setDraft} placeholder="What's on your mind?" multiline style={styles.composerInput}/><View style={styles.composeRow}><TouchableOpacity onPress={()=>chooseMedia('post')}><Text style={styles.action}>＋ Photo / video</Text></TouchableOpacity><TouchableOpacity onPress={()=>setAudience(audience==='public'?'friends':audience==='friends'?'only_me':'public')}><Text style={styles.action}>{audience==='public'?'Public':audience==='friends'?'Friends':'Only me'} ▾</Text></TouchableOpacity><TouchableOpacity disabled={busy||!draft.trim()} style={styles.smallPrimary} onPress={publishText}><Text style={styles.primaryText}>Post</Text></TouchableOpacity></View></View>
+   </View>} ListEmptyComponent={<Text style={styles.empty}>No posts to show yet.</Text>}/>}
+  {tab==='Reels'&&<FlatList data={posts} keyExtractor={x=>x.id} renderItem={renderPost} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh}/>} ListEmptyComponent={<Text style={styles.empty}>No reels available yet.</Text>}/>}
+  {tab==='Friends'&&<ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh}/>} keyboardShouldPersistTaps="handled"><View style={styles.screenPad}><Text style={styles.sectionTitle}>Find friends</Text><View style={styles.searchRow}><TextInput value={search} onChangeText={setSearch} placeholder="Search name or username" style={[styles.input,{flex:1,marginBottom:0}]}/><TouchableOpacity style={styles.smallPrimary} onPress={searchPeople}><Text style={styles.primaryText}>Search</Text></TouchableOpacity></View>{people.map(p=><View key={p.id} style={styles.personRow}><View style={styles.avatar}>{p.avatar_url?<Image source={{uri:p.avatar_url}} style={styles.avatarImage}/>:<Text style={styles.avatarText}>{initials(p.display_name)}</Text>}</View><View style={{flex:1}}><Text style={styles.postName}>{p.display_name}</Text><Text style={styles.username}>@{p.username}</Text></View><TouchableOpacity onPress={()=>startChat(p)}><Text style={styles.action}>Message</Text></TouchableOpacity><TouchableOpacity onPress={()=>sendRequest(p.id)}><Text style={styles.action}>Add</Text></TouchableOpacity></View>)}<Text style={styles.sectionTitle}>Friend requests</Text>{requests.filter(r=>r.status==='pending').map(r=>{const incoming=r.receiver_id===session.user.id;const p=incoming?r.sender:r.receiver;return <View key={r.id} style={styles.personRow}><View style={{flex:1}}><Text style={styles.postName}>{p?.display_name||'FaceApp member'}</Text><Text style={styles.username}>{incoming?'Wants to be your friend':'Request sent'}</Text></View>{incoming?<><TouchableOpacity onPress={()=>updateRequest(r.id,'accepted')}><Text style={styles.actionActive}>Accept</Text></TouchableOpacity><TouchableOpacity onPress={()=>updateRequest(r.id,'declined')}><Text style={styles.delete}>Decline</Text></TouchableOpacity></>:<TouchableOpacity onPress={()=>updateRequest(r.id,'cancelled')}><Text style={styles.action}>Cancel</Text></TouchableOpacity>}</View>})}</View></ScrollView>}
+  {tab==='Notifications'&&<FlatList data={notifications} keyExtractor={x=>x.id} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh}/>} onScrollBeginDrag={markNotificationsRead} renderItem={({item})=><View style={styles.notice}><Text style={styles.postName}>{item.actor?.display_name||'FaceApp'} {item.body||item.kind}</Text><Text style={styles.username}>{new Date(item.created_at).toLocaleString()}</Text>{!item.read_at&&<View style={styles.unread}/>}</View>} ListEmptyComponent={<Text style={styles.empty}>You're all caught up.</Text>}/>}
+  {tab==='Messages'&&(activeConversation?<View style={{flex:1}}><View style={styles.chatHead}><TouchableOpacity onPress={()=>setActiveConversation(null)}><Text style={styles.action}>‹ Messages</Text></TouchableOpacity><Text style={styles.postName}>{activeConversation.member?.display_name||activeConversation.title||'Conversation'}</Text></View><FlatList style={{flex:1}} data={messages} keyExtractor={x=>x.id} renderItem={({item})=><View style={[styles.bubble,item.sender_id===session.user.id?styles.myBubble:styles.theirBubble]}><Text style={item.sender_id===session.user.id?styles.myBubbleText:styles.bubbleText}>{item.body}</Text></View>}/><View style={styles.messageComposer}><TextInput value={messageDraft} onChangeText={setMessageDraft} placeholder="Message..." style={[styles.input,{flex:1,marginBottom:0}]}/><TouchableOpacity style={styles.smallPrimary} onPress={sendMessage}><Text style={styles.primaryText}>Send</Text></TouchableOpacity></View></View>:<FlatList data={conversations} keyExtractor={x=>x.id} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh}/>} renderItem={({item})=><TouchableOpacity style={styles.personRow} onPress={()=>loadChat(item)}><View style={styles.avatar}>{item.member?.avatar_url?<Image source={{uri:item.member.avatar_url}} style={styles.avatarImage}/>:<Text style={styles.avatarText}>{initials(item.member?.display_name||item.title||'F')}</Text>}</View><View style={{flex:1}}><Text style={styles.postName}>{item.member?.display_name||item.title||'Group chat'}</Text><Text style={styles.username}>{item.lastMessage}</Text></View></TouchableOpacity>} ListEmptyComponent={<Text style={styles.empty}>Your messages will appear here. Find a friend to start chatting.</Text>}/>)}
+  {tab==='Menu'&&<View style={styles.screenPad}><Text style={styles.sectionTitle}>Menu</Text><View style={styles.personRow}><View style={styles.avatar}><Text style={styles.avatarText}>{initials(profile.display_name)}</Text></View><View><Text style={styles.postName}>{profile.display_name}</Text><Text style={styles.username}>@{profile.username}</Text></View></View><TouchableOpacity style={styles.menuRow} onPress={()=>setError('Account settings are being connected to the native app.')}><Text style={styles.action}>Settings</Text></TouchableOpacity><TouchableOpacity style={styles.menuRow} onPress={()=>setError('Account Center is being connected to the native app.')}><Text style={styles.action}>Account Center</Text></TouchableOpacity><TouchableOpacity style={styles.menuRow} onPress={signOut}><Text style={styles.delete}>Log out</Text></TouchableOpacity></View>}
+  {!!error&&<TouchableOpacity onPress={()=>setError('')} style={styles.errorBar}><Text style={styles.error}>{error}  ×</Text></TouchableOpacity>}
+  {!storyOpen&&tab!=='Messages'&&<View style={styles.nav}>{tabs.map(t=><TouchableOpacity key={t} onPress={()=>{setTab(t);setActiveConversation(null);}} style={styles.navItem}><Text style={[styles.navText,tab===t&&styles.navActive]}>{t}</Text></TouchableOpacity>)}</View>}
+  {storyOpen&&stories[storyIndex]&&<View style={styles.storyViewer}><View style={styles.progressTrack}><View style={styles.progressFill}/></View><View style={styles.storyViewerHead}><Text style={styles.storyViewerName}>{stories[storyIndex].author?.display_name}</Text><TouchableOpacity onPress={()=>setStoryOpen(false)}><Text style={styles.storyViewerName}>Close ×</Text></TouchableOpacity></View><Image source={{uri:stories[storyIndex].media_url}} style={styles.storyFull} resizeMode="contain"/><View style={styles.storyViewerFoot}><TouchableOpacity onPress={()=>setStoryIndex(i=>i>0?i-1:0)}><Text style={styles.storyViewerName}>‹ Previous</Text></TouchableOpacity><TouchableOpacity onPress={()=>setStoryIndex(i=>i<stories.length-1?i+1:(setStoryOpen(false),i))}><Text style={styles.storyViewerName}>Next ›</Text></TouchableOpacity></View></View>}
+  {commentPost&&<View style={styles.commentOverlay}><View style={styles.commentSheet}><View style={styles.commentTop}><Text style={styles.sectionTitle}>Comments</Text><TouchableOpacity onPress={()=>setCommentPost(null)}><Text style={styles.action}>Close ×</Text></TouchableOpacity></View><ScrollView style={{maxHeight:300}}>{commentRows.map(c=><View key={c.id} style={styles.commentRow}><Text style={styles.postName}>{c.author?.display_name||'Member'}</Text><Text style={styles.postBody}>{c.body}</Text></View>)}</ScrollView><View style={styles.messageComposer}><TextInput value={commentDraft} onChangeText={setCommentDraft} placeholder="Write a comment..." style={[styles.input,{flex:1,marginBottom:0}]}/><TouchableOpacity style={styles.smallPrimary} onPress={sendComment}><Text style={styles.primaryText}>Send</Text></TouchableOpacity></View></View></View>}
+ </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#FFFFFF' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
-  form: { flex: 1, justifyContent: 'center', paddingHorizontal: 26, backgroundColor: '#FFFFFF' },
-  brand: { color: '#111111', fontSize: 31, fontWeight: '900', letterSpacing: -1, marginBottom: 28 },
-  brandSmall: { color: '#111111', fontSize: 22, fontWeight: '900', letterSpacing: -0.7 },
-  heading: { color: '#111111', fontSize: 25, fontWeight: '800', marginBottom: 8 },
-  sectionTitle: { color: '#111111', fontSize: 23, fontWeight: '800', marginBottom: 14 },
-  muted: { color: '#777777', fontSize: 14, marginBottom: 22, lineHeight: 20 },
-  input: { minHeight: 52, borderWidth: 1, borderColor: '#E3E6EB', borderRadius: 13, paddingHorizontal: 15, marginBottom: 13, color: '#111111', fontSize: 16 },
-  primary: { minHeight: 50, borderRadius: 13, backgroundColor: '#1877F2', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
-  primaryText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
-  secondary: { minHeight: 49, borderRadius: 13, borderWidth: 1, borderColor: '#DDE2E8', alignItems: 'center', justifyContent: 'center', marginTop: 12 },
-  secondaryText: { color: '#111111', fontSize: 15, fontWeight: '700' },
-  error: { color: '#C62828', marginTop: 10, marginBottom: 10, fontSize: 13 },
-  header: { height: 58, paddingHorizontal: 18, borderBottomWidth: 1, borderBottomColor: '#ECEFF3', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerAction: { color: '#1877F2', fontWeight: '700', fontSize: 15 },
-  composer: { padding: 16, borderBottomWidth: 1, borderBottomColor: '#ECEFF3' },
-  composerInput: { minHeight: 84, borderWidth: 1, borderColor: '#E3E6EB', borderRadius: 14, padding: 13, textAlignVertical: 'top', fontSize: 15, color: '#111111' },
-  publish: { marginTop: 10 },
-  post: { padding: 17, borderBottomWidth: 1, borderBottomColor: '#ECEFF3' },
-  postName: { color: '#111111', fontSize: 16, fontWeight: '800' },
-  username: { color: '#777777', fontSize: 12, marginTop: 2 },
-  postBody: { color: '#20242A', fontSize: 16, lineHeight: 23, marginTop: 12 },
-  postMeta: { color: '#9299A3', fontSize: 11, marginTop: 12 },
-  empty: { textAlign: 'center', color: '#777777', padding: 28 },
-  placeholder: { flex: 1, padding: 20, justifyContent: 'center' },
-  nav: { minHeight: 62, borderTopWidth: 1, borderTopColor: '#E7EAF0', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingHorizontal: 4 },
-  navItem: { flex: 1, alignItems: 'center', paddingVertical: 12 },
-  navText: { fontSize: 10, color: '#707782', fontWeight: '600' },
-  navActive: { color: '#1877F2', fontWeight: '900' },
+const styles=StyleSheet.create({
+ safe:{flex:1,backgroundColor:'#fff'},center:{flex:1,justifyContent:'center',alignItems:'center',backgroundColor:'#fff'},form:{flex:1,justifyContent:'center',padding:26},brand:{fontSize:32,fontWeight:'900',letterSpacing:-1,color:'#111',marginBottom:25},brandSmall:{fontSize:22,fontWeight:'900',color:'#111',letterSpacing:-.7},heading:{fontSize:25,fontWeight:'800',color:'#111',marginBottom:15},sectionTitle:{fontSize:22,fontWeight:'800',color:'#111',marginBottom:14},input:{minHeight:48,borderWidth:1,borderColor:'#e2e6ec',borderRadius:12,paddingHorizontal:13,marginBottom:12,color:'#111',fontSize:15},primary:{minHeight:49,backgroundColor:'#1877f2',borderRadius:12,alignItems:'center',justifyContent:'center',paddingHorizontal:16},primaryText:{color:'#fff',fontWeight:'800'},secondary:{minHeight:48,borderWidth:1,borderColor:'#ddd',borderRadius:12,alignItems:'center',justifyContent:'center',marginTop:12},secondaryText:{color:'#111',fontWeight:'700'},error:{color:'#b42318',fontSize:13},errorBar:{paddingHorizontal:15,paddingVertical:8,backgroundColor:'#fff1f0'},header:{height:58,paddingHorizontal:18,borderBottomWidth:1,borderBottomColor:'#edf0f4',flexDirection:'row',alignItems:'center',justifyContent:'space-between'},headerAction:{color:'#1877f2',fontWeight:'800'},nav:{height:60,borderTopWidth:1,borderTopColor:'#e8ebef',flexDirection:'row',alignItems:'center',justifyContent:'space-around'},navItem:{flex:1,alignItems:'center',paddingVertical:15},navText:{fontSize:10,color:'#717985',fontWeight:'700'},navActive:{color:'#1877f2',fontWeight:'900'},storyStrip:{height:112,flexDirection:'row',alignItems:'center',paddingHorizontal:12,borderBottomWidth:1,borderBottomColor:'#edf0f4'},storyAdd:{width:68,alignItems:'center'},storyPlus:{fontSize:29,color:'#1877f2'},storyLabel:{fontSize:10,color:'#454b54',marginTop:5,maxWidth:65},storyItem:{width:72,alignItems:'center'},storyRing:{width:57,height:57,borderRadius:29,borderWidth:2,borderColor:'#1877f2',alignItems:'center',justifyContent:'center',overflow:'hidden'},storyAvatar:{width:51,height:51,borderRadius:26},composer:{padding:15,borderBottomWidth:7,borderBottomColor:'#f5f6f8'},composerInput:{minHeight:68,textAlignVertical:'top',fontSize:15,color:'#111'},composeRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:9},smallPrimary:{backgroundColor:'#1877f2',paddingHorizontal:17,paddingVertical:11,borderRadius:10},post:{padding:15,borderBottomWidth:7,borderBottomColor:'#f4f5f7'},postHead:{flexDirection:'row',alignItems:'center',gap:10},avatar:{width:40,height:40,borderRadius:22,backgroundColor:'#e9f1ff',alignItems:'center',justifyContent:'center',overflow:'hidden'},avatarImage:{width:40,height:40,borderRadius:22},avatarText:{color:'#1769d2',fontWeight:'900'},postName:{fontSize:14,fontWeight:'800',color:'#111'},username:{fontSize:11,color:'#7c838d',marginTop:2},delete:{fontSize:12,color:'#c62828',fontWeight:'700'},postBody:{fontSize:15,color:'#20242a',lineHeight:22,marginTop:13},postMedia:{width:'100%',height:300,borderRadius:12,marginTop:12,backgroundColor:'#f1f2f4'},postActions:{flexDirection:'row',justifyContent:'space-around',paddingTop:14},action:{fontSize:13,color:'#515b68',fontWeight:'700'},actionActive:{fontSize:13,color:'#1877f2',fontWeight:'900'},empty:{textAlign:'center',padding:30,color:'#777'},screenPad:{padding:16},searchRow:{flexDirection:'row',gap:8,alignItems:'center',marginBottom:18},personRow:{flexDirection:'row',alignItems:'center',gap:11,paddingVertical:13,borderBottomWidth:1,borderBottomColor:'#edf0f4'},notice:{padding:16,borderBottomWidth:1,borderBottomColor:'#edf0f4'},unread:{position:'absolute',right:15,top:22,width:8,height:8,borderRadius:4,backgroundColor:'#1877f2'},menuRow:{paddingVertical:18,borderBottomWidth:1,borderBottomColor:'#edf0f4'},chatHead:{height:55,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:15,borderBottomWidth:1,borderBottomColor:'#edf0f4'},bubble:{maxWidth:'82%',padding:12,borderRadius:16,marginHorizontal:12,marginVertical:5},myBubble:{alignSelf:'flex-end',backgroundColor:'#1877f2'},theirBubble:{alignSelf:'flex-start',backgroundColor:'#f0f2f5'},myBubbleText:{color:'#fff',fontSize:14},bubbleText:{color:'#111',fontSize:14},messageComposer:{flexDirection:'row',alignItems:'center',gap:8,padding:10,borderTopWidth:1,borderTopColor:'#edf0f4'},commentOverlay:{position:'absolute',left:0,right:0,top:58,bottom:0,backgroundColor:'rgba(0,0,0,.35)',justifyContent:'flex-end'},commentSheet:{backgroundColor:'#fff',borderTopLeftRadius:20,borderTopRightRadius:20,padding:16},commentTop:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},commentRow:{paddingVertical:9,borderBottomWidth:1,borderBottomColor:'#eee'},storyViewer:{position:'absolute',left:0,right:0,top:0,bottom:0,backgroundColor:'#080808',paddingTop:12,paddingBottom:24},progressTrack:{height:3,backgroundColor:'#555',marginHorizontal:12},progressFill:{height:3,width:'55%',backgroundColor:'#fff'},storyViewerHead:{flexDirection:'row',justifyContent:'space-between',padding:18},storyViewerName:{color:'#fff',fontWeight:'700'},storyFull:{flex:1,width:'100%'},storyViewerFoot:{flexDirection:'row',justifyContent:'space-between',padding:18}
 });
