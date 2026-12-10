@@ -11,7 +11,7 @@ import WebView, { WebViewNavigation } from 'react-native-webview';
 
 // The Android app loads the same production FACEAPP web app so both
 // platforms share the same UI, features, account state, and live updates.
-const FACEAPP_URL = 'https://faceapp.social';
+const FACEAPP_URL = 'https://faceapp-git-main-face-app1.vercel.app';
 
 export default function App() {
   const webView = useRef<WebView>(null);
