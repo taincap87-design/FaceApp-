@@ -188,7 +188,7 @@ export default function App() {
         </View>}
       /> : <View style={styles.placeholder}>
         <Text style={styles.sectionTitle}>{tab}</Text>
-        <Text style={styles.muted}>{tab === 'Messages' ? 'Native messaging is the next module being built.' : 'This native section is not connected yet.'}</Text>
+        <Text style={styles.muted}>{tab === 'Messages' ? 'Native messaging is the next module being built.' : tab === 'Menu' ? 'Your account and app controls.' : 'This native section is not connected yet.'}</Text>
       </View>}
       <View style={styles.nav}>{[...tabs, 'Messages' as const].map(item => <TouchableOpacity key={item} onPress={() => setTab(item as Tab)} style={styles.navItem}><Text style={[styles.navText, tab === item && styles.navActive]}>{item === 'Messages' ? 'DMs' : item}</Text></TouchableOpacity>)}</View>
     </SafeAreaView>
