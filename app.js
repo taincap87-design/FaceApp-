@@ -230,7 +230,16 @@ async function loadProfile(){
 async function loadSection(){
  document.querySelector('.layout')?.classList.remove('dm-fullscreen-layout');
  const v=$('#view');if(!v)return;
- const page=section;v.innerHTML='<div class="empty" role="status">Loading FACEAPP…</div>';
+ const page=section;
+ v.innerHTML='<div class="empty" id="faceapp-section-loading" role="status">Loading FACEAPP…</div>';
+ // Never leave the app on an endless loading screen if a network request or
+ // section renderer stops responding. The retry starts the current section again.
+ const loadingWatchdog=setTimeout(()=>{
+  const loading=$('#faceapp-section-loading');
+  if(!loading||!v.isConnected||section!==page)return;
+  loading.innerHTML='<p>FACEAPP is taking longer than expected to load.</p><button type="button" class="primary" id="faceapp-section-retry">Try again</button>';
+  $('#faceapp-section-retry')?.addEventListener('click',()=>loadSection());
+ },18000);
  try{
   if(page==='Profile')return await openMemberProfile(user.id,true);
   if(page==='Home')return await home(v);
@@ -255,6 +264,8 @@ async function loadSection(){
   if(!v.isConnected)return;
   v.innerHTML='<section class="panel" role="alert" style="max-width:620px;margin:20px auto;padding:24px;text-align:center"><div class="brand" style="font-size:18px;letter-spacing:2px">FACEAPP</div><h2 style="margin:14px 0 8px">We couldn’t load '+esc(page)+'</h2><p class="muted" style="line-height:1.6">Your account is still signed in. Check your connection and try again.</p><p class="hint" style="overflow-wrap:anywhere">'+esc(error?.message||'Temporary loading error')+'</p><button type="button" class="primary" id="reloadFaceAppSection">Try again</button></section>';
   $('#reloadFaceAppSection')?.addEventListener('click',()=>loadSection());
+ }finally{
+  clearTimeout(loadingWatchdog);
  }
 }
 function fileInput(id,accept,multiple=false){return `<input class="hidden" type="file" id="${id}" accept="${accept}" ${multiple?'multiple':''}>`}
