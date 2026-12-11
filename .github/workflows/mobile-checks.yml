@@ -14,7 +14,7 @@ on:
 
 jobs:
   mobile-checks:
-    name: Expo diagnostics and TypeScript
+    name: Expo diagnostics, bundle, and TypeScript
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -30,5 +30,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Check Expo project configuration
         run: npx expo-doctor
+      - name: Export Android JavaScript bundle
+        run: npx expo export --platform android --output-dir /tmp/faceapp-android-export
       - name: Type-check native app
         run: npm run typecheck
