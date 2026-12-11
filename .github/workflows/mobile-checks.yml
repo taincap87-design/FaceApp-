@@ -1,0 +1,34 @@
+name: FaceApp mobile checks
+
+on:
+  push:
+    branches:
+      - fix/native-expo-loading
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-checks.yml"
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-checks.yml"
+
+jobs:
+  mobile-checks:
+    name: Expo diagnostics and TypeScript
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install mobile dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check Expo project configuration
+        run: npx expo-doctor
+      - name: Type-check native app
+        run: npm run typecheck
