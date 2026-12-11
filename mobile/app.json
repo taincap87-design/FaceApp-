@@ -18,7 +18,9 @@
         "monochromeImage": "./assets/faceapp-icon.png"
       }
     },
-    "plugins": [],
+    "plugins": [
+      "@dahab-tech/react-native-media-editor"
+    ],
     "icon": "./assets/faceapp-icon.png",
     "owner": "captain100",
     "extra": {
