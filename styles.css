@@ -2195,3 +2195,136 @@ html[data-theme="dark"] .authcard .profile-actions button,html[data-theme="dark"
 }
 html[data-theme="dark"] .authcard .field{background:rgba(5,15,28,.22)!important;border-color:rgba(255,255,255,.25)!important}
 @media(max-width:480px){.authcard>.brand{margin-bottom:22px!important}.authcard .profile-actions{gap:12px!important}}
+
+
+/* FACEAPP APP-WIDE TRANSPARENT GLASS — remove backing sheets, keep content readable. */
+:root{
+  --fa-glass:rgba(255,255,255,.24);
+  --fa-glass-strong:rgba(255,255,255,.32);
+  --fa-glass-edge:rgba(255,255,255,.58);
+  --fa-glass-shadow:0 12px 34px rgba(20,48,82,.075),inset 0 1px 0 rgba(255,255,255,.56);
+}
+html,body,.shell{background-color:transparent!important}
+body{
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(24,119,242,.14),transparent 40%),
+    radial-gradient(ellipse at 88% 24%,rgba(95,163,244,.12),transparent 38%),
+    linear-gradient(145deg,#edf5ff,#f8fbff 54%,#eaf3ff)!important;
+  background-attachment:fixed!important;
+}
+/* Navigation bars no longer sit on opaque sheets. */
+.top,.mobile-nav{
+  background:rgba(255,255,255,.16)!important;
+  border:1px solid rgba(255,255,255,.38)!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:blur(30px) saturate(1.7)!important;
+  backdrop-filter:blur(30px) saturate(1.7)!important;
+}
+.topnav,.topright{gap:12px!important}
+.topnav button,.mobile-nav button{
+  margin:3px!important;
+  border:1px solid rgba(255,255,255,.58)!important;
+  border-radius:17px!important;
+  background:rgba(255,255,255,.22)!important;
+  box-shadow:0 5px 16px rgba(25,60,105,.055),inset 0 1px 0 rgba(255,255,255,.68)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.55)!important;
+  backdrop-filter:blur(22px) saturate(1.55)!important;
+}
+.topnav button.active,.mobile-nav button.active{
+  background:rgba(67,145,239,.22)!important;
+  border-color:rgba(255,255,255,.78)!important;
+  box-shadow:0 7px 18px rgba(24,119,242,.10),inset 0 1px 0 rgba(255,255,255,.82)!important;
+}
+/* Main section containers are translucent, not solid white slabs. Keep posts/cards distinct. */
+.panel,.post,.composer,.profile-card,.story-card,.settings-card,.notification-card,.friend-card,.reel-card,
+.home-stories,.dm-conversation-list,.dm-screen,.story-create-panel,.market-card,.poll-card{
+  background:rgba(255,255,255,.27)!important;
+  border:1px solid rgba(255,255,255,.62)!important;
+  box-shadow:0 10px 28px rgba(23,52,88,.065),inset 0 1px 0 rgba(255,255,255,.62)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.55)!important;
+  backdrop-filter:blur(26px) saturate(1.55)!important;
+}
+/* Lists and section wrappers should not create a second sheet behind their own rows. */
+.notifications-list,.face-menu-list{
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.notification-row,.face-menu-row{
+  margin:8px 0!important;
+  border:1px solid rgba(255,255,255,.56)!important;
+  border-radius:17px!important;
+  background:rgba(255,255,255,.22)!important;
+  box-shadow:0 6px 18px rgba(25,55,90,.045),inset 0 1px 0 rgba(255,255,255,.56)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.5)!important;
+  backdrop-filter:blur(20px) saturate(1.5)!important;
+}
+.dm-conversation-list{
+  overflow:visible!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.conversation-row{
+  margin:7px 0!important;
+  border:1px solid rgba(255,255,255,.62)!important;
+  border-radius:18px!important;
+  background:rgba(255,255,255,.25)!important;
+  box-shadow:0 7px 20px rgba(25,55,90,.05),inset 0 1px 0 rgba(255,255,255,.62)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.5)!important;
+  backdrop-filter:blur(22px) saturate(1.5)!important;
+}
+.face-menu-tile,.settings-card,.notification-card{
+  background:rgba(255,255,255,.25)!important;
+  border-color:rgba(255,255,255,.62)!important;
+}
+.field,.select,.composehead textarea,.searchbox,.secondary,.theme-toggle{
+  background:rgba(255,255,255,.22)!important;
+  border-color:rgba(255,255,255,.62)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.4)!important;
+  backdrop-filter:blur(18px) saturate(1.4)!important;
+}
+html[data-theme="dark"] body{
+  background-image:radial-gradient(ellipse at 12% 8%,rgba(24,119,242,.22),transparent 40%),radial-gradient(ellipse at 88% 24%,rgba(61,113,177,.17),transparent 38%),linear-gradient(145deg,#081321,#101d2e 55%,#091523)!important;
+}
+html[data-theme="dark"] .top,html[data-theme="dark"] .mobile-nav{
+  background:rgba(9,18,31,.20)!important;
+  border-color:rgba(255,255,255,.16)!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] .topnav button,html[data-theme="dark"] .mobile-nav button{
+  background:rgba(255,255,255,.075)!important;
+  border-color:rgba(255,255,255,.20)!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+html[data-theme="dark"] .topnav button.active,html[data-theme="dark"] .mobile-nav button.active{
+  background:rgba(44,117,195,.30)!important;
+  border-color:rgba(151,199,247,.30)!important;
+}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .post,html[data-theme="dark"] .composer,
+html[data-theme="dark"] .profile-card,html[data-theme="dark"] .story-card,html[data-theme="dark"] .settings-card,
+html[data-theme="dark"] .notification-card,html[data-theme="dark"] .friend-card,html[data-theme="dark"] .reel-card,
+html[data-theme="dark"] .home-stories,html[data-theme="dark"] .dm-conversation-list,html[data-theme="dark"] .dm-screen,
+html[data-theme="dark"] .story-create-panel,html[data-theme="dark"] .market-card,html[data-theme="dark"] .poll-card,
+html[data-theme="dark"] .notification-row,html[data-theme="dark"] .face-menu-row,html[data-theme="dark"] .conversation-row{
+  background:rgba(15,28,45,.30)!important;
+  border-color:rgba(255,255,255,.18)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.10)!important;
+}
+html[data-theme="dark"] .notifications-list,html[data-theme="dark"] .face-menu-list{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html[data-theme="dark"] .field,html[data-theme="dark"] .select,html[data-theme="dark"] .composehead textarea,
+html[data-theme="dark"] .searchbox,html[data-theme="dark"] .secondary,html[data-theme="dark"] .theme-toggle{
+  background:rgba(8,17,29,.24)!important;border-color:rgba(255,255,255,.18)!important;
+}
+@media(max-width:760px){
+  .top{background:rgba(255,255,255,.12)!important;box-shadow:none!important}
+  .mobile-nav{gap:9px!important;background:rgba(255,255,255,.12)!important;box-shadow:none!important}
+  .mobile-nav button{margin:2px!important}
+  html[data-theme="dark"] .top,html[data-theme="dark"] .mobile-nav{background:rgba(8,17,29,.16)!important}
+}
