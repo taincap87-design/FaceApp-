@@ -2058,3 +2058,84 @@ html[data-theme="dark"] .header-message-button{
  .mobile-nav{padding-top:6px!important;padding-bottom:calc(7px + env(safe-area-inset-bottom))!important}
  .mobile-nav button{min-height:60px!important;border-radius:17px!important}
 }
+
+
+/* SIGN-IN SCREEN — give the first screen the same bold, thick FaceApp glass finish. */
+.authwrap{
+ position:relative!important;isolation:isolate;overflow:hidden!important;
+ min-height:100svh!important;padding:clamp(20px,5vw,42px)!important;
+ background:
+  radial-gradient(ellipse at 12% 12%,rgba(38,132,255,.25),transparent 34%),
+  radial-gradient(ellipse at 88% 82%,rgba(91,164,255,.22),transparent 35%),
+  linear-gradient(145deg,#eaf3ff 0%,#f8fbff 48%,#e6f0fc 100%)!important;
+}
+.authwrap::before,.authwrap::after{
+ content:"";position:absolute;z-index:-1;display:block;border-radius:50%;pointer-events:none;
+ border:1px solid rgba(255,255,255,.78);
+ background:linear-gradient(145deg,rgba(255,255,255,.44),rgba(177,211,250,.12));
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.72),0 22px 55px rgba(29,91,165,.08);
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.authwrap::before{width:min(58vw,390px);height:min(58vw,390px);top:-13%;right:-13%}
+.authwrap::after{width:min(46vw,300px);height:min(46vw,300px);bottom:-12%;left:-12%}
+.authcard{
+ position:relative!important;isolation:isolate;overflow:hidden!important;
+ width:min(100%,460px)!important;padding:clamp(25px,6vw,38px)!important;
+ border:2px solid rgba(255,255,255,.98)!important;border-radius:30px!important;
+ background:linear-gradient(150deg,rgba(255,255,255,.96),rgba(237,246,255,.86) 58%,rgba(218,235,255,.76))!important;
+ box-shadow:0 26px 66px rgba(18,57,105,.20),0 8px 20px rgba(18,57,105,.09),inset 0 2px 0 #fff,inset 0 -2px 0 rgba(101,151,211,.17)!important;
+ -webkit-backdrop-filter:blur(32px) saturate(1.8)!important;backdrop-filter:blur(32px) saturate(1.8)!important;
+}
+.authcard::before{
+ content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:8px;
+ background:linear-gradient(90deg,#0b65d8,#68b3ff,#0b65d8);
+ box-shadow:0 3px 14px rgba(24,119,242,.25);
+}
+.authcard>.brand{
+ min-height:46px!important;padding:8px 15px!important;margin-bottom:18px!important;
+ border:1.5px solid rgba(255,255,255,.98)!important;border-radius:16px!important;
+ background:linear-gradient(145deg,#fff,#dcecff)!important;
+ color:#10243e!important;font-size:19px!important;font-weight:950!important;letter-spacing:-.5px!important;
+ box-shadow:0 8px 18px rgba(26,67,116,.12),inset 0 2px 0 #fff!important;
+}
+.authcard h1{font-size:clamp(29px,7vw,34px)!important;font-weight:950!important;letter-spacing:-1.1px!important;color:#10243e!important}
+.authcard #authhint{font-size:13px!important;font-weight:600!important;margin-bottom:20px!important}
+.authcard .auth-label{font-size:12px!important;font-weight:850!important;color:#263d59!important;margin:12px 0 6px!important}
+.authcard .field{
+ min-height:52px!important;padding:13px 15px!important;border:1.5px solid rgba(255,255,255,.99)!important;
+ border-radius:17px!important;background:rgba(255,255,255,.86)!important;
+ box-shadow:inset 0 3px 7px rgba(27,62,105,.07),0 5px 12px rgba(27,62,105,.07)!important;
+}
+.authcard .field:focus{border-color:#4d9cff!important;box-shadow:0 0 0 4px rgba(24,119,242,.13),inset 0 2px 5px rgba(27,62,105,.05)!important}
+.authcard .profile-actions{gap:10px!important;margin:8px 0 17px!important}
+.authcard .profile-actions button,.authcard .secondary,.authcard .password-toggle{
+ min-height:47px!important;border:1.5px solid rgba(255,255,255,.98)!important;border-radius:16px!important;
+ background:linear-gradient(145deg,#fff,#e3efff)!important;color:#244363!important;font-weight:850!important;
+ box-shadow:0 7px 15px rgba(25,58,99,.10),inset 0 2px 0 #fff!important;
+}
+.authcard .primary{
+ min-height:53px!important;width:100%!important;margin-top:12px!important;border:1px solid #0e66d3!important;border-radius:17px!important;
+ background:linear-gradient(145deg,#409cff,#0861cf)!important;color:#fff!important;font-size:15px!important;font-weight:950!important;
+ box-shadow:0 11px 23px rgba(24,119,242,.27),inset 0 2px 0 rgba(255,255,255,.42)!important;
+}
+.authcard #googleSignIn{width:100%!important;margin-top:11px!important}
+.authcard .switch{font-weight:850!important;color:#0867d7!important}
+.authcard .muted{font-weight:550!important}
+html[data-theme="dark"] .authwrap{
+ background:radial-gradient(ellipse at 12% 12%,rgba(31,113,220,.26),transparent 36%),radial-gradient(ellipse at 88% 82%,rgba(37,93,158,.2),transparent 36%),linear-gradient(145deg,#070f1c,#101e31 58%,#091522)!important;
+}
+html[data-theme="dark"] .authcard{
+ border-color:rgba(255,255,255,.2)!important;
+ background:linear-gradient(150deg,rgba(39,59,84,.97),rgba(17,32,51,.96))!important;
+ box-shadow:0 26px 66px rgba(0,0,0,.42),inset 0 2px 0 rgba(255,255,255,.16),inset 0 -2px 0 rgba(0,0,0,.2)!important;
+}
+html[data-theme="dark"] .authcard h1,html[data-theme="dark"] .authcard .auth-label{color:#f0f6ff!important}
+html[data-theme="dark"] .authcard>.brand,html[data-theme="dark"] .authcard .profile-actions button,html[data-theme="dark"] .authcard .secondary,html[data-theme="dark"] .authcard .password-toggle{
+ color:#edf5ff!important;border-color:rgba(255,255,255,.2)!important;background:linear-gradient(145deg,#344d6c,#1a304b)!important;
+ box-shadow:0 7px 15px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.14)!important;
+}
+html[data-theme="dark"] .authcard .field{color:#f4f8ff!important;background:rgba(10,22,37,.82)!important;border-color:rgba(255,255,255,.2)!important}
+@media(max-width:480px){
+ .authwrap{padding:18px!important}
+ .authcard{padding:25px 21px!important;border-radius:26px!important}
+}
