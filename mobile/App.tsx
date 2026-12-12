@@ -21,7 +21,7 @@ type Conversation = {id:string;kind:string;title:string|null;member:Profile|null
 type Message = {id:string;conversation_id:string;sender_id:string;body:string;created_at:string};
 
 const tabs:Tab[]=['Home','Friends','Reels','Messages','Notifications','Menu'];
-const tabGlyph:Record<Tab,string>={Home:'⌂',Friends:'♧',Reels:'▶',Messages:'▤',Notifications:'♢',Menu:'☰',Settings:'⚙', 'Account Center':'◎','Verification Admin':'✓',Profile:'◉',Communities:'▦'};
+const tabGlyph:Record<Tab,string>={Home:'⌂',Friends:'♧',Reels:'▶',Messages:'▱',Notifications:'♢',Menu:'☰',Settings:'⚙', 'Account Center':'◎','Verification Admin':'✓',Profile:'◉',Communities:'▦'};
 const initials=(s:string)=>s.split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
 const friendlyError=(e:any)=>e?.message||'Something went wrong. Please try again.';
 function PostMedia({url,video,style,fit}:{url:string;video:boolean;style?:any;fit?:'contain'|'cover'}){const [failed,setFailed]=useState(false);const player=useVideoPlayer(video&&!failed?url:null,p=>{p.loop=true;p.play();});if(failed)return <View style={[styles.mediaFallback,style||styles.postMedia]}><Text style={styles.mediaFallbackText}>Media unavailable</Text></View>;return video?<VideoView player={player} style={style||styles.postMedia} allowsFullscreen allowsPictureInPicture contentFit={fit||'contain'}/>:<Image source={{uri:url}} style={style||styles.postMedia} resizeMode={fit||'cover'} onError={()=>setFailed(true)}/>;}
