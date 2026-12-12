@@ -326,6 +326,14 @@ function ensureOwnPostDeleteButton(card){
  button.className='post-delete-option';
  button.dataset.delete=card.dataset.post;
  button.textContent='Delete post';
+ // This button can be injected after bindPostActions has already run its
+ // initial query (the ownership check below is asynchronous). Bind it here
+ // so the newly-added Delete action works immediately on Home and Reels.
+ button.onclick=()=>{
+  const details=button.closest('details');
+  if(details)details.open=false;
+  deletePost(button.dataset.delete);
+ };
  menu.appendChild(button);
 }
 async function refreshOwnPostDeleteActions(root=document){
