@@ -1857,3 +1857,22 @@ html[data-theme="dark"] .header-message-button:active{background:rgba(37,54,78,.
 .reel-view .reel-comments .face-comments-head{flex:0 0 auto}
 .reel-view .reel-comments .face-comments-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .reel-view .reel-comments .face-comment-composer{flex:0 0 auto;padding-bottom:env(safe-area-inset-bottom)}
+
+/* FaceApp premium glass system — distinct, thick, polished surfaces. */
+:root{--fa-radius:24px;--fa-glass:rgba(255,255,255,.76);--fa-shadow:0 12px 30px rgba(18,42,76,.12),0 3px 8px rgba(18,42,76,.06),inset 0 1px 0 rgba(255,255,255,.96);--fa-line:rgba(255,255,255,.82)}
+.panel,.post,.composer,.profile-card,.story-card,.authcard,.settings-card,.notification-card,.friend-card,.reel-card,.dm-screen,.dm-conversation-list,.chat-list,.chat-window,.story-create-panel,.admin-card,.menu-card{position:relative;border:1px solid rgba(255,255,255,.88)!important;border-radius:24px!important;background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(239,246,255,.72))!important;box-shadow:0 14px 32px rgba(20,49,86,.12),0 3px 9px rgba(20,49,86,.07),inset 0 1.5px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(160,190,225,.18)!important;-webkit-backdrop-filter:blur(22px) saturate(1.55);backdrop-filter:blur(22px) saturate(1.55)}
+.panel,.post,.composer,.profile-card,.settings-card,.notification-card,.friend-card,.reel-card{margin:10px 0}
+.post,.composer,.panel{padding:17px}
+.postactions,.dm-chat-send,.chat-send{gap:10px}
+.postactions button,.toolbtn,.primary,.secondary,.menu-item,.header-message-button,.dm-back,.dm-menu-trigger,.chat-emoji,.chat-mic,.chat-send button{border:1px solid rgba(255,255,255,.94)!important;border-radius:17px!important;box-shadow:0 5px 13px rgba(24,54,92,.10),inset 0 1px 0 rgba(255,255,255,.98)!important}
+.postactions button,.toolbtn,.secondary,.menu-item{background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(231,241,253,.76))!important}
+.primary{background:linear-gradient(145deg,#3990ff,#1266d7)!important;box-shadow:0 7px 16px rgba(24,119,242,.24),inset 0 1px 0 rgba(255,255,255,.55)!important}
+.field,input,textarea,select,.chat-send .field{border:1px solid rgba(255,255,255,.96)!important;border-radius:17px!important;background:rgba(255,255,255,.72)!important;box-shadow:inset 0 2px 5px rgba(30,58,92,.06),0 3px 9px rgba(30,58,92,.045)!important}
+.story-strip,.topbar,.app-header,.dm-topbar,.chat-head{background:rgba(255,255,255,.68)!important;border:1px solid rgba(255,255,255,.82)!important;border-radius:22px!important;box-shadow:0 8px 20px rgba(20,49,86,.09),inset 0 1px 0 #fff!important;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+.mobile-nav,.main-nav,.bottom-nav{background:transparent!important;box-shadow:none!important;border:0!important}
+.mobile-nav button,.main-nav button,.bottom-nav button{border-radius:18px!important}
+.header-message-button{width:46px;height:46px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(219,235,255,.82))!important}
+.nav-icon{width:23px;height:23px;stroke-width:2.25}
+.dm-chat-messages .chat-bubble,.chat-bubble{border:1px solid rgba(255,255,255,.88)!important;border-radius:20px!important;box-shadow:0 5px 13px rgba(18,42,76,.08),inset 0 1px 0 rgba(255,255,255,.96)!important}
+.dm-chat-messages .chat-bubble.mine,.chat-bubble.mine{background:linear-gradient(145deg,rgba(52,145,255,.94),rgba(18,101,216,.91))!important;border-color:rgba(255,255,255,.48)!important;color:#fff!important}
+.dm-chat-messages .chat-bubble:not(.mine),.chat-bubble:not(.mine){background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(232,242,255,.82))!important}
