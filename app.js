@@ -326,6 +326,13 @@ function ensureOwnPostDeleteButton(card){
  button.className='post-delete-option';
  button.dataset.delete=card.dataset.post;
  button.textContent='Delete post';
+ // This button may be inserted after bindPostActions has already scanned the feed.
+ // Bind it here so asynchronously verified owner posts can always be deleted.
+ button.addEventListener('click',()=>{
+  const details=button.closest('details');
+  if(details)details.open=false;
+  deletePost(button.dataset.delete);
+ });
  menu.appendChild(button);
 }
 async function refreshOwnPostDeleteActions(root=document){
