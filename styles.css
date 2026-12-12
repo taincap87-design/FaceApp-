@@ -1876,3 +1876,69 @@ html[data-theme="dark"] .header-message-button:active{background:rgba(37,54,78,.
 .dm-chat-messages .chat-bubble,.chat-bubble{border:1px solid rgba(255,255,255,.88)!important;border-radius:20px!important;box-shadow:0 5px 13px rgba(18,42,76,.08),inset 0 1px 0 rgba(255,255,255,.96)!important}
 .dm-chat-messages .chat-bubble.mine,.chat-bubble.mine{background:linear-gradient(145deg,rgba(52,145,255,.94),rgba(18,101,216,.91))!important;border-color:rgba(255,255,255,.48)!important;color:#fff!important}
 .dm-chat-messages .chat-bubble:not(.mine),.chat-bubble:not(.mine){background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(232,242,255,.82))!important}
+
+
+/* FaceApp glass refresh — stronger surfaces and reliable header icon visibility. */
+:root{
+ --fa-glass-bg:rgba(255,255,255,.74);
+ --fa-glass-edge:rgba(255,255,255,.96);
+ --fa-glass-depth:0 16px 38px rgba(20,48,84,.15),0 4px 12px rgba(20,48,84,.08),inset 0 1.5px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(118,157,204,.16);
+}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(69,151,255,.13),transparent 38%),radial-gradient(ellipse at 92% 12%,rgba(133,190,255,.12),transparent 34%),var(--fa-bg,#f4f8fd)!important}
+.shell{background:transparent!important}
+.top,.topbar,.app-header{
+ background:rgba(255,255,255,.72)!important;
+ border:1px solid rgba(255,255,255,.92)!important;
+ border-radius:24px!important;
+ box-shadow:0 12px 28px rgba(20,49,86,.12),inset 0 1.5px 0 #fff!important;
+ -webkit-backdrop-filter:blur(26px) saturate(1.65)!important;
+ backdrop-filter:blur(26px) saturate(1.65)!important;
+}
+.panel,.post,.composer,.profile-card,.story-card,.authcard,.settings-card,.notification-card,.friend-card,.reel-card,.dm-screen,.dm-conversation-list,.chat-list,.chat-window,.story-create-panel,.admin-card,.menu-card{
+ border:1px solid var(--fa-glass-edge)!important;
+ box-shadow:var(--fa-glass-depth)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.65)!important;
+ backdrop-filter:blur(24px) saturate(1.65)!important;
+}
+.topnav button,.mobile-nav button{
+ border:1px solid rgba(255,255,255,.76)!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(226,239,255,.48))!important;
+ box-shadow:0 5px 14px rgba(25,55,94,.09),inset 0 1px 0 #fff!important;
+ border-radius:17px!important;
+}
+.topnav button.active,.mobile-nav button.active{
+ background:linear-gradient(145deg,rgba(221,238,255,.98),rgba(188,219,255,.78))!important;
+ border-color:rgba(255,255,255,.98)!important;
+ box-shadow:0 7px 18px rgba(34,116,215,.17),inset 0 1px 0 #fff!important;
+}
+.header-message-button{
+ width:48px!important;height:48px!important;min-width:48px!important;
+ display:grid!important;place-items:center!important;
+ color:var(--fa-blue,#1677e8)!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(211,232,255,.84))!important;
+ border:1px solid rgba(255,255,255,.98)!important;border-radius:17px!important;
+ box-shadow:0 8px 20px rgba(24,67,116,.16),inset 0 1.5px 0 #fff!important;
+}
+.header-message-button .nav-icon{display:block!important;width:25px!important;height:25px!important;opacity:1!important;visibility:visible!important;stroke:currentColor!important;stroke-width:2.1!important;fill:none!important}
+.header-message-button:active{transform:scale(.96)}
+.postactions button,.toolbtn,.primary,.secondary,.menu-item,.dm-back,.dm-menu-trigger,.chat-emoji,.chat-mic,.chat-send button{
+ box-shadow:0 7px 16px rgba(24,54,92,.12),inset 0 1px 0 rgba(255,255,255,.99)!important;
+}
+.field,input,textarea,select,.chat-send .field{
+ -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+}
+html[data-theme="dark"] body,body.dark{
+ background:radial-gradient(ellipse at 12% 0%,rgba(38,117,216,.18),transparent 40%),#080f1b!important;
+}
+html[data-theme="dark"] .top,html[data-theme="dark"] .topbar,html[data-theme="dark"] .app-header,
+html[data-theme="dark"] .panel,html[data-theme="dark"] .post,html[data-theme="dark"] .composer,
+html[data-theme="dark"] .profile-card,html[data-theme="dark"] .settings-card,html[data-theme="dark"] .notification-card,
+html[data-theme="dark"] .friend-card,html[data-theme="dark"] .chat-window,html[data-theme="dark"] .dm-screen{
+ background:linear-gradient(145deg,rgba(31,46,67,.88),rgba(13,25,41,.82))!important;
+ border-color:rgba(255,255,255,.13)!important;
+ box-shadow:0 16px 38px rgba(0,0,0,.28),inset 0 1.5px 0 rgba(255,255,255,.12)!important;
+}
+html[data-theme="dark"] .header-message-button{
+ color:#8fc2ff!important;background:linear-gradient(145deg,rgba(57,83,116,.96),rgba(24,43,67,.94))!important;
+ border-color:rgba(255,255,255,.2)!important;
+}
