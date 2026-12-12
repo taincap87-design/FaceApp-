@@ -1813,3 +1813,15 @@ html[data-theme="dark"] .header-message-button:active{background:rgba(37,54,78,.
 .reel-more-menu .post-more-dropdown button{color:var(--fa-ink)}
 @media(max-width:520px){.reel-side-actions{right:8px;gap:24px!important;transform:translateY(-27%)}.reel-side-actions>button{width:48px!important;min-width:48px}.reel-side-actions>.reel-more-menu{width:48px!important;min-width:48px}.reel-more-menu>summary{width:48px}}
 
+
+/* Story editor music upload stays inside the draft; story playback has an explicit tap control. */
+.story-music-upload{border:1px solid var(--fa-line,rgba(130,145,165,.24));border-radius:12px;padding:9px 11px;background:var(--fa-soft,#f2f5f9)}
+.story-music-upload summary{font-size:13px;font-weight:800;cursor:pointer;list-style:none}
+.story-music-upload summary::-webkit-details-marker{display:none}
+.story-music-upload form{display:grid;gap:8px;padding-top:10px}
+.story-music-upload form>input:not([type=checkbox]){width:100%;min-width:0;padding:10px;border:1px solid var(--fa-line,#dce3ee);border-radius:10px;background:var(--fa-surface,#fff);color:var(--fa-ink,#172033)}
+.story-music-upload form>label{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--fa-muted,#687487)}
+.story-music-upload form>button{justify-self:start}
+.story-music-upload form>small{font-size:11px;color:var(--fa-muted,#687487)}
+.story-music-toggle{width:40px;height:40px;min-width:40px;margin-left:auto;margin-right:8px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:20px;font-weight:800;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer}
+.story-music-toggle.is-playing{background:rgba(24,119,242,.38);border-color:rgba(255,255,255,.55)}
