@@ -1825,3 +1825,35 @@ html[data-theme="dark"] .header-message-button:active{background:rgba(37,54,78,.
 .story-music-upload form>small{font-size:11px;color:var(--fa-muted,#687487)}
 .story-music-toggle{width:40px;height:40px;min-width:40px;margin-left:auto;margin-right:8px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:20px;font-weight:800;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer}
 .story-music-toggle.is-playing{background:rgba(24,119,242,.38);border-color:rgba(255,255,255,.55)}
+
+
+/* Reels: remove the floating glass sheet behind engagement controls. */
+.reel-view .reel-side-actions{
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.reel-view .reel-side-actions>button,
+.reel-view .reel-side-actions>.reel-more-menu,
+.reel-view .reel-side-actions>.reel-more-menu>summary{
+  min-width:42px!important;min-height:44px!important;width:42px!important;
+  height:auto!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;color:#fff!important;
+}
+.reel-view .reel-side-actions>button svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.9))}
+.reel-view .reel-side-actions>button small{background:transparent!important}
+
+/* Reel comments use a full-screen view instead of a bottom drawer. */
+.reel-view .reel-comments{
+  position:fixed!important;inset:0!important;z-index:10050!important;
+  display:flex;flex-direction:column;width:100vw!important;height:100dvh!important;
+  max-height:none!important;overflow:hidden!important;
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))!important;
+  border:0!important;border-radius:0!important;background:var(--fa-surface,#fff)!important;
+  color:var(--fa-ink,#172033)!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.reel-view .reel-comments.hidden{display:none!important}
+.reel-view .reel-comments .face-comments-head{flex:0 0 auto}
+.reel-view .reel-comments .face-comments-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.reel-view .reel-comments .face-comment-composer{flex:0 0 auto;padding-bottom:env(safe-area-inset-bottom)}
