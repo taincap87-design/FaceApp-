@@ -2230,3 +2230,34 @@ html[data-theme="dark"] .faceapp-global-emoji-categories button.active{backgroun
 .reel-view .reel-side-actions>button{
   filter:drop-shadow(0 2px 4px rgba(0,0,0,.9))!important;
 }
+
+
+/* Final Reels sheet removal: keep the controls and menu labels, remove their cards. */
+.reel-view .reel-side-actions,
+.reel-view .reel-side-actions>button,
+.reel-view .reel-side-actions>.reel-more-menu,
+.reel-view .reel-side-actions>.reel-more-menu>summary,
+.reel-view .reel-side-actions>.reel-creator-profile{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.reel-view .reel-side-actions>.reel-more-menu>summary{
+  border:0!important;border-radius:0!important;
+}
+.reel-view .reel-more-menu[open]>.post-more-dropdown{
+  min-width:0!important;width:max-content!important;
+  max-width:calc(100vw - 40px)!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;color:#fff!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.reel-view .reel-more-menu .post-more-dropdown button{
+  width:max-content!important;min-height:42px!important;
+  padding:8px 12px!important;border:0!important;border-radius:8px!important;
+  background:rgba(5,18,38,.78)!important;color:#fff!important;
+  box-shadow:none!important;
+}
