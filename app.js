@@ -155,7 +155,7 @@ function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 
 
 function bindKeyboardNavigation(){if(window.__faceappKeyboardNavBound)return;window.__faceappKeyboardNavBound=true;let focused=false;const isEditor=el=>!!el?.matches?.('input,textarea,select,[contenteditable="true"]');const setHidden=hidden=>document.documentElement.classList.toggle('faceapp-keyboard-open',!!hidden);const syncViewport=()=>{const viewport=window.visualViewport;if(viewport){document.documentElement.style.setProperty('--faceapp-visual-viewport-height',viewport.height+'px');document.documentElement.style.setProperty('--faceapp-visual-viewport-offset-top',viewport.offsetTop+'px');if(focused)setHidden(window.innerHeight-viewport.height>100)}};document.addEventListener('focusin',event=>{if(isEditor(event.target)){focused=true;setHidden(true);syncViewport()}});document.addEventListener('focusout',()=>setTimeout(()=>{focused=isEditor(document.activeElement);if(!focused)setHidden(false);syncViewport()},180));window.visualViewport?.addEventListener('resize',syncViewport);window.visualViewport?.addEventListener('scroll',syncViewport);window.addEventListener('resize',syncViewport);syncViewport();document.addEventListener('visibilitychange',()=>{if(document.hidden){focused=false;setHidden(false)}})}
 
-function navHtml(cls="topnav"){return `<nav class="${cls}" aria-label="${cls==="mobile-nav"?"Main mobile navigation":"Main navigation"}">${nav.map(([n,i])=>`<button type="button" data-nav="${n}" aria-label="${n}" ${section===n?'aria-current="page"':""} class="${section===n?"active":""}">${navIcon(i)}<span class="label">${n}</span>${n==="Friends"?`<span class="nav-badge" data-nav-badge="${n}" hidden></span>`:""}</button>`).join("")}</nav>`}
+function navHtml(cls="topnav"){return `<nav class="${cls}" aria-label="${cls==="mobile-nav"?"Main mobile navigation":"Main navigation"}">${nav.map(([n,i])=>`<button type="button" data-nav="${n}" aria-label="${n}" ${section===n?'aria-current="page"':""} class="${section===n?"active":""}">${navIcon(i)}<span class="label">${n}</span>${n==="Friends"||n==="Notifications"?`<span class="nav-badge" data-nav-badge="${n}" hidden></span>`:""}</button>`).join("")}</nav>`}
 async function markConversationNotificationsRead(conversationId){
  if(!user||!conversationId)return;
  const {error}=await db.from('notifications').update({read_at:new Date().toISOString()})
@@ -165,30 +165,39 @@ async function markConversationNotificationsRead(conversationId){
 }
 async function refreshNavBadges(){
  if(!user)return;
- const [nr,rr]=await Promise.all([
-  db.from('notifications').select('kind,read_at').eq('user_id',user.id).is('read_at',null),
+ const [nr,mr,rr]=await Promise.all([
+  db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).is('read_at',null),
+  db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('kind','new_message').is('read_at',null),
   db.from('friend_requests').select('id',{count:'exact',head:true}).eq('receiver_id',user.id).eq('status','pending')
  ]);
- const unread=(nr.data||[]).filter(n=>String(n.kind||'').toLowerCase().includes('message')).length;
- const requests=rr.count||0;
+ if(nr.error||mr.error||rr.error){console.warn('Could not refresh FaceApp notification badges:',nr.error||mr.error||rr.error);return}
+ const counts={Notifications:nr.count||0,Messages:mr.count||0,Friends:rr.count||0};
  document.querySelectorAll('[data-nav-badge]').forEach(el=>{
-  const count=el.dataset.navBadge==="Messages"?unread:requests;
+  const count=counts[el.dataset.navBadge]||0;
   el.textContent=count>99?'99+':String(count);
   el.hidden=count===0;
+  el.setAttribute('aria-label',count+' unread '+el.dataset.navBadge.toLowerCase());
  });
 }
-let faceappMessageAlertChannel=null;
+let faceappMessageAlertChannel=null,faceappMessageAlertUserId=null;
 function setupGlobalMessageAlerts(){
- if(!user||faceappMessageAlertChannel)return;
- faceappMessageAlertChannel=db.channel('faceapp-global-message-alerts-'+user.id)
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},async payload=>{
-   const n=payload.new||{};if(String(n.kind||'').toLowerCase()!=='new_message')return;
+ if(!user){
+  if(faceappMessageAlertChannel)db.removeChannel(faceappMessageAlertChannel);
+  faceappMessageAlertChannel=null;faceappMessageAlertUserId=null;return;
+ }
+ if(faceappMessageAlertChannel&&faceappMessageAlertUserId===user.id)return;
+ if(faceappMessageAlertChannel)db.removeChannel(faceappMessageAlertChannel);
+ faceappMessageAlertUserId=user.id;
+ faceappMessageAlertChannel=db.channel('faceapp-global-notifications-'+user.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>{
    refreshNavBadges();
-   if(n.entity_id&&activeChat===n.entity_id)return;
-   let count=1;
-   if(n.entity_id){const {count:total}=await db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('kind','new_message').eq('entity_id',n.entity_id).is('read_at',null);count=total||1}
-   // Keep message alerts in the unread badge; never show a floating popup.
-  }).subscribe();
+   if(section==='Notifications'){const view=$('#view');if(view?.isConnected)notifications(view)}
+  })
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>refreshNavBadges())
+  .subscribe(status=>{
+   if(status==='SUBSCRIBED')refreshNavBadges();
+   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('FaceApp notification realtime status:',status);
+  });
 }
 const SECTION_KEY='faceapp:last-section:';
 const BACKGROUND_KEY='faceapp:last-background:';
@@ -892,14 +901,24 @@ function notificationDisplayText(value,kind=''){
  return clean||'New notification';
 }
 async function notifications(v){
- const {data,error}=await db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
+ const [{data,error},{count:unreadCount,error:countError}]=await Promise.all([
+  db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
+  db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).is('read_at',null)
+ ]);
  if(error){v.innerHTML='<h1>Notifications</h1><div class="notice">'+esc(error.message)+'</div>';return}
- const rows=data||[],unread=rows.filter(n=>!n.read_at).length;
+ if(countError)console.warn('Could not count all unread notifications:',countError.message);
+ const rows=data||[],unread=typeof unreadCount==='number'?unreadCount:rows.filter(n=>!n.read_at).length;
  v.innerHTML='<section class="notifications-page"><div class="notifications-heading"><div><h1>Notifications</h1><p class="muted small">'+(unread?unread+' unread notification'+(unread===1?'':'s'):'You are all caught up')+'</p></div>'+(unread?'<button type="button" class="secondary" id="markAllNotificationsRead">Mark all read</button>':'')+'</div><div class="panel notifications-list">'+(rows.map(n=>'<button type="button" class="notification-row '+(n.read_at?'is-read':'is-unread')+'" data-notification-id="'+esc(n.id)+'"><span class="notification-symbol" aria-hidden="true">'+(String(n.kind||'').toLowerCase().includes('message')?'✉':String(n.kind||'').toLowerCase().includes('friend')?'♙':String(n.kind||'').toLowerCase().includes('story')?'◉':String(n.kind||'').toLowerCase().includes('comment')?'▤':'♡')+'</span><span class="notification-copy"><b>'+(esc(notificationDisplayText(n.body,n.kind)))+'</b><small>'+new Date(n.created_at).toLocaleString()+'</small></span><span class="notification-chevron" aria-hidden="true">›</span></button>').join('')||'<div class="empty">No notifications yet.</div>')+'</div></section>';
  v.querySelectorAll('[data-notification-id]').forEach(row=>row.addEventListener('click',()=>{const n=rows.find(x=>x.id===row.dataset.notificationId);if(n)openNotificationTarget(n)}));
  const all=v.querySelector('#markAllNotificationsRead');
- if(all)all.onclick=async()=>{const {error:readError}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('user_id',user.id).is('read_at',null);if(readError){showInlineActionMessage(readError.message);return}await notifications(v);refreshNavBadges()};
-}let reelRows=[],reelOffset=0,reelLoading=false,reelHasMore=true,reelStartPostId=null;
+ if(all)all.onclick=async()=>{
+  all.disabled=true;all.textContent='Marking…';
+  const {error:readError}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('user_id',user.id).is('read_at',null);
+  if(readError){showInlineActionMessage(readError.message);all.disabled=false;all.textContent='Mark all read';return}
+  await notifications(v);refreshNavBadges();
+ };
+}
+let reelRows=}let reelRows=[],reelOffset=0,reelLoading=false,reelHasMore=true,reelStartPostId=null;
 async function openReelsAt(postId){reelStartPostId=postId;section='Reels';persistSection();render()}
 function reelCard(p){const reactions=p.reactions||[],mine=reactions.some(r=>r.user_id===user.id),count=reactions.length,owner=String(p.author_id)===String(user?.id);return '<article class="reel-view" data-reel="'+p.id+'" data-post-author="'+p.author_id+'"><video class="reel-video" src="'+esc(p.media_url)+'" playsinline loop muted preload="metadata"></video><div class="reel-shade"></div><div class="reel-top"><button type="button" class="reel-back" aria-label="Back to Home">‹</button><b>Reels</b><span>FACEAPP</span>'+'</div><div class="reel-side-actions faceapp-action-rail"><button type="button" class="faceapp-action-like" data-like="'+p.id+'" data-like-count="'+count+'" aria-pressed="'+mine+'" aria-label="Like Reel"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><small>'+count+'</small></button><button type="button" data-comment="'+p.id+'" aria-label="Comments"><svg class="fa-comment-dots" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 5.82 2 10.55c0 2.16.94 4.13 2.5 5.57L3.2 22l6.02-3.12c.9.22 1.83.33 2.78.33 5.52 0 10-3.82 10-8.55S17.52 2 12 2Z"/><circle cx="7.5" cy="10.8" r="1.15"/><circle cx="12" cy="10.8" r="1.15"/><circle cx="16.5" cy="10.8" r="1.15"/></svg><small>'+(p.comments?.[0]?.count||0)+'</small></button><button type="button" data-save="'+p.id+'" aria-label="Save Reel"><svg viewBox="0 0 24 24"><path d="M6 2.5h12a1.5 1.5 0 0 1 1.5 1.5V22L12 17.2 4.5 22V4A1.5 1.5 0 0 1 6 2.5Z"/></svg></button><button type="button" data-share="'+p.id+'" aria-label="Share Reel"><svg class="fa-share-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9V4l8 8-8 8v-5C8.5 15 4.5 16.5 2 21c1-7 5-12 12-12Z"/></svg></button><details class="post-more-menu reel-more-menu"><summary aria-label="More Reel options" title="More options">⋯</summary><div class="post-more-dropdown">'+(owner?'<button type="button" data-delete="'+p.id+'">Delete Reel</button>':'<button type="button" data-repost="'+p.id+'">Repost</button>')+'</div></details><button type="button" class="reel-creator-profile" data-creator-profile="'+p.author_id+'" aria-label="Open creator profile" title="View creator profile">'+avatar(p.profiles)+'</button></div><div class="reel-details"><div class="reel-author">'+avatar(p.profiles)+'<span><b>'+esc(p.profiles?.display_name||'FACEAPP member')+' '+verifiedBadge(p.profiles)+'</b><small>@'+esc(p.profiles?.username||'member')+'</small></span></div><p>'+esc(p.body||'')+'</p><div class="reel-audio">♫ Original audio</div></div></article>'}
 async function fetchReelsPage(){if(reelLoading||!reelHasMore)return;reelLoading=true;const start=reelOffset;const {data,error}=await db.from('posts').select('*,profiles:author_id(display_name,username,avatar_url,is_verified),reactions:post_reactions(user_id),comments:comments(count)').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).range(start,start+19);reelLoading=false;if(error)throw error;const rows=data||[];reelRows.push(...rows);reelOffset+=rows.length;reelHasMore=rows.length===20;return rows}
