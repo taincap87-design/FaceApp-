@@ -2453,3 +2453,20 @@ html[data-theme="dark"] .topright .header-message-button{
   border-color:rgba(210,230,255,.24)!important;color:#e5f1ff!important;
   box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 1.5px 0 rgba(255,255,255,.16)!important;
 }
+
+
+/* Inbox hierarchy: contact names must read noticeably bolder than previews. */
+.dm-inbox .dm-conversation-list .conversation-row .conversation-identity b{
+  font-weight:900!important;
+  letter-spacing:-.015em!important;
+  color:var(--fa-ink)!important;
+  text-shadow:0 0 .01px currentColor!important;
+}
+.dm-inbox .dm-conversation-list .conversation-row .conversation-identity .conversation-preview{
+  font-weight:400!important;
+  letter-spacing:0!important;
+  opacity:.88!important;
+}
+html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row .conversation-identity b{
+  color:#f5f7fb!important;
+}
