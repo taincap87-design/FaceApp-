@@ -2136,3 +2136,28 @@ html[data-theme="dark"] .faceapp-global-emoji-categories button.active{backgroun
 .shared-post-card.shared-reel-card{width:min(100%,300px);gap:7px}
 .shared-post-card.shared-reel-card .shared-post-media{height:150px;max-height:150px;aspect-ratio:16/9;object-fit:cover}
 .shared-post-card .shared-post-open{font-size:12px;font-weight:800;color:var(--fa-blue)}
+
+
+/* DM bubbles: content-sized, consistently aligned, and capped at 88%. */
+.dm-chat-messages .chat-bubble{
+  width:fit-content;
+  max-width:88%;
+  min-width:0;
+  align-self:flex-start;
+  flex:0 1 auto;
+  overflow-wrap:anywhere;
+}
+.dm-chat-messages .chat-bubble.mine{
+  align-self:flex-end;
+  margin-left:auto;
+}
+.dm-chat-messages .chat-bubble:not(.mine){
+  align-self:flex-start;
+  margin-right:auto;
+}
+.dm-chat-messages .chat-bubble > .shared-post-card,
+.dm-chat-messages .chat-bubble > .story-reply-card,
+.dm-chat-messages .chat-bubble > .voice-message,
+.dm-chat-messages .chat-bubble > .chat-media-grid{
+  max-width:100%;
+}
