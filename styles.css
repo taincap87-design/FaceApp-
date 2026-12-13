@@ -2641,3 +2641,20 @@ html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row{
   font-size:13px!important;
   font-weight:400!important;
 }
+
+
+/* Double-tap like feedback for both Home posts and Reels. */
+.faceapp-double-like-heart{
+ position:absolute;left:50%;top:50%;z-index:30;pointer-events:none;
+ color:#ff3158;font-size:clamp(76px,18vw,132px);line-height:1;
+ text-shadow:0 5px 24px rgba(0,0,0,.28);
+ transform:translate(-50%,-50%) scale(.35);
+ animation:faceappDoubleLikePop .82s cubic-bezier(.18,.78,.25,1) forwards;
+}
+@keyframes faceappDoubleLikePop{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}
+ 22%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}
+ 48%{opacity:1;transform:translate(-50%,-50%) scale(.96)}
+ 100%{opacity:0;transform:translate(-50%,-58%) scale(1.12)}
+}
+@media(prefers-reduced-motion:reduce){.faceapp-double-like-heart{animation-duration:.01ms}}
