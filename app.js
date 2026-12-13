@@ -916,12 +916,22 @@ function notificationDisplayText(value,kind='',actor={}){
 }
 async function notifications(v){
  const [{data,error},{count:unreadCount,error:countError}]=await Promise.all([
-  db.from('notifications').select('*,actor:profiles!notifications_actor_id_fkey(display_name,username,avatar_url)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
+  db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
   db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).is('read_at',null)
  ]);
  if(error){v.innerHTML='<h1>Notifications</h1><div class="notice">'+esc(error.message)+'</div>';return}
  if(countError)console.warn('Could not count all unread notifications:',countError.message);
- const rows=data||[],unread=typeof unreadCount==='number'?unreadCount:rows.filter(n=>!n.read_at).length;
+ const rows=data||[];
+ // Load actor profiles separately so a missing/renamed PostgREST relationship cannot
+ // make the entire notifications screen fail to load.
+ const actorIds=[...new Set(rows.map(n=>n.actor_id).filter(Boolean))];
+ if(actorIds.length){
+  const {data:actors,error:actorError}=await db.from('profiles').select('id,display_name,username,avatar_url').in('id',actorIds);
+  if(actorError)console.warn('Could not load notification actor profiles:',actorError.message);
+  const byActorId=new Map((actors||[]).map(actor=>[actor.id,actor]));
+  rows.forEach(n=>{n.actor=byActorId.get(n.actor_id)||null});
+ }
+ const unread=typeof unreadCount==='number'?unreadCount:rows.filter(n=>!n.read_at).length;
  v.innerHTML='<section class="notifications-page"><div class="notifications-heading"><div><h1>Notifications</h1><p class="muted small" data-notifications-summary>'+(unread?unread+' unread notification'+(unread===1?'':'s'):'You are all caught up')+'</p></div>'+(unread?'<button type="button" class="secondary" id="markAllNotificationsRead">Mark all read</button>':'')+'</div><div class="panel notifications-list">'+(rows.map(n=>'<button type="button" class="notification-row '+(n.read_at?'is-read':'is-unread')+'" data-notification-id="'+esc(n.id)+'"><span class="notification-avatar" aria-hidden="true">'+(n.actor?.avatar_url?'<img src="'+esc(n.actor.avatar_url)+'" alt="" loading="lazy">':'<span class="notification-symbol">'+(String(n.kind||'').toLowerCase().includes('message')?'✉':String(n.kind||'').toLowerCase().includes('friend')?'♙':String(n.kind||'').toLowerCase().includes('story')?'◉':String(n.kind||'').toLowerCase().includes('comment')?'▤':'♡')+'</span>')+'</span><span class="notification-copy"><b>'+(esc(notificationDisplayText(n.body,n.kind,n.actor)))+'</b><small>'+new Date(n.created_at).toLocaleString()+'</small></span>'+(n.read_at?'':'<span class="notification-unread-dot" aria-label="Unread"></span>')+'<span class="notification-chevron" aria-hidden="true">›</span></button>').join('')||'<div class="empty">No notifications yet.</div>')+'</div></section>';
  v.querySelectorAll('[data-notification-id]').forEach(row=>row.addEventListener('click',()=>{const n=rows.find(x=>x.id===row.dataset.notificationId);if(n)openNotificationTarget(n)}));
  const all=v.querySelector('#markAllNotificationsRead');
