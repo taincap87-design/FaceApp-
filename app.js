@@ -928,7 +928,7 @@ function notificationDisplayText(value,kind='',actor={}){
 }
 async function notifications(v){
  const [{data,error},{count:unreadCount,error:countError}]=await Promise.all([
-  db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
+  db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}),
   db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).is('read_at',null)
  ]);
  if(error){v.innerHTML='<h1>Notifications</h1><div class="notice">'+esc(error.message)+'</div>';return}
