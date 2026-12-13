@@ -2494,3 +2494,58 @@ html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row .conve
 html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row .conversation-identity .conversation-preview{
   color:#aab7c8!important;
 }
+
+
+/* Messages inbox: remove every card/sheet surface; keep clean independent text rows. */
+.dm-inbox,
+.dm-inbox.dm-inbox,
+.dm-inbox .dm-conversation-list,
+.dm-inbox .dm-conversation-list.panel,
+.layout:has(.dm-inbox) .dm-conversation-list{
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.dm-inbox .dm-conversation-list{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+.dm-inbox .dm-conversation-list .conversation-row,
+.dm-inbox .dm-conversation-list .conversation-row:hover,
+.dm-inbox .dm-conversation-list .conversation-row:focus,
+.dm-inbox .dm-conversation-list .conversation-row:focus-visible,
+html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row{
+  display:grid!important;
+  width:100%!important;
+  min-height:70px!important;
+  margin:0!important;
+  padding:12px 0!important;
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-bottom:1px solid rgba(125,145,170,.22)!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  text-align:left!important;
+}
+.dm-inbox .dm-conversation-list .conversation-row:last-child{
+  border-bottom:0!important;
+}
+.dm-inbox .dm-conversation-list .conversation-row:hover,
+.dm-inbox .dm-conversation-list .conversation-row:focus-visible{
+  transform:none!important;
+}
+html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row{
+  border-bottom-color:rgba(160,180,205,.18)!important;
+}
