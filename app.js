@@ -86,12 +86,12 @@ function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 
   (data.icons||[]).forEach(icon=>{const cp=String(icon.codepoint||'').toLowerCase().replace(/[\s_]+/g,'-');if(byCode.has(cp))animationMap.set(byCode.get(cp),cp)});
   if(!panel.classList.contains('hidden'))render();
  }).catch(()=>{});
- function open(){if(!activeEditor)return;panel.classList.remove('hidden');trigger.classList.add('hidden');visible=180;render();search.value='';}
+ function open(){if(!activeEditor)return;search.value='';panel.classList.remove('hidden');trigger.classList.add('hidden');visible=180;render();}
  function close(focus=true){panel.classList.add('hidden');if(focus)restoreEditor();trigger.classList.toggle('hidden',!activeEditor?.isConnected)}
  document.addEventListener('focusin',e=>{
   if(!isEditor(e.target))return;
-  activeEditor=e.target;
-  if(!panel.classList.contains('hidden'))close(false);
+  const nextEditor=e.target;const sameEditor=nextEditor===activeEditor;activeEditor=nextEditor;
+  if(!sameEditor&&!panel.classList.contains('hidden'))close(false);
   trigger.classList.remove('hidden');
  });
  document.addEventListener('focusout',()=>setTimeout(()=>{if(panel.contains(document.activeElement)||document.activeElement===trigger)return;if(!isEditor(document.activeElement)){activeEditor=null;trigger.classList.add('hidden');panel.classList.add('hidden')}},120));
