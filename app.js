@@ -298,20 +298,30 @@ function bindDoubleTapLike(root=document){
  surfaces.forEach(el=>{
   if(el.dataset.doubleTapLikeBound==='1')return;
   el.dataset.doubleTapLikeBound='1';
-  let lastTap=0,lastX=0,lastY=0;
-  const trigger=()=>{
+  let lastTap=0,lastX=0,lastY=0,lastTouchLikeAt=0;
+  const trigger=async()=>{
    const card=el.closest('[data-post],[data-reel]');const id=card?.dataset.post||card?.dataset.reel;if(!id)return;
-   const likeButton=card.querySelector('[data-like="'+id+'"]');if(likeButton?.getAttribute('aria-pressed')==='true')return;
-   like(id);
-   const heart=document.createElement('span');heart.className='faceapp-double-like-heart';heart.textContent='♥';card.appendChild(heart);setTimeout(()=>heart.remove(),850);
+   const likeButton=card.querySelector('[data-like="'+id+'"]');
+   if(likeButton?.getAttribute('aria-pressed')==='true'||likeButton?.dataset.busy==='1')return;
+   const saved=await like(id);
+   if(!saved)return;
+   const heart=document.createElement('span');heart.className='faceapp-double-like-heart';heart.textContent='♥';heart.setAttribute('aria-hidden','true');card.appendChild(heart);
+   heart.addEventListener('animationend',()=>heart.remove(),{once:true});
+   setTimeout(()=>heart.remove(),950);
   };
-  el.addEventListener('dblclick',e=>{if(e.target.closest('button,a,input,textarea'))return;e.preventDefault();trigger()});
+  el.addEventListener('dblclick',e=>{
+   if(e.target.closest('button,a,input,textarea'))return;
+   // Touch browsers may synthesize dblclick after the touch gesture.
+   if(Date.now()-lastTouchLikeAt<550)return;
+   e.preventDefault();trigger();
+  });
   el.addEventListener('touchend',e=>{
    if(e.target.closest('button,a,input,textarea'))return;
    const t=e.changedTouches?.[0];if(!t)return;
    const now=Date.now(),dx=Math.abs(t.clientX-lastX),dy=Math.abs(t.clientY-lastY);
-   if(now-lastTap<330&&dx<36&&dy<36){e.preventDefault();lastTap=0;trigger()}
-   else{lastTap=now;lastX=t.clientX;lastY=t.clientY}
+   if(now-lastTap<330&&dx<36&&dy<36){
+    e.preventDefault();lastTap=0;lastTouchLikeAt=now;trigger();
+   }else{lastTap=now;lastX=t.clientX;lastY=t.clientY}
   },{passive:false});
  });
 }
@@ -483,7 +493,49 @@ async function sharePost(id){
 async function toggleSaved(id,button){return withPostButton(button,async()=>{const {data,error:readError}=await db.from('saved_posts').select('post_id').eq('user_id',user.id).eq('post_id',id).maybeSingle();if(readError){postFeedback(id,'Could not check saved posts: '+readError.message,true);return}if(data){const {error}=await db.from('saved_posts').delete().eq('user_id',user.id).eq('post_id',id);if(error){postFeedback(id,'Could not remove saved post: '+error.message,true);return}if(button)button.textContent='Save';postFeedback(id,'Removed from Saved posts.')}else{const {error}=await db.from('saved_posts').upsert({user_id:user.id,post_id:id},{onConflict:'user_id,post_id',ignoreDuplicates:true});if(error){postFeedback(id,'Could not save post: '+error.message,true);return}if(button)button.textContent='Saved';postFeedback(id,'Post saved. Find it under Menu → Saved posts.')}})}
 
 let mediaEditRotation=0,mediaEditObjectUrl=null,mediaEditObjectUrls=[];function updateMediaEditorPreview(){const media=$('#postMedia')?.files?.[0],preview=$('#mediaEditorPreview');if(!media||!preview)return;const filter=$('#mediaFilter')?.value||'none';if(media.type.startsWith('image/')){preview.innerHTML='<img id="editableMediaPreview" alt="Media preview">';const img=$('#editableMediaPreview');img.src=mediaEditObjectUrl;img.style.transform='rotate('+mediaEditRotation+'deg)';img.style.filter=filter}else{preview.innerHTML='<video id="editableMediaPreview" playsinline muted></video>';const video=$('#editableMediaPreview');video.src=mediaEditObjectUrl}}function showMediaEditor(media){if(!media)return;mediaEditRotation=0;if(mediaEditObjectUrl)URL.revokeObjectURL(mediaEditObjectUrl);mediaEditObjectUrl=URL.createObjectURL(media);$('#mediaEditor').classList.remove('hidden');$('#photoEditTools').classList.toggle('hidden',!media.type.startsWith('image/'));$('#mediaEditorHint').textContent=media.type.startsWith('image/')?'Rotate or apply a filter, then use the edited photo.':'Preview your video before sharing it as a post or reel.';updateMediaEditorPreview()}function clearPostMedia(){const input=$('#postMedia');input.value='';input.dataset.postKind='';$('#mediaEditor').classList.add('hidden');mediaEditObjectUrls.forEach(url=>URL.revokeObjectURL(url));mediaEditObjectUrls=[];mediaEditObjectUrl=null;mediaEditRotation=0}async function getEditedPostMedia(file){if(!file||!file.type.startsWith('image/')||(mediaEditRotation===0&&($('#mediaFilter')?.value||'none')==='none'))return file;const img=new Image();img.src=mediaEditObjectUrl||URL.createObjectURL(file);await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});const swap=Math.abs(mediaEditRotation)%180===90,canvas=document.createElement('canvas');canvas.width=swap?img.naturalHeight:img.naturalWidth;canvas.height=swap?img.naturalWidth:img.naturalHeight;const ctx=canvas.getContext('2d');ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(mediaEditRotation*Math.PI/180);ctx.filter=$('#mediaFilter')?.value||'none';ctx.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));if(!blob)throw new Error('Could not process this photo.');return new File([blob],file.name.replace(/\\.[^.]+$/,'')+'-edited.jpg',{type:'image/jpeg'})}async function createPost(e){e.preventDefault();const form=e.currentTarget;let f=new FormData(form),body=String(f.get('body')||'').trim(),mediaFiles=[...($('#postMedia')?.files||[])],music=$('#postMusic').files[0],question=String(f.get('poll_question')||'').trim(),options=[String(f.get('poll_option1')||'').trim(),String(f.get('poll_option2')||'').trim()].filter(Boolean),hint=$('#postHint');hint.textContent='Preparing your post…';try{if(!body&&!mediaFiles.length&&!question)throw new Error('Write something or tap + to add media or a poll.');if(question&&options.length<2)throw new Error('A poll needs at least two answer options.');if(mediaFiles.some(file=>file.type.startsWith('video/'))&&mediaFiles.length>1)throw new Error('Choose one video per post, or select multiple photos.');let media_url=null,media_urls=[],media_type=null,music_url=null;if(mediaFiles.length){hint.textContent='Uploading '+mediaFiles.length+' '+(mediaFiles.length===1?'item':'photos')+'…';for(let i=0;i<mediaFiles.length;i++){const file=mediaFiles[i],prepared=mediaFiles.length===1?await getEditedPostMedia(file):file;media_urls.push(await upload(prepared,'posts'))}media_url=media_urls[0];media_type=mediaFiles[0].type.startsWith('video/')?'video':'image'}if(music)music_url=await upload(music,'music');const postBody=body||question;const {data:post,error}=await db.from('posts').insert({author_id:user.id,body:postBody,audience:f.get('audience')||'public',media_url,media_urls,media_type,music_url}).select('id').single();if(error)throw error;if(question){const {data:poll,error:pollError}=await db.from('post_polls').insert({post_id:post.id,question}).select('id').single();if(pollError)throw pollError;const {error:optionError}=await db.from('poll_options').insert(options.map(option_text=>({poll_id:poll.id,option_text})));if(optionError)throw optionError}form.reset();clearPostMedia();hint.textContent='Posted successfully.';await loadSection()}catch(x){hint.textContent=x?.message||'Your post could not be published. Please try again.';console.error('FACEAPP createPost failed:',x)}}
-async function like(id){const buttons=[...document.querySelectorAll('[data-like]')].filter(b=>b.dataset.like===id);if(buttons.some(b=>b.dataset.busy==='1'))return;buttons.forEach(b=>{b.dataset.busy='1';b.disabled=true});try{const {data:existing,error:readError}=await db.from('post_reactions').select('id').eq('post_id',id).eq('user_id',user.id).maybeSingle();if(readError)throw readError;if(existing){const {error}=await db.from('post_reactions').delete().eq('id',existing.id).eq('user_id',user.id);if(error)throw error;buttons.forEach(b=>{const count=Math.max(0,Number(b.dataset.likeCount||0)-1);b.dataset.likeCount=String(count);b.innerHTML=b.closest('.reel-side-actions,.faceapp-action-rail')?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><small>'+count+'</small>':'♡ Like · '+count;b.setAttribute('aria-pressed','false')})}else{const {error}=await db.from('post_reactions').insert({post_id:id,user_id:user.id,reaction:'like'});if(error)throw error;buttons.forEach(b=>{const count=Number(b.dataset.likeCount||0)+1;b.dataset.likeCount=String(count);b.innerHTML=b.closest('.reel-side-actions,.faceapp-action-rail')?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><small>'+count+'</small>':'♥ Liked · '+count;b.setAttribute('aria-pressed','true')})}}catch(error){const post=document.querySelector('[data-post="'+id+'"],[data-reel="'+id+'"]');const feedback=post?.querySelector('.post-feedback,.reel-feedback');if(feedback)feedback.textContent='Like could not be saved: '+error.message;else showInlineActionMessage('Like could not be saved: '+error.message)}finally{buttons.forEach(b=>{delete b.dataset.busy;b.disabled=false})}}async function deletePost(id){if(!id||!user?.id)return;const card=document.querySelector('article.post[data-post="'+CSS.escape(String(id))+'"]');const isMarkedOwner=card?.dataset.ownPost==='true';const {data:owned,error:checkError}=await db.from('posts').select('id').eq('id',id).eq('author_id',user.id).maybeSingle();if(checkError){showInlineActionMessage('Could not verify post ownership: '+checkError.message);return}if(!owned){if(isMarkedOwner)showInlineActionMessage('Your account could not be confirmed as the owner of this post. Refresh and try again.');else showInlineActionMessage('You can only delete posts you published.');return}if(!await faceappDialog({title:'Delete your post?',message:'This post and its Reel will be permanently deleted.',confirmLabel:'Delete',danger:true}))return;const {error}=await db.from('posts').delete().eq('id',id).eq('author_id',user.id);if(error){showInlineActionMessage('Could not delete post: '+error.message);return}reelRows=reelRows.filter(p=>String(p.id)!==String(id));loadSection()}
+async function like(id){
+ const buttons=[...document.querySelectorAll('[data-like]')].filter(b=>b.dataset.like===String(id));
+ if(!buttons.length||buttons.some(b=>b.dataset.busy==='1'))return false;
+ buttons.forEach(b=>{b.dataset.busy='1';b.disabled=true});
+ const paint=(liked,count)=>{
+  buttons.forEach(b=>{
+   b.dataset.likeCount=String(count);
+   b.setAttribute('aria-pressed',String(liked));
+   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><small>'+count+'</small>';
+  });
+ };
+ try{
+  const {data:existing,error:readError}=await db.from('post_reactions').select('id').eq('post_id',id).eq('user_id',user.id).maybeSingle();
+  if(readError)throw readError;
+  const currentCount=Math.max(0,...buttons.map(b=>Number(b.dataset.likeCount||0)));
+  if(existing){
+   const {error}=await db.from('post_reactions').delete().eq('id',existing.id).eq('user_id',user.id);
+   if(error)throw error;
+   paint(false,Math.max(0,currentCount-1));
+  }else{
+   const {error}=await db.from('post_reactions').insert({post_id:id,user_id:user.id,reaction:'like'});
+   if(error){
+    // A unique (post_id,user_id) constraint may reject a concurrent insert from another tab.
+    // Re-read and render the persisted state instead of incrementing twice.
+    const {data:latest,error:latestError}=await db.from('post_reactions').select('id').eq('post_id',id).eq('user_id',user.id).maybeSingle();
+    if(latestError||!latest)throw error;
+    paint(true,currentCount);
+    return true;
+   }
+   paint(true,currentCount+1);
+  }
+  return true;
+ }catch(error){
+  const post=document.querySelector('[data-post="'+CSS.escape(String(id))+'"],[data-reel="'+CSS.escape(String(id))+'"]');
+  const feedback=post?.querySelector('.post-feedback,.reel-feedback');
+  if(feedback)feedback.textContent='Like could not be saved: '+error.message;
+  else showInlineActionMessage('Like could not be saved: '+error.message);
+  return false;
+ }finally{
+  buttons.forEach(b=>{delete b.dataset.busy;b.disabled=false});
+ }
+}
+async function deletePost(id){if(!id||!user?.id)return;const card=document.querySelector('article.post[data-post="'+CSS.escape(String(id))+'"]');const isMarkedOwner=card?.dataset.ownPost==='true';const {data:owned,error:checkError}=await db.from('posts').select('id').eq('id',id).eq('author_id',user.id).maybeSingle();if(checkError){showInlineActionMessage('Could not verify post ownership: '+checkError.message);return}if(!owned){if(isMarkedOwner)showInlineActionMessage('Your account could not be confirmed as the owner of this post. Refresh and try again.');else showInlineActionMessage('You can only delete posts you published.');return}if(!await faceappDialog({title:'Delete your post?',message:'This post and its Reel will be permanently deleted.',confirmLabel:'Delete',danger:true}))return;const {error}=await db.from('posts').delete().eq('id',id).eq('author_id',user.id);if(error){showInlineActionMessage('Could not delete post: '+error.message);return}reelRows=reelRows.filter(p=>String(p.id)!==String(id));loadSection()}
 async function friends(v){
  const {data:requests,error:requestError}=await db.from('friend_requests').select('id,sender_id,receiver_id,status').or('sender_id.eq.'+user.id+',receiver_id.eq.'+user.id);
  if(requestError){v.innerHTML='<h1>Friends</h1><div class="notice">'+esc(requestError.message)+'</div>';return}
