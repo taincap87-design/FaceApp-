@@ -178,6 +178,10 @@ async function refreshNavBadges(){
   el.hidden=count===0;
   el.setAttribute('aria-label',count+' unread '+el.dataset.navBadge.toLowerCase());
  });
+ const summary=document.querySelector('[data-notifications-summary]');
+ if(summary)summary.textContent=counts.Notifications?counts.Notifications+' unread notification'+(counts.Notifications===1?'':'s'):'You are all caught up';
+ const markAll=document.querySelector('#markAllNotificationsRead');
+ if(markAll)markAll.hidden=counts.Notifications===0;
 }
 let faceappMessageAlertChannel=null,faceappMessageAlertUserId=null;
 function setupGlobalMessageAlerts(){
@@ -193,7 +197,13 @@ function setupGlobalMessageAlerts(){
    refreshNavBadges();
    if(section==='Notifications'){const view=$('#view');if(view?.isConnected)notifications(view)}
   })
-  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>refreshNavBadges())
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},payload=>{
+   refreshNavBadges();
+   if(section==='Notifications'&&payload.new?.read_at){
+    const view=$('#view'),row=view?.querySelector('[data-notification-id="'+payload.new.id+'"]');
+    if(row){row.classList.remove('is-unread');row.classList.add('is-read');row.querySelector('.notification-unread-dot')?.remove()}
+   }
+  })
   .subscribe(status=>{
    if(status==='SUBSCRIBED')refreshNavBadges();
    else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('FaceApp notification realtime status:',status);
@@ -879,12 +889,12 @@ async function openNotificationTarget(n){
  else if(kind.includes('message'))navigateTo('Messages');
  else navigateTo('Notifications');
 }
-function notificationDisplayText(value,kind=''){
+function notificationDisplayText(value,kind='',actor={}){
  const raw=String(value||'').trim();
  const markerIndex=raw.indexOf('FACEAPP_REPLY::');
  if(markerIndex>=0){
-  const prefix=raw.slice(0,markerIndex).replace(/\\n/g,' ').replace(/[\r\n]+/g,' ').trim();
-  const header=raw.slice(markerIndex).split(/\r?\n|\\n/,1)[0];
+  const prefix=raw.slice(0,markerIndex).replace(/\\n/g,' ').replace(/[\\r\\n]+/g,' ').trim();
+  const header=raw.slice(markerIndex).split(/\\r?\\n|\\\\n/,1)[0];
   const parts=header.split('::');
   let quotedText='';
   try{quotedText=decodeURIComponent(parts[3]||'').trim()}catch(error){quotedText=String(parts[3]||'').trim()}
@@ -893,22 +903,26 @@ function notificationDisplayText(value,kind=''){
  }
  const storyMarker=raw.indexOf('FACEAPP_STORY_REPLY::');
  if(storyMarker>=0){
-  const prefix=raw.slice(0,storyMarker).replace(/\\n/g,' ').replace(/[\r\n]+/g,' ').trim();
+  const prefix=raw.slice(0,storyMarker).replace(/\\n/g,' ').replace(/[\\r\\n]+/g,' ').trim();
   return prefix||'Story reply';
  }
- const clean=raw.replace(/FACEAPP_(?:REPLY|STORY_REPLY)::[^\r\n]*(?:\r?\n|\\n)?/g,'').trim();
- if(!clean&&String(kind).toLowerCase().includes('message'))return 'New message';
+ const clean=raw.replace(/FACEAPP_(?:REPLY|STORY_REPLY)::[^\\r\\n]*(?:\\r?\\n|\\\\n)?/g,'').trim();
+ const actorName=String(actor?.display_name||actor?.username||'Someone').trim()||'Someone';
+ const actions={post_like:'liked your post.',post_comment:'commented on your post.',post_repost:'reposted your post.',friend_request:'sent you a friend request.',new_message:'sent you a message.',story_like:'liked your story.',story_mention:'mentioned you in a story.',story_reply:'replied to your story.'};
+ const action=actions[String(kind||'').toLowerCase()];
+ if(action)return actorName+' '+action;
+ if(!clean&&String(kind).toLowerCase().includes('message'))return actorName+' sent you a message.';
  return clean||'New notification';
 }
 async function notifications(v){
  const [{data,error},{count:unreadCount,error:countError}]=await Promise.all([
-  db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
+  db.from('notifications').select('*,actor:profiles!notifications_actor_id_fkey(display_name,username,avatar_url)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
   db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).is('read_at',null)
  ]);
  if(error){v.innerHTML='<h1>Notifications</h1><div class="notice">'+esc(error.message)+'</div>';return}
  if(countError)console.warn('Could not count all unread notifications:',countError.message);
  const rows=data||[],unread=typeof unreadCount==='number'?unreadCount:rows.filter(n=>!n.read_at).length;
- v.innerHTML='<section class="notifications-page"><div class="notifications-heading"><div><h1>Notifications</h1><p class="muted small">'+(unread?unread+' unread notification'+(unread===1?'':'s'):'You are all caught up')+'</p></div>'+(unread?'<button type="button" class="secondary" id="markAllNotificationsRead">Mark all read</button>':'')+'</div><div class="panel notifications-list">'+(rows.map(n=>'<button type="button" class="notification-row '+(n.read_at?'is-read':'is-unread')+'" data-notification-id="'+esc(n.id)+'"><span class="notification-symbol" aria-hidden="true">'+(String(n.kind||'').toLowerCase().includes('message')?'✉':String(n.kind||'').toLowerCase().includes('friend')?'♙':String(n.kind||'').toLowerCase().includes('story')?'◉':String(n.kind||'').toLowerCase().includes('comment')?'▤':'♡')+'</span><span class="notification-copy"><b>'+(esc(notificationDisplayText(n.body,n.kind)))+'</b><small>'+new Date(n.created_at).toLocaleString()+'</small></span><span class="notification-chevron" aria-hidden="true">›</span></button>').join('')||'<div class="empty">No notifications yet.</div>')+'</div></section>';
+ v.innerHTML='<section class="notifications-page"><div class="notifications-heading"><div><h1>Notifications</h1><p class="muted small" data-notifications-summary>'+(unread?unread+' unread notification'+(unread===1?'':'s'):'You are all caught up')+'</p></div>'+(unread?'<button type="button" class="secondary" id="markAllNotificationsRead">Mark all read</button>':'')+'</div><div class="panel notifications-list">'+(rows.map(n=>'<button type="button" class="notification-row '+(n.read_at?'is-read':'is-unread')+'" data-notification-id="'+esc(n.id)+'"><span class="notification-avatar" aria-hidden="true">'+(n.actor?.avatar_url?'<img src="'+esc(n.actor.avatar_url)+'" alt="" loading="lazy">':'<span class="notification-symbol">'+(String(n.kind||'').toLowerCase().includes('message')?'✉':String(n.kind||'').toLowerCase().includes('friend')?'♙':String(n.kind||'').toLowerCase().includes('story')?'◉':String(n.kind||'').toLowerCase().includes('comment')?'▤':'♡')+'</span>')+'</span><span class="notification-copy"><b>'+(esc(notificationDisplayText(n.body,n.kind,n.actor)))+'</b><small>'+new Date(n.created_at).toLocaleString()+'</small></span>'+(n.read_at?'':'<span class="notification-unread-dot" aria-label="Unread"></span>')+'</span><span class="notification-chevron" aria-hidden="true">›</span></button>').join('')||'<div class="empty">No notifications yet.</div>')+'</div></section>';
  v.querySelectorAll('[data-notification-id]').forEach(row=>row.addEventListener('click',()=>{const n=rows.find(x=>x.id===row.dataset.notificationId);if(n)openNotificationTarget(n)}));
  const all=v.querySelector('#markAllNotificationsRead');
  if(all)all.onclick=async()=>{
