@@ -2204,3 +2204,29 @@ html[data-theme="dark"] .faceapp-global-emoji-categories button.active{backgroun
 @media(max-width:600px){
   .reel-view .reel-side-actions{transform:translateY(-2%)!important;gap:16px!important}
 }
+
+
+/* Stronger Reels glyphs: thicken the SVG paths themselves, not their buttons. */
+.reel-view .reel-side-actions>button>svg{
+  display:block!important;width:37px!important;height:37px!important;
+  overflow:visible!important;color:#fff!important;
+}
+.reel-view .reel-side-actions>button>svg path{
+  fill:none!important;stroke:#fff!important;stroke-width:4.4px!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+  vector-effect:non-scaling-stroke!important;
+}
+.reel-view .reel-side-actions>button>svg circle,
+.reel-view .reel-side-actions>button>svg rect{
+  stroke:#fff!important;stroke-width:3.5px!important;
+  vector-effect:non-scaling-stroke!important;
+}
+.reel-view .reel-side-actions>button>svg.fa-comment-dots circle{
+  fill:#fff!important;stroke:#fff!important;stroke-width:1px!important;
+}
+.reel-view .reel-side-actions>button>svg.fa-comment-dots path{
+  stroke-width:3.8px!important;
+}
+.reel-view .reel-side-actions>button{
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.9))!important;
+}
