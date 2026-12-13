@@ -2549,3 +2549,59 @@ html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row{
 html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row{
   border-bottom-color:rgba(160,180,205,.18)!important;
 }
+
+
+/* FaceApp-wide type and icon weight pass: stronger readability without adding UI sheets. */
+body,
+button,input,textarea,select{
+  font-weight:500;
+}
+h1,h2,h3,h4,h5,h6,
+.app-title,.brand-title,.profile-name,.section-title,.page-title{
+  font-weight:850!important;
+  letter-spacing:-.018em;
+}
+button,.button,.btn,[role="button"],
+.nav-item,.nav-link,.tab-button,
+.menu-item,.action-button{
+  font-weight:750;
+}
+small,.muted,.meta,.timestamp,.subtitle{
+  font-weight:500;
+}
+svg{
+  shape-rendering:geometricPrecision;
+}
+button svg,
+[role="button"] svg,
+.nav-item svg,
+.nav-link svg,
+.tab-button svg,
+.menu-item svg,
+.action-button svg,
+header svg{
+  stroke-width:2.7px;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+button svg path,
+[role="button"] svg path,
+.nav-item svg path,
+.nav-link svg path,
+.tab-button svg path,
+.menu-item svg path,
+.action-button svg path,
+header svg path{
+  stroke-width:2.7px;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+/* Preserve deliberately light supporting copy and the flat Messages inbox. */
+.dm-inbox .conversation-preview,
+.dm-inbox .conversation-identity .conversation-preview{
+  font-weight:400!important;
+}
+.dm-inbox .conversation-identity b{
+  font-weight:900!important;
+}
+/* Do not introduce backgrounds, borders, shadows, or sheets in this typography pass. */
