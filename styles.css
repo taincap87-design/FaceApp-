@@ -2261,3 +2261,32 @@ html[data-theme="dark"] .faceapp-global-emoji-categories button.active{backgroun
   background:rgba(5,18,38,.78)!important;color:#fff!important;
   box-shadow:none!important;
 }
+
+
+/* Header Messages shortcut: a single compact glass control, never a backing sheet. */
+.topright .header-message-button{
+  position:relative!important;display:grid!important;place-items:center!important;
+  flex:0 0 44px!important;width:44px!important;height:44px!important;
+  min-width:44px!important;padding:0!important;
+  border:1px solid rgba(255,255,255,.72)!important;border-radius:15px!important;
+  background:rgba(255,255,255,.34)!important;color:var(--fa-ink,#172033)!important;
+  box-shadow:0 7px 20px rgba(20,45,80,.10),inset 0 1.5px 0 rgba(255,255,255,.82)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.7)!important;
+  backdrop-filter:blur(20px) saturate(1.7)!important;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease!important;
+}
+.topright .header-message-button .nav-icon{
+  display:block!important;width:25px!important;height:25px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:2.8px!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.topright .header-message-button:active{transform:scale(.94)!important}
+.topright .header-message-button:focus-visible{outline:2px solid var(--fa-blue)!important;outline-offset:3px!important}
+html[data-theme="dark"] .topright .header-message-button{
+  border-color:rgba(255,255,255,.22)!important;
+  background:rgba(19,32,51,.46)!important;color:#f5f8ff!important;
+  box-shadow:0 7px 20px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.topright .header-message-button .header-message-badge{
+  top:-4px!important;right:-4px!important;border:2px solid var(--fa-canvas,#fff)!important;
+}
