@@ -2016,3 +2016,28 @@ html[data-theme="dark"] .reel-view .reel-more-menu .post-more-dropdown button:fo
  .reel-view .reel-more-menu>summary{width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important}
  .reel-view .reel-more-menu[open]>.post-more-dropdown{right:calc(100% + 8px)!important;min-width:164px!important}
 }
+
+/* Reels creator shortcut: circular profile photo below the five action controls. */
+.reel-view .reel-side-actions>.reel-creator-profile{
+  display:grid!important;place-items:center!important;
+  flex:0 0 48px!important;width:48px!important;min-width:48px!important;
+  height:48px!important;min-height:48px!important;padding:0!important;
+  margin:5px 0 0!important;border:2px solid rgba(255,255,255,.96)!important;
+  border-radius:50%!important;overflow:hidden!important;
+  background:rgba(5,18,38,.58)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.42),0 0 0 2px rgba(24,119,242,.7)!important;
+  cursor:pointer!important;touch-action:manipulation!important;
+}
+.reel-view .reel-creator-profile .avatar{
+  display:grid!important;place-items:center!important;
+  width:100%!important;height:100%!important;min-width:0!important;
+  margin:0!important;border:0!important;border-radius:50%!important;
+  overflow:hidden!important;font-size:13px!important;
+}
+.reel-view .reel-creator-profile .avatar img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;border-radius:50%!important;
+}
+.reel-view .reel-creator-profile:focus-visible{
+  outline:3px solid #fff!important;outline-offset:3px!important;
+}
