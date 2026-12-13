@@ -2658,3 +2658,50 @@ html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row{
   position:relative!important;z-index:100061!important;flex:0 0 auto!important;
  }
 }
+
+
+/* Story editor: finger-adjustable crop and freely positioned overlays. */
+.story-editor-stage>img,
+.story-editor-stage>video{
+  transform-origin:center center;
+  will-change:transform;
+}
+.story-editor-stage.is-cropping>img,
+.story-editor-stage.is-cropping>video{
+  cursor:grab;
+  touch-action:none!important;
+}
+.story-editor-stage.is-cropping>img:active,
+.story-editor-stage.is-cropping>video:active{cursor:grabbing}
+.story-editor-overlay{pointer-events:none!important}
+.story-editor-overlay .story-overlay-item{
+  position:absolute;
+  left:50%;
+  top:50%;
+  max-width:88%;
+  transform:translate(-50%,-50%);
+  pointer-events:auto!important;
+  touch-action:none!important;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+  z-index:2;
+}
+.story-editor-overlay .story-overlay-item:active{cursor:grabbing}
+.story-editor-overlay .story-overlay-item[data-overlay-kind="text"]{
+  min-width:24px;
+  padding:4px 8px;
+  border-radius:8px;
+  background:rgba(0,0,0,.12);
+  font-size:22px;
+}
+.story-editor-overlay .story-overlay-item[data-overlay-kind="mention"]{
+  padding:4px 8px;
+  border-radius:8px;
+  background:rgba(0,0,0,.38);
+  font-size:14px;
+}
+.story-editor-overlay .story-overlay-item[data-sticker-index]{
+  font-size:42px;
+  line-height:1.1;
+}
