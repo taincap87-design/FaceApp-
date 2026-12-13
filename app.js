@@ -1310,7 +1310,11 @@ function showStartupFailure(error){
  document.getElementById('faceappStartupSignout')?.addEventListener('click',async()=>{await db.auth.signOut();user=null;profile=null;authStateInitialized=false;authScreen()});
 }
 async function applyAuthSession(session,eventName='INITIAL_SESSION'){
- const previousUserId=user?.id||null;
+ const previousUserId=user?.id||null,nextUserId=session?.user?.id||null;
+ if(previousUserId&&previousUserId!==nextUserId&&faceappMessageAlertChannel){
+  const previousChannel=faceappMessageAlertChannel;faceappMessageAlertChannel=null;faceappMessageAlertUserId=null;
+  db.removeChannel(previousChannel);
+ }
  startupSession=session||null;authStateInitialized=true;user=session?.user||null;
  // A routine token refresh must not rebuild the app shell. In particular, Android may refresh
  // the Supabase session while the native photo picker is open; rendering here would discard
