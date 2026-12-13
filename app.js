@@ -956,7 +956,7 @@ async function openChat(id,openOptions=false){
  const sentIds=chatRows.filter(m=>m.sender_id===user.id).map(m=>m.id);
  let seenMessageIds=new Set();
  if(sentIds.length){const {data:seenRows}=await db.from('message_receipts').select('message_id').in('message_id',sentIds);seenMessageIds=new Set((seenRows||[]).map(x=>x.message_id))}
- view.innerHTML='<section class="dm-screen"><header class="dm-topbar"><button class="dm-back" id="dmBack" type="button" aria-label="Back to messages">‹</button><div class="dm-top-identity">'+headerIdentity+(isGroup?'<h3>'+esc(title||'Group chat')+'</h3>':'')+'</div><div class="dm-menu-wrap"><button class="dm-menu-trigger" id="dmMenuTrigger" type="button" aria-label="Conversation options" aria-expanded="false">⋮</button><div class="dm-menu hidden" id="dmMenu"><button type="button" data-dm-action="delete">Delete conversation</button>'+(isGroup?'':'<button type="button" data-dm-action="block">Block user</button><button type="button" data-dm-action="report">Report spam</button>')+'</div></div></header><div class="dm-chat-messages" id="chatMessages">'+chatRows.map(m=>messageHtml(m,seenMessageIds.has(m.id),people.find(p=>p.id===m.sender_id)||null)).join('')+'</div><div class="dm-reply-preview hidden" id="replyingTo"><div><b id="replyingToName">Replying to message</b><span id="replyingToText"></span></div><button type="button" id="cancelReply" aria-label="Cancel reply">×</button></div><form class="dm-chat-send" id="chatSend"><button class="chat-emoji" type="button" id="chatEmoji" aria-label="Open emoji picker" aria-expanded="false" title="Emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.2s1.4 2 4 2 4-2 4-2M8.5 9.5h.01M15.5 9.5h.01"/></svg></button><button class="chat-attach" type="button" id="chatAttach" aria-label="Attach media">＋</button><input type="file" id="chatMediaPicker" accept="image/*,video/*" multiple hidden><div class="chat-emoji-picker chat-emoji-keyboard hidden" id="chatEmojiPicker" role="group" aria-label="FaceApp emoji keyboard"><div class="chat-emoji-picker-head"><b>FaceApp Emoji Keyboard</b><button type="button" id="chatEmojiClose" aria-label="Close emoji keyboard">×</button></div><div class="chat-emoji-categories" id="chatEmojiCategories" aria-label="Emoji categories"></div><div class="chat-emoji-grid" role="group" aria-label="Emojis"></div><div class="chat-emoji-keyboard-footer"><button type="button" id="chatEmojiABC" aria-label="Return to text keyboard">ABC</button><span>FaceApp</span><button type="button" id="chatEmojiBackspace" aria-label="Delete previous character">⌫</button><button type="button" id="chatEmojiDone" aria-label="Close emoji keyboard">Done</button></div></div><input class="field" name="body" autocomplete="off" placeholder="Message…" required><span class="chat-recording-status" id="chatRecordingStatus" hidden aria-live="polite"></span><button class="chat-mic" type="button" id="chatMic" aria-label="Record voice message" title="Record voice message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2M8.5 21.2h7"/></svg></button><button class="chat-submit" aria-label="Send message" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3L3 11.5Zm8.3 2.2L21 3"/></svg></button></form><div class="chat-typing hidden" id="chatTyping" aria-live="polite"><span></span><span></span><span></span><small>typing</small></div></section>';
+ view.innerHTML='<section class="dm-screen"><header class="dm-topbar"><button class="dm-back" id="dmBack" type="button" aria-label="Back to messages">‹</button><div class="dm-top-identity">'+headerIdentity+(isGroup?'<h3>'+esc(title||'Group chat')+'</h3>':'')+'</div><div class="dm-menu-wrap"><button class="dm-menu-trigger" id="dmMenuTrigger" type="button" aria-label="Conversation options" aria-expanded="false">⋮</button><div class="dm-menu hidden" id="dmMenu"><button type="button" data-dm-action="delete">Delete conversation</button>'+(isGroup?'':'<button type="button" data-dm-action="block">Block user</button><button type="button" data-dm-action="report">Report spam</button>')+'</div></div></header><div class="dm-chat-messages" id="chatMessages">'+chatRows.map(m=>messageHtml(m,seenMessageIds.has(m.id),people.find(p=>p.id===m.sender_id)||null)).join('')+'</div><div class="dm-reply-preview hidden" id="replyingTo"><div><b id="replyingToName">Replying to message</b><span id="replyingToText"></span></div><button type="button" id="cancelReply" aria-label="Cancel reply">×</button></div><form class="dm-chat-send" id="chatSend"><button class="chat-emoji" type="button" id="chatEmoji" aria-label="Open emoji picker" aria-expanded="false" title="Emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.2s1.4 2 4 2 4-2 4-2M8.5 9.5h.01M15.5 9.5h.01"/></svg></button><button class="chat-attach" type="button" id="chatAttach" aria-label="Attach media">＋</button><input type="file" id="chatMediaPicker" accept="image/*,video/*" multiple hidden><div class="chat-emoji-picker chat-emoji-keyboard hidden" id="chatEmojiPicker" role="group" aria-label="FaceApp emoji keyboard"><div class="chat-emoji-picker-head"><b>FaceApp Emoji Keyboard</b><button type="button" id="chatEmojiClose" aria-label="Close emoji keyboard">×</button></div><div class="chat-emoji-categories" id="chatEmojiCategories" aria-label="Emoji categories"></div><input class="chat-emoji-search" id="chatEmojiSearch" type="search" placeholder="Search all emojis" autocomplete="off" aria-label="Search emojis"><div class="chat-emoji-grid" role="group" aria-label="Emojis"></div><div class="chat-emoji-keyboard-footer"><button type="button" id="chatEmojiABC" aria-label="Return to text keyboard">ABC</button><span>FaceApp</span><button type="button" id="chatEmojiBackspace" aria-label="Delete previous character">⌫</button><button type="button" id="chatEmojiDone" aria-label="Close emoji keyboard">Done</button></div></div><input class="field" name="body" autocomplete="off" placeholder="Message…" required><span class="chat-recording-status" id="chatRecordingStatus" hidden aria-live="polite"></span><button class="chat-mic" type="button" id="chatMic" aria-label="Record voice message" title="Record voice message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2M8.5 21.2h7"/></svg></button><button class="chat-submit" aria-label="Send message" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3L3 11.5Zm8.3 2.2L21 3"/></svg></button></form><div class="chat-typing hidden" id="chatTyping" aria-live="polite"><span></span><span></span><span></span><small>typing</small></div></section>';
  $('#dmBack').onclick=()=>{if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;messages($('#view'))};
  const profileBtn=$('#dmPersonProfile');if(profileBtn&&primary)profileBtn.onclick=()=>openMemberProfile(primary.id,false);
  const menuButton=$('#dmMenuTrigger'),menu=$('#dmMenu');
@@ -970,34 +970,50 @@ async function openChat(id,openOptions=false){
  const replyBar=$('#replyingTo'),replyName=$('#replyingToName'),replyText=$('#replyingToText'),chatInput=$('#chatSend input[name="body"]');
 
  const emojiButton=$('#chatEmoji'),emojiPicker=$('#chatEmojiPicker'),emojiGrid=emojiPicker?.querySelector('.chat-emoji-grid'),emojiCategories=$('#chatEmojiCategories');
- const faceAppEmojiCategories=[
-  {name:'Smileys',icon:'😀',emojis:'😀 😃 😄 😁 😆 😅 😂 🤣 🥲 🥹 😊 😇 🙂 🙃 😉 😍 🥰 😘 😗 😚 😙 😋 😛 😜 🤪 😎 🥳 🤗 🤔 🫡 🤭 🫢 😴 😭 🥺 😤 😡 🤯 😮 😢 😔 😌 🫠 🫣 🤦 🤷'.split(' ')},
-  {name:'People',icon:'👋',emojis:'👋 🤝 🫶 💪 🙏 👏 🙌 👍 👎 👌 ✌️ 🤞 🫰 🤟 🤘 👏 🧑‍🤝‍🧑 💃 🕺 🧍'.split(' ')},
-  {name:'Nature',icon:'🌿',emojis:'🌹 🌸 🌺 💐 🍀 🌻 🌼 🌷 🌱 🌳 🌴 🌵 🌞 🌙 ⭐ ✨ 🔥 🌈 ☁️ ❄️'.split(' ')},
-  {name:'Food',icon:'🍕',emojis:'🍎 🍓 🍉 🍇 🍒 🍑 🥭 🍍 🍌 🍋 🥑 🍔 🍟 🍕 🌭 🍿 🧁 🎂 🍫 ☕ 🥤'.split(' ')},
-  {name:'Activities',icon:'⚽',emojis:'⚽ 🏀 🏈 ⚾ 🎾 🏐 🎮 🎯 🎲 🏆 🥇 🎉 🎊 🎁 🎈 🎵 🎶 🎤'.split(' ')},
-  {name:'Travel',icon:'🚗',emojis:'🚗 🚕 🚌 🚎 🏍️ 🚲 ✈️ 🚀 🚢 🏖️ 🏝️ 🏠 🏙️ 🌍'.split(' ')},
-  {name:'Objects',icon:'💡',emojis:'💡 📱 💻 ⌚ 📷 🎧 🔑 💎 💰 💌 📦 🛍️ 📝 📚'.split(' ')},
-  {name:'Symbols',icon:'❤️',emojis:'❤️ 🩷 🧡 💛 💚 🩵 💙 💜 🤍 🖤 💔 💕 💞 💖 💗 💓 💯 ♻️ ❗ ❓'.split(' ')}
- ];
- let activeEmojiCategory=0;
+ const emojiSearch=$('#chatEmojiSearch');
+ let emojiCatalog=null,activeEmojiCategory=1,emojiVisibleCount=180;
+ const emojiCategoryIcons={'Smileys & Emotion':'😀','People & Body':'👋','Animals & Nature':'🐻','Food & Drink':'🍕','Travel & Places':'🚀','Activities':'⚽','Objects':'💡','Symbols':'❤️','Flags':'🏁','Component':'🎨'};
+ const emojiCategoryNames=()=>['Recent',...(emojiCatalog?.groups||[])];
+ const recentEmojiValues=()=>{try{return JSON.parse(localStorage.getItem('faceapp:emoji-recent:'+user.id)||'[]').slice(0,60)}catch(e){return []}};
+ const rememberEmoji=emoji=>{try{const recent=[emoji,...recentEmojiValues().filter(item=>item!==emoji)].slice(0,60);localStorage.setItem('faceapp:emoji-recent:'+user.id,JSON.stringify(recent))}catch(e){}};
+ const emojiItemHtml=item=>{
+  const animatedCode=faceAppEmojiAnimationByEmoji.get(item[0]);
+  const visual=animatedCode?'<img class="chat-emoji-animation" src="https://fonts.gstatic.com/s/e/notoemoji/latest/'+animatedCode+'/512.gif" alt="'+esc(item[0])+'" loading="lazy" decoding="async" onerror="this.replaceWith(document.createTextNode(this.alt))">':esc(item[0]);
+  return '<button type="button" class="chat-emoji-option" data-chat-emoji="'+esc(item[0])+'" aria-label="Insert '+esc(item[1])+'" title="'+esc(item[1])+'">'+visual+'</button>';
+ };
  const renderEmojiCategory=index=>{
   if(!emojiGrid)return;
-  activeEmojiCategory=Math.max(0,Math.min(index,faceAppEmojiCategories.length-1));
-  emojiGrid.innerHTML=faceAppEmojiCategories[activeEmojiCategory].emojis.map(emoji=>'<button type="button" class="chat-emoji-option" data-chat-emoji="'+emoji+'" aria-label="Insert '+emoji+'">'+emoji+'</button>').join('');
+  if(!emojiCatalog){emojiGrid.innerHTML='<div class="chat-emoji-loading">Loading the full Emoji 18.0 library…</div>';return}
+  const names=emojiCategoryNames();
+  activeEmojiCategory=Math.max(0,Math.min(index,names.length-1));
+  const query=String(emojiSearch?.value||'').trim().toLocaleLowerCase();
+  let items;
+  if(query)items=emojiCatalog.emojis.filter(item=>(item[0]+' '+item[1]+' '+item[2]+' '+item[3]).toLocaleLowerCase().includes(query));
+  else if(activeEmojiCategory===0){const byEmoji=new Map(emojiCatalog.emojis.map(item=>[item[0],item]));items=recentEmojiValues().map(value=>byEmoji.get(value)).filter(Boolean)}
+  else{const selected=names[activeEmojiCategory];items=emojiCatalog.emojis.filter(item=>item[2]===selected)}
+  const visible=items.slice(0,emojiVisibleCount);
+  emojiGrid.innerHTML=visible.map(emojiItemHtml).join('')+(items.length>visible.length?'<button type="button" class="chat-emoji-load-more" data-emoji-load-more>Show more ('+(items.length-visible.length)+')</button>':'')+(!items.length?'<div class="chat-emoji-empty">'+(query?'No matching emoji. Try another name or keyword.':'Your recent emojis will appear here.')+'</div>':'');
   emojiCategories?.querySelectorAll('[data-emoji-category]').forEach(button=>button.classList.toggle('active',Number(button.dataset.emojiCategory)===activeEmojiCategory));
  };
- if(emojiCategories)emojiCategories.innerHTML=faceAppEmojiCategories.map((category,index)=>'<button type="button" class="chat-emoji-category'+(index===0?' active':'')+'" data-emoji-category="'+index+'" aria-label="'+category.name+'" title="'+category.name+'">'+category.icon+'</button>').join('');
- renderEmojiCategory(0);
+ if(emojiCategories)emojiCategories.innerHTML=emojiCategoryNames().map((category,index)=>'<button type="button" class="chat-emoji-category'+(index===1?' active':'')+'" data-emoji-category="'+index+'" aria-label="'+esc(category)+'" title="'+esc(category)+'">'+(index===0?'🕘':emojiCategoryIcons[category]||'😀')+'</button>').join('');
+ const emojiCatalogPromise=fetch('./emoji-data-18.json?v=unicode18-20261213').then(response=>{if(!response.ok)throw new Error('Emoji library unavailable');return response.json()}).then(data=>{
+  emojiCatalog=data;window.__faceappEmoji18=data;
+  emojiCategories.innerHTML=emojiCategoryNames().map((category,index)=>'<button type="button" class="chat-emoji-category'+(index===1?' active':'')+'" data-emoji-category="'+index+'" aria-label="'+esc(category)+'" title="'+esc(category)+'">'+(index===0?'🕘':emojiCategoryIcons[category]||'😀')+'</button>').join('');
+  renderEmojiCategory(activeEmojiCategory);
+  return data;
+ }).catch(error=>{if(emojiGrid)emojiGrid.innerHTML='<div class="chat-emoji-empty">The emoji library could not load. Check your connection and reopen the keyboard.</div>';throw error});
+ renderEmojiCategory(activeEmojiCategory);
  const closeEmojiPicker=()=>{emojiPicker?.classList.add('hidden');emojiButton?.setAttribute('aria-expanded','false')};
  const insertChatEmoji=emoji=>{
   if(!chatInput)return;
   const start=chatInput.selectionStart??chatInput.value.length,end=chatInput.selectionEnd??start;
   chatInput.setRangeText(emoji,start,end,'end');
   chatInput.dispatchEvent(new Event('input',{bubbles:true}));
+  rememberEmoji(emoji);
+  if(activeEmojiCategory===0)renderEmojiCategory(0);
  };
  if(emojiButton&&emojiPicker){
-  emojiButton.onclick=()=>{const open=emojiPicker.classList.toggle('hidden')===false;emojiButton.setAttribute('aria-expanded',String(open));if(open)renderEmojiCategory(activeEmojiCategory)};
+  emojiButton.onclick=()=>{const open=emojiPicker.classList.toggle('hidden')===false;emojiButton.setAttribute('aria-expanded',String(open));if(open){renderEmojiCategory(activeEmojiCategory);emojiCatalogPromise.then(()=>loadFaceAppEmojiAnimations().then(()=>renderEmojiCategory(activeEmojiCategory))).catch(()=>{})}};
   $('#chatEmojiClose')?.addEventListener('click',closeEmojiPicker);
   $('#chatEmojiDone')?.addEventListener('click',closeEmojiPicker);
   $('#chatEmojiABC')?.addEventListener('click',()=>{closeEmojiPicker();chatInput?.focus()});
@@ -1008,11 +1024,15 @@ async function openChat(id,openOptions=false){
    else chatInput.setRangeText('',start,end,'end');
    chatInput.dispatchEvent(new Event('input',{bubbles:true}));
   });
-  emojiCategories?.addEventListener('click',event=>{const button=event.target.closest('[data-emoji-category]');if(button)renderEmojiCategory(Number(button.dataset.emojiCategory))});
-  emojiGrid?.addEventListener('click',event=>{const option=event.target.closest('[data-chat-emoji]');if(option)insertChatEmoji(option.dataset.chatEmoji)});
+  emojiCategories?.addEventListener('click',event=>{const button=event.target.closest('[data-emoji-category]');if(button){emojiVisibleCount=180;if(emojiSearch)emojiSearch.value='';renderEmojiCategory(Number(button.dataset.emojiCategory))}});
+  emojiGrid?.addEventListener('click',event=>{const more=event.target.closest('[data-emoji-load-more]');if(more){emojiVisibleCount+=180;renderEmojiCategory(activeEmojiCategory);return}const option=event.target.closest('[data-chat-emoji]');if(option)insertChatEmoji(option.dataset.chatEmoji)});
+  emojiSearch?.addEventListener('input',()=>{emojiVisibleCount=180;renderEmojiCategory(activeEmojiCategory)});
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeEmojiPicker()});
  }
-
+ emojiCatalogPromise.then(()=>loadFaceAppEmojiAnimations().then(()=>{
+  renderEmojiCategory(activeEmojiCategory);
+  document.querySelectorAll('#chatMessages .message-body-text').forEach(node=>{node.innerHTML=renderAnimatedEmojiText(node.dataset.rawMessage||'')});
+ })).catch(()=>{});
  const clearReply=()=>{replyTarget=null;replyBar?.classList.add('hidden');if(replyName)replyName.textContent='Replying to message';if(replyText)replyText.textContent=''};
  if($('#cancelReply'))$('#cancelReply').onclick=clearReply;
  window.__faceappReplyToMessage=message=>{replyTarget=message;const person=(window.__faceappChatPeople||[]).find(p=>p.id===message.sender_id);if(replyName)replyName.textContent='Replying to '+(message.sender_id===user.id?'yourself':(person?.display_name||person?.username||'member'));if(replyText)replyText.textContent=messagePreviewText(message.body).slice(0,120);replyBar?.classList.remove('hidden');chatInput?.focus()};
@@ -1158,6 +1178,28 @@ function messageReplyQuoteText(value,depth=0){
  return body.replace(/^FACEAPP_STORY_REPLY::[^\n]*\n/,'').replace(/\s+/g,' ').trim();
 }
 async function loadEncryptedChatMedia(container){if(!container)return;for(const button of container.querySelectorAll('[data-chat-media-url]:not([data-media-ready])')){button.dataset.mediaReady='1';try{const response=await fetch(button.dataset.chatMediaUrl);if(!response.ok)throw new Error('download failed');const encrypted=await response.arrayBuffer();const fromBase64=value=>Uint8Array.from(atob(value),character=>character.charCodeAt(0));const key=await crypto.subtle.importKey('raw',fromBase64(button.dataset.chatMediaKey),{name:'AES-GCM'},false,['decrypt']);const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromBase64(button.dataset.chatMediaIv)},key,encrypted);const type=button.dataset.chatMediaType||'application/octet-stream';const localUrl=URL.createObjectURL(new Blob([clear],{type}));button.dataset.localMediaUrl=localUrl;button.innerHTML=type.startsWith('video/')?'<video src="'+localUrl+'" controls playsinline preload="metadata"></video>':'<img src="'+localUrl+'" alt="Photo attachment" loading="lazy">';button.onclick=()=>{const media=button.querySelector('img,video');if(media?.tagName==='IMG'){const viewer=document.createElement('div');viewer.className='chat-media-viewer';viewer.innerHTML='<button type="button" aria-label="Close">×</button><img src="'+localUrl+'" alt="Photo attachment">';document.body.appendChild(viewer);viewer.querySelector('button').onclick=()=>viewer.remove();viewer.onclick=event=>{if(event.target===viewer)viewer.remove()}}}}catch(error){button.textContent='Attachment unavailable';button.disabled=true}}}
+let faceAppEmojiAnimationByEmoji=new Map(),faceAppEmojiAnimationCatalogPromise=null,faceAppEmojiAnimationRegex=null;
+async function loadFaceAppEmojiAnimations(){
+ if(faceAppEmojiAnimationCatalogPromise)return faceAppEmojiAnimationCatalogPromise;
+ faceAppEmojiAnimationCatalogPromise=fetch('https://googlefonts.github.io/noto-emoji-animation/data/api.json').then(response=>{if(!response.ok)throw new Error('Animated emoji catalog unavailable');return response.json()}).then(data=>{
+  const icons=Array.isArray(data.icons)?data.icons:[];
+  const normalize=value=>String(value||'').toLowerCase().replace(/[\s_]+/g,'-');
+  const byCodepoint=new Map((window.__faceappEmoji18?.emojis||[]).map(item=>[item[4],item[0]]));
+  icons.forEach(icon=>{const code=normalize(icon.codepoint);const emoji=byCodepoint.get(code);if(emoji)faceAppEmojiAnimationByEmoji.set(emoji,code)});
+  const keys=[...faceAppEmojiAnimationByEmoji.keys()].sort((a,b)=>b.length-a.length);
+  faceAppEmojiAnimationRegex=keys.length?new RegExp('('+keys.map(value=>value.replace(/[.*+?^$()|[\]\\]/g,'\\function messageHtml(m,seen=false,senderProfile=null){')).join('|')+')','gu'):null;
+  return faceAppEmojiAnimationByEmoji;
+ });
+ return faceAppEmojiAnimationCatalogPromise;
+}
+function renderAnimatedEmojiText(value){
+ const text=String(value??'');
+ if(!faceAppEmojiAnimationRegex)return esc(text);
+ return text.split(faceAppEmojiAnimationRegex).map(part=>{
+  const code=faceAppEmojiAnimationByEmoji.get(part);
+  return code?'<img class="chat-inline-animated-emoji" src="https://fonts.gstatic.com/s/e/notoemoji/latest/'+code+'/512.gif" alt="'+esc(part)+'" title="'+esc(part)+'" loading="lazy" decoding="async" onerror="this.replaceWith(document.createTextNode(this.alt))">':esc(part);
+ }).join('');
+}
 function messageHtml(m,seen=false,senderProfile=null){
  const isMine=String(m.sender_id)===String(user.id);
  const original=String(m.body||'').replace(/\\n/g,'\n');let body=original,replyHeaders=[],storyReply=null,replyDepth=0;
@@ -1172,7 +1214,7 @@ function messageHtml(m,seen=false,senderProfile=null){
  if(body.startsWith('FACEAPP_VOICE::')){try{voiceMessage=JSON.parse(decodeURIComponent(body.slice('FACEAPP_VOICE::'.length)))}catch(error){voiceMessage=null}}
  if(voiceMessage?.url&&voiceMessage?.key&&voiceMessage?.iv){content='<div class="voice-message"><span class="voice-message-label">Voice message</span><button type="button" class="voice-message-play" data-play-voice data-voice-url="'+esc(voiceMessage.url)+'" data-voice-key="'+esc(voiceMessage.key)+'" data-voice-iv="'+esc(voiceMessage.iv)+'" data-voice-type="'+esc(voiceMessage.type||'audio/webm')+'">▶ Play voice message</button></div>'}else if(body.startsWith('FACEAPP_VOICE::')){content='<div class="voice-message"><span class="voice-message-label">Voice message unavailable</span></div>'}
  else if(storyReply){const {kind,url,ownerId,ownerName:encodedOwnerName,reply}=storyReply;let ownerName='their';try{if(encodedOwnerName)ownerName=decodeURIComponent(encodedOwnerName)}catch(e){}const senderName=senderProfile?.display_name||senderProfile?.username||'A friend';const sentByCurrentUser=String(m.sender_id)===String(user.id);const storyBelongsToCurrentUser=ownerId?String(ownerId)===String(user.id):!sentByCurrentUser;const label=sentByCurrentUser?(storyBelongsToCurrentUser?'You replied to your own story':'You replied to '+ownerName+"’s story"):(storyBelongsToCurrentUser?senderName+' replied to your story':senderName+' replied to '+ownerName+"’s story");const preview=kind==='video'?'<video class="story-reply-media" src="'+esc(url)+'" muted playsinline preload="metadata"></video>':'<img class="story-reply-media" src="'+esc(url)+'" alt="Story preview" loading="lazy">';content='<div class="story-reply-card"><div class="story-reply-label">'+esc(label)+'</div>'+preview+'<div class="story-reply-text">'+esc(reply)+'</div></div>';
- }else if(body.startsWith('FACEAPP_MEDIA::')){let media=[];try{media=JSON.parse(decodeURIComponent(body.slice('FACEAPP_MEDIA::'.length)))}catch(e){}content='<div class="chat-media-grid">'+(Array.isArray(media)?media.map((item,index)=>'<button type="button" class="chat-media-item" data-chat-media-index="'+index+'" data-chat-media-url="'+esc(item.url)+'" data-chat-media-key="'+esc(item.key)+'" data-chat-media-iv="'+esc(item.iv)+'" data-chat-media-type="'+esc(item.type)+'" aria-label="Open '+(item.type==='video'?'video':'photo')+' attachment">'+(item.type==='video'?'<span class="chat-media-video-placeholder">▶ Video</span>':'<span class="chat-media-photo-placeholder">Photo</span>')+'</button>').join(''):'')+'</div>'}else if(body.startsWith('FACEAPP_POST_SHARE::')){let post=null;try{post=JSON.parse(decodeURIComponent(body.slice('FACEAPP_POST_SHARE::'.length)))}catch(e){}if(post){const senderName=senderProfile?.display_name||senderProfile?.username||'A friend';const label=isMine?'You shared a post':senderName+' shared a post with you';const author='<div class="shared-post-author">'+(post.author_avatar?'<img src="'+esc(post.author_avatar)+'" alt="">':'<span class="shared-post-avatar">f</span>')+'<span><b>'+esc(post.author_name||'FACEAPP member')+'</b><small>@'+esc(post.author_username||'member')+'</small></span></div>';const media=post.media_url?(post.media_type==='video'?'<video class="shared-post-media" src="'+esc(post.media_url)+'" muted playsinline preload="metadata"></video>':'<img class="shared-post-media" src="'+esc(post.media_url)+'" alt="Shared post image" loading="lazy">'):'';content='<button type="button" class="shared-post-card" data-open-shared-post="'+esc(post.id)+'"><span class="shared-post-label">↗ '+esc(label)+'</span>'+author+(post.body?'<span class="shared-post-excerpt">'+esc(post.body)+'</span>':'')+media+'<span class="shared-post-open">View post on FACEAPP</span></button>'}else content='<div>Shared a post on FACEAPP</div>'}else content='<div>'+esc(body)+'</div>';
+ }else if(body.startsWith('FACEAPP_MEDIA::')){let media=[];try{media=JSON.parse(decodeURIComponent(body.slice('FACEAPP_MEDIA::'.length)))}catch(e){}content='<div class="chat-media-grid">'+(Array.isArray(media)?media.map((item,index)=>'<button type="button" class="chat-media-item" data-chat-media-index="'+index+'" data-chat-media-url="'+esc(item.url)+'" data-chat-media-key="'+esc(item.key)+'" data-chat-media-iv="'+esc(item.iv)+'" data-chat-media-type="'+esc(item.type)+'" aria-label="Open '+(item.type==='video'?'video':'photo')+' attachment">'+(item.type==='video'?'<span class="chat-media-video-placeholder">▶ Video</span>':'<span class="chat-media-photo-placeholder">Photo</span>')+'</button>').join(''):'')+'</div>'}else if(body.startsWith('FACEAPP_POST_SHARE::')){let post=null;try{post=JSON.parse(decodeURIComponent(body.slice('FACEAPP_POST_SHARE::'.length)))}catch(e){}if(post){const senderName=senderProfile?.display_name||senderProfile?.username||'A friend';const label=isMine?'You shared a post':senderName+' shared a post with you';const author='<div class="shared-post-author">'+(post.author_avatar?'<img src="'+esc(post.author_avatar)+'" alt="">':'<span class="shared-post-avatar">f</span>')+'<span><b>'+esc(post.author_name||'FACEAPP member')+'</b><small>@'+esc(post.author_username||'member')+'</small></span></div>';const media=post.media_url?(post.media_type==='video'?'<video class="shared-post-media" src="'+esc(post.media_url)+'" muted playsinline preload="metadata"></video>':'<img class="shared-post-media" src="'+esc(post.media_url)+'" alt="Shared post image" loading="lazy">'):'';content='<button type="button" class="shared-post-card" data-open-shared-post="'+esc(post.id)+'"><span class="shared-post-label">↗ '+esc(label)+'</span>'+author+(post.body?'<span class="shared-post-excerpt">'+esc(post.body)+'</span>':'')+media+'<span class="shared-post-open">View post on FACEAPP</span></button>'}else content='<div>Shared a post on FACEAPP</div>'}else content='<div class="message-body-text" data-raw-message="'+esc(body)+'">'+renderAnimatedEmojiText(body)+'</div>';
  return '<div class="chat-bubble '+(isMine?'mine':'')+'" data-message="'+m.id+'">'+replyHeaders.join('')+content+'<small class="message-meta"><time>'+new Date(m.created_at).toLocaleTimeString()+'</time>'+(isMine?'<span class="message-seen-status">'+(seen?'Seen':'Sent')+'</span>':'')+'</small>'+messageReactionHtml(m.id)+'</div>';
 }
 async function markMessageSeen(message){
