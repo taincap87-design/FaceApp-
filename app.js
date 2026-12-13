@@ -777,7 +777,7 @@ async function communityPage(id){
  const v=$('#view');if(!v)return;
  const [{data:community,error:communityError},{data:posts,error:postsError}]=await Promise.all([
   db.from('communities').select('id,name,description,created_by').eq('id',id).single(),
-  db.from('posts').select('*,profiles:author_id(display_name,username,avatar_url,is_verified),poll:post_polls(id,question,poll_options(id,option_text,poll_votes(id,user_id)))').eq('community_id',id).order('created_at',{ascending:false}).limit(50)
+  db.from('posts').select('*,profiles:author_id(display_name,username,avatar_url,is_verified),poll:post_polls(id,question,poll_options(id,option_text,poll_votes(id,user_id)))').eq('community_id',id).order('created_at',{ascending:false})
  ]);
  if(communityError){v.innerHTML='<div class="notice">'+esc(communityError.message)+'</div>';return}
  v.innerHTML='<div class="section-head"><div><h1>'+esc(community.name)+'</h1><p class="muted small">'+esc(community.description||'')+'</p></div><button class="secondary" id="backCommunities">All communities</button></div><form class="composer" id="communityPostForm"><textarea class="field" name="body" placeholder="Share with this community…" required></textarea><button class="primary">Publish to community</button><p class="hint" id="communityPostHint"></p></form><div id="communityPosts">'+(postsError?'<div class="notice">'+esc(postsError.message)+'</div>':(posts||[]).map(postHtml).join('')||'<div class="panel empty">No posts in this community yet.</div>')+'</div>';
