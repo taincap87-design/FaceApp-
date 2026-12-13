@@ -2605,3 +2605,39 @@ header svg path{
   font-weight:900!important;
 }
 /* Do not introduce backgrounds, borders, shadows, or sheets in this typography pass. */
+
+
+/* Messages inbox refinement: no separator lines; larger profile photos and names. */
+.dm-inbox .dm-conversation-list .conversation-row,
+.dm-inbox .dm-conversation-list .conversation-row:hover,
+.dm-inbox .dm-conversation-list .conversation-row:focus,
+.dm-inbox .dm-conversation-list .conversation-row:focus-visible,
+html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row{
+  grid-template-columns:68px minmax(0,1fr)!important;
+  column-gap:15px!important;
+  min-height:88px!important;
+  padding:12px 0!important;
+  border:0!important;
+  border-bottom:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.dm-inbox .conversation-avatars .avatar{
+  width:64px!important;
+  height:64px!important;
+  min-width:64px!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.dm-inbox .conversation-identity b,
+.dm-inbox .dm-conversation-list .conversation-row .conversation-identity b{
+  font-size:19px!important;
+  font-weight:900!important;
+  line-height:1.18!important;
+  letter-spacing:-.02em!important;
+}
+.dm-inbox .conversation-identity .conversation-preview,
+.dm-inbox .dm-conversation-list .conversation-row .conversation-identity .conversation-preview{
+  font-size:13px!important;
+  font-weight:400!important;
+}
