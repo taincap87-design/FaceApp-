@@ -2641,3 +2641,20 @@ html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row{
   font-size:13px!important;
   font-weight:400!important;
 }
+
+
+/* DM keyboard layout: keep the composer above the active Android or FaceApp emoji keyboard. */
+@media(max-width:760px){
+ html.faceapp-keyboard-open .layout.dm-fullscreen-layout .dm-screen{
+  height:calc(var(--faceapp-visual-viewport-height,100dvh) - 60px - 76px - env(safe-area-inset-bottom))!important;
+  min-height:0!important;
+ }
+ html.faceapp-emoji-open .mobile-nav{display:none!important}
+ html.faceapp-emoji-open .layout.dm-fullscreen-layout .dm-screen{
+  height:calc(var(--faceapp-visual-viewport-height,100dvh) - 60px - 76px - var(--faceapp-emoji-panel-height,min(47dvh,430px)))!important;
+  min-height:0!important;
+ }
+ html.faceapp-emoji-open .layout.dm-fullscreen-layout .dm-chat-send{
+  position:relative!important;z-index:100061!important;flex:0 0 auto!important;
+ }
+}
