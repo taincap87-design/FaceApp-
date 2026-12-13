@@ -2470,3 +2470,27 @@ html[data-theme="dark"] .topright .header-message-button{
 html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row .conversation-identity b{
   color:#f5f7fb!important;
 }
+
+
+/* Final inbox typography hierarchy: names lead, previews stay secondary. */
+.dm-inbox .dm-conversation-list .conversation-row .conversation-identity b{
+  font-size:15px!important;
+  font-weight:900!important;
+  line-height:1.2!important;
+  letter-spacing:-.01em!important;
+  color:var(--fa-ink)!important;
+  text-shadow:none!important;
+}
+.dm-inbox .dm-conversation-list .conversation-row .conversation-identity .conversation-preview{
+  font-size:12px!important;
+  font-weight:400!important;
+  line-height:1.35!important;
+  letter-spacing:0!important;
+  opacity:.82!important;
+}
+html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row .conversation-identity b{
+  color:#f5f7fb!important;
+}
+html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row .conversation-identity .conversation-preview{
+  color:#aab7c8!important;
+}
