@@ -927,12 +927,9 @@ async function messages(v){
  v.innerHTML='<section class="dm-inbox"><h1>Messages</h1><div id="conversationRows" class="dm-conversation-list">'+(conversations.map(x=>{
   const others=peopleFor(x.id).filter(p=>p.id!==user.id),names=others.map(p=>cleanLabel(p.display_name,p.username||'FaceApp member')),primary=others[0]||null;
   const title=x.kind==='group'?cleanLabel(x.title,names.join(', ')||'Group chat'):cleanLabel(primary?.display_name,primary?.username?'@'+primary.username:'FaceApp member');
-  const username=primary?.username&&String(primary.username).toLowerCase()!=='private chat'?'@'+primary.username:'';
   const pics=others.slice(0,3).map(avatar).join(''),latest=latestByConversation.get(x.id);
   const preview=latest?((latest.sender_id===user.id?'You: ':'')+messagePreviewText(latest.body).replace(/\\s+/g,' ').slice(0,90)):'No messages yet';
-  const subtitle=x.kind==='group'?names.join(', '):(username&&title!==username?username:'');
-  const stamp=latest?.created_at||x.updated_at,unread=unreadByConversation.get(x.id)||0;
-  return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b>'+(subtitle?'<small>'+esc(subtitle)+'</small>':'')+(primary&&x.kind!=='group'?activeStatusMarkup(primary):'')+'<small class="conversation-preview">'+esc(preview)+'</small></span><time class="conversation-time">'+(stamp?new Date(stamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')+'</time>'+(unread?'<span class="conversation-unread" aria-label="'+unread+' unread messages">'+(unread>99?'99+':unread)+'</span>':'')+'</button>';
+  return '<button class="conversation-row" data-chat="'+x.id+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b><small class="conversation-preview">'+esc(preview)+'</small></span></button>';
  }).join('')||'<p class="muted small">No conversations yet. Start a chat from someone&#39;s profile.</p>')+'</div></section>';
  document.querySelectorAll('[data-chat]').forEach(btn=>{
   btn.onclick=()=>{if(btn.dataset.longPressed==='1')return;openChat(btn.dataset.chat)};
