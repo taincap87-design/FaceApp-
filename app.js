@@ -967,7 +967,7 @@ async function openChat(id,openOptions=false){
  const reportAction=menu.querySelector('[data-dm-action="report"]');
  if(reportAction&&primary)reportAction.onclick=()=>reportChatSpam(id,primary);
  let replyTarget=null;
- const replyBar=$('#replyingTo'),replyName=$('#replyingToName'),replyText=$('#replyingToText'),chatInput=$('#chatSend input');
+ const replyBar=$('#replyingTo'),replyName=$('#replyingToName'),replyText=$('#replyingToText'),chatInput=$('#chatSend input[name="body"]');
 
  const emojiButton=$('#chatEmoji'),emojiPicker=$('#chatEmojiPicker'),emojiGrid=emojiPicker?.querySelector('.chat-emoji-grid'),emojiCategories=$('#chatEmojiCategories');
  const faceAppEmojiCategories=[
