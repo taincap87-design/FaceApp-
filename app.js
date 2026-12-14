@@ -111,14 +111,14 @@ function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 
   document.documentElement.classList.remove('faceapp-emoji-open');
   document.documentElement.style.removeProperty('--faceapp-emoji-panel-height');
   if(focus)restoreEditor();
-  trigger.classList.toggle('hidden',!activeEditor?.isConnected);
+  trigger.classList.toggle('hidden',!activeEditor?.isConnected||activeEditor.matches('#chatSend input[name="body"]'));
  }
  document.addEventListener('focusin',e=>{
   if(!isEditor(e.target))return;
   const nextEditor=e.target;
   if(!panel.classList.contains('hidden'))close(false);
   activeEditor=nextEditor;savedSelection=caret();
-  trigger.classList.remove('hidden');
+  trigger.classList.toggle('hidden',nextEditor.matches('#chatSend input[name="body"]'));
  });
  document.addEventListener('focusout',()=>setTimeout(()=>{
   if(!panel.classList.contains('hidden')||panel.contains(document.activeElement)||document.activeElement===trigger)return;
