@@ -494,10 +494,23 @@ function bindPostActions(root=document){
 async function votePoll(pollId,optionId){const {error}=await db.from('poll_votes').insert({poll_id:pollId,option_id:optionId,user_id:user.id});if(error)showInlineActionMessage(error.message);else loadSection()}
 async function editPost(id){const postEl=document.querySelector('[data-post="'+id+'"] .postbody');const next=await faceappDialog({title:'Edit post',message:'Update the text of your post.',kind:'prompt',defaultValue:postEl?.textContent||'',placeholder:'Write your post…',confirmLabel:'Save'});if(next===null)return;const {error}=await db.from('posts').update({body:next.trim(),updated_at:new Date().toISOString()}).eq('id',id).eq('author_id',user.id);if(error)showInlineActionMessage(error.message);else loadSection()}
 async function openComments(id,container){
- const area=container?.querySelector('.comments-area')||document.querySelector('[data-post="'+id+'"] .comments-area')||document.querySelector('[data-reel="'+id+'"] .comments-area');
- if(!area)return;
- area.classList.remove('hidden');area.dataset.postId=id;area.dataset.threadId='';
+ if(!id)return;
+ document.querySelector('.face-comments-overlay')?.remove();
+ const source=container||document.querySelector('[data-post="'+CSS.escape(String(id))+'"],[data-reel="'+CSS.escape(String(id))+'"]');
+ const overlay=document.createElement('div');
+ overlay.className='face-comments-overlay';
+ overlay.setAttribute('role','presentation');
+ overlay.innerHTML='<section class="face-comments-sheet" role="dialog" aria-modal="true" aria-label="Comments"><div class="face-comments-grabber" aria-hidden="true"></div><div class="comments-area" data-post-id="'+esc(id)+'" data-post-owner="'+esc(source?.dataset.postAuthor||'')+'"></div></section>';
+ document.body.appendChild(overlay);
+ const area=overlay.querySelector('.comments-area');
+ const close=()=>{overlay.remove();document.body.classList.remove('face-comments-open');if(source?.matches('.reel-view')){const video=source.querySelector('video');if(video&&source.dataset.commentsWasPlaying==='true')video.play().catch(()=>{});delete source.dataset.commentsWasPlaying}};
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ overlay.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}});
+ const video=source?.matches('.reel-view')?source.querySelector('video'):null;
+ if(video){source.dataset.commentsWasPlaying=String(!video.paused);video.pause()}
+ document.body.classList.add('face-comments-open');
  await renderCommentsArea(area,id);
+ overlay.querySelector('.comment-close')?.focus({preventScroll:true});
 }
 function commentCardHtml(c,postOwner){
  const reactions=c.comment_reactions||[],mine=reactions.some(r=>String(r.user_id)===String(user.id)),replies=c.reply_count||0;
@@ -506,10 +519,10 @@ function commentCardHtml(c,postOwner){
 }
 async function renderCommentsArea(area,postId,threadId=''){
  area.dataset.threadId=threadId||'';
- const postOwner=area.closest('[data-post]')?.dataset.postAuthor||area.closest('[data-reel]')?.dataset.postAuthor||'';
+ const postOwner=area.dataset.postOwner||area.closest('[data-post]')?.dataset.postAuthor||area.closest('[data-reel]')?.dataset.postAuthor||'';
  area.innerHTML='<div class="face-comments-head">'+(threadId?'<button type="button" class="comment-thread-back">‹ All comments</button><b>Replies</b>':'<b>Comments</b><label> <select class="comment-sort" aria-label="Sort comments"><option value="newest">Newest</option><option value="oldest">Oldest</option></select></label>')+'<button type="button" class="comment-close" aria-label="Close comments">×</button></div><div class="face-comments-list"><p class="muted small">Loading comments…</p></div><form class="comment-form face-comment-composer"><input class="field" name="body" maxlength="2000" placeholder="'+(threadId?'Write a reply…':'Write a comment…')+'" required><button class="primary" type="submit">Send</button></form>';
  const list=area.querySelector('.face-comments-list');
- const close=area.querySelector('.comment-close');close.onclick=()=>area.classList.add('hidden');
+ const close=area.querySelector('.comment-close');close.onclick=()=>{const overlay=area.closest('.face-comments-overlay');if(overlay){overlay.remove();document.body.classList.remove('face-comments-open')}else area.classList.add('hidden')};
  const back=area.querySelector('.comment-thread-back');if(back)back.onclick=()=>renderCommentsArea(area,postId,'');
  const {data,error}=await db.from('comments').select('id,post_id,parent_id,body,author_id,created_at,profiles:author_id(id,display_name,username,avatar_url,is_verified),comment_reactions(user_id,reaction)').eq('post_id',postId).order('created_at',{ascending:area.querySelector('.comment-sort')?.value==='oldest'});
  if(error){list.innerHTML='<p class="hint error-text">'+esc(error.message)+'</p>';return}
