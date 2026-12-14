@@ -2801,3 +2801,14 @@ html[data-theme="dark"] .face-comment-composer .field{background:rgba(149,169,19
   .face-comments-head{padding-left:17px;padding-right:15px}
   .face-comments-list{padding-left:14px;padding-right:14px}
 }
+
+
+/* Reels: keep the liked heart visibly filled, overriding the default outline styling. */
+.reel-view .reel-side-actions button.faceapp-action-like[aria-pressed="true"] svg,
+.reel-view .reel-side-actions button.faceapp-action-like.is-liked svg{
+  fill:#ff3158!important;
+  stroke:#ff3158!important;
+}
+.reel-view .reel-side-actions button.faceapp-action-like[aria-pressed="true"]{
+  color:#ff3158!important;
+}
