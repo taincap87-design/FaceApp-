@@ -215,7 +215,7 @@ function setupGlobalMessageAlerts(){
 const SECTION_KEY='faceapp:last-section:';
 const BACKGROUND_KEY='faceapp:last-background:';
 const RETURN_HOME_AFTER=5*60*1000;
-function restoreSection(){if(!user)return;try{const saved=localStorage.getItem(SECTION_KEY+user.id);const backgroundAt=Number(localStorage.getItem(BACKGROUND_KEY+user.id)||0);const navEntry=performance.getEntriesByType?.('navigation')?.[0];const isManualRefresh=navEntry?.type==='reload';const returningAfterIdle=!isManualRefresh&&backgroundAt>0&&(Date.now()-backgroundAt)>=RETURN_HOME_AFTER;const allowed=['Home','Friends','Reels','Messages','Notifications','Menu','Stories','Market Center','Saved posts','Settings','Communities','Search','Profile','Groups','Pages','Meta AI','Birthdays','Events','Mobile Center','Instagram Lite'];section=returningAfterIdle?'Home':(allowed.includes(saved)?saved:'Home');if(returningAfterIdle){localStorage.setItem(SECTION_KEY+user.id,'Home');localStorage.removeItem(BACKGROUND_KEY+user.id)}else if(isManualRefresh){localStorage.removeItem(BACKGROUND_KEY+user.id)}}catch(e){section='Home'}}
+function restoreSection(){if(!user)return;try{const saved=localStorage.getItem(SECTION_KEY+user.id);const backgroundAt=Number(localStorage.getItem(BACKGROUND_KEY+user.id)||0);const navEntry=performance.getEntriesByType?.('navigation')?.[0];const isManualRefresh=navEntry?.type==='reload';const returningAfterIdle=!isManualRefresh&&backgroundAt>0&&(Date.now()-backgroundAt)>=RETURN_HOME_AFTER;const allowed=['Home','Friends','Reels','Messages','Notifications','Menu','Stories','Music','Market Center','Saved posts','Settings','Communities','Search','Profile','Groups','Pages','Meta AI','Birthdays','Events','Mobile Center','Instagram Lite'];section=returningAfterIdle?'Home':(allowed.includes(saved)?saved:'Home');if(returningAfterIdle){localStorage.setItem(SECTION_KEY+user.id,'Home');localStorage.removeItem(BACKGROUND_KEY+user.id)}else if(isManualRefresh){localStorage.removeItem(BACKGROUND_KEY+user.id)}}catch(e){section='Home'}}
 function persistSection(){if(!user)return;try{localStorage.setItem(SECTION_KEY+user.id,section)}catch(e){}}
 function finishNativeFilePicker(){nativeFilePickerOpen=false;if(user){try{localStorage.removeItem(BACKGROUND_KEY+user.id)}catch(e){}}}
 function markFaceAppBackgrounded(){if(!user||nativeFilePickerOpen)return;try{localStorage.setItem(BACKGROUND_KEY+user.id,String(Date.now()))}catch(e){}}
@@ -383,6 +383,7 @@ async function loadSection(){
   if(page==='Notifications')return await notifications(v);
   if(page==='Menu')return await menu(v);
   if(page==='Stories')return await stories(v);
+  if(page==='Music')return await music(v);
   if(page==='Market Center')return await market(v);
   if(page==='Saved posts')return await savedPosts(v);
   if(page==='Settings')return await settings(v);
