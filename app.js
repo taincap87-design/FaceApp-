@@ -1024,6 +1024,8 @@ async function loadChatParticipants(rows){
  return (rows||[]).map(row=>({...row,profiles:byId.get(row.user_id)||null}));
 }
 async function messages(v){
+ document.querySelector('.shell')?.classList.remove('dm-chat-active');
+ document.querySelector('.layout')?.classList.remove('dm-fullscreen-layout');
  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;
  const {data:members,error}=await db.from('conversation_members').select('conversation_id,user_id').eq('user_id',user.id);
  if(error){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(error.message)+'</div>';return}
@@ -1128,6 +1130,7 @@ function bindLongPress(element,action){
  },true);
 }
 async function openChat(id,openOptions=false){
+ document.querySelector('.shell')?.classList.add('dm-chat-active');
  document.querySelector('.layout')?.classList.add('dm-fullscreen-layout');
  activeChat=id;const view=$('#view');if(!view)return;view.innerHTML='<section class="dm-screen"><div class="dm-loading">Loading conversation…</div></section>';
  const [{data,error},{data:participantRows, error:peopleError}]=await Promise.all([
