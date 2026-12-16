@@ -2842,3 +2842,8 @@ html[data-theme="dark"] .face-comment-composer .field{background:rgba(149,169,19
  .faceapp-global-emoji-grid img{width:40px!important;height:40px!important}
  .faceapp-global-emoji-categories button{flex-basis:40px!important}
 }
+
+/* Saved-post action keeps its bookmark icon; saved state is visual, never text replacement. */
+.faceapp-action-rail button[data-save] svg{fill:none;transition:fill .18s ease,transform .18s ease}
+.faceapp-action-rail button[data-save][aria-pressed="true"] svg{fill:currentColor;transform:scale(1.04)}
+.faceapp-action-rail button[data-save]:disabled{opacity:.7}
