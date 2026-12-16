@@ -1197,6 +1197,8 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
 .dm-chat-send .field{flex:1 1 auto!important;width:100%!important;min-width:0!important}
 
 /* Keep the global FaceApp branding/header out of an active DM. */
+.shell.dm-chat-active > .mobile-nav{display:none!important}
+
 .shell.dm-chat-active > .top{display:none!important}
 .shell.dm-chat-active .dm-screen{min-height:calc(100dvh - 76px)!important}
 
