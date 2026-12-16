@@ -1196,6 +1196,10 @@ html[data-theme="dark"] .notifications-list .notification-row:last-child{border-
 .dm-chat-send{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
 .dm-chat-send .field{flex:1 1 auto!important;width:100%!important;min-width:0!important}
 
+/* Keep the global FaceApp branding/header out of an active DM. */
+.shell.dm-chat-active > .top{display:none!important}
+.shell.dm-chat-active .dm-screen{min-height:calc(100dvh - 76px)!important}
+
 /* Active conversation: explicitly expand the page and glass composer edge-to-edge.
    This class is toggled by the chat route, avoiding reliance on :has() support. */
 .layout.dm-fullscreen-layout{
