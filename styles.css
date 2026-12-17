@@ -2037,30 +2037,6 @@ html[data-theme="dark"] .reel-view .reel-more-menu .post-more-dropdown button:fo
   outline:3px solid #fff!important;outline-offset:3px!important;
 }
 
-/* Complete Unicode 18.0 FaceApp emoji keyboard and animated Noto previews. */
-.chat-emoji-keyboard{gap:7px!important;padding:10px 12px!important;background:var(--fa-glass)!important;border:1px solid var(--fa-line)!important;border-radius:18px 18px 0 0!important;box-shadow:0 -12px 36px rgba(15,35,65,.16)!important;backdrop-filter:blur(24px) saturate(1.5)!important;-webkit-backdrop-filter:blur(24px) saturate(1.5)!important}
-.chat-emoji-picker-head{display:flex;align-items:center;justify-content:space-between;min-height:27px;font-size:13px;color:var(--fa-ink)}
-.chat-emoji-categories{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0 5px}
-.chat-emoji-category{display:grid;place-items:center;flex:0 0 36px;width:36px;height:34px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:20px}
-.chat-emoji-category.active{background:rgba(24,119,242,.12);border-color:rgba(24,119,242,.25)}
-.chat-emoji-search{width:100%;height:35px;padding:0 12px;border:1px solid var(--fa-line);border-radius:11px;background:var(--fa-surface);color:var(--fa-ink);outline:none;font-size:13px}
-.chat-emoji-search:focus{border-color:var(--fa-blue);box-shadow:0 0 0 2px rgba(24,119,242,.12)}
-.chat-emoji-grid{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:3px!important;align-content:start;overflow-y:auto!important;overscroll-behavior:contain;min-height:0;flex:1;padding:2px!important}
-.chat-emoji-option{display:grid;place-items:center;min-width:0;min-height:43px;padding:2px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--fa-ink);font-size:27px;line-height:1}
-.chat-emoji-option:hover,.chat-emoji-option:focus-visible{background:rgba(24,119,242,.1);border-color:rgba(24,119,242,.2);outline:none}
-.chat-emoji-animation{width:32px;height:32px;object-fit:contain}
-.chat-emoji-load-more{grid-column:1/-1;min-height:37px;margin:5px;border:1px solid var(--fa-line);border-radius:10px;background:var(--fa-surface);color:var(--fa-blue);font-weight:750}
-.chat-emoji-loading,.chat-emoji-empty{grid-column:1/-1;padding:20px 8px;text-align:center;color:var(--fa-muted);font-size:12px}
-.chat-emoji-keyboard-footer{display:flex;align-items:center;gap:8px;min-height:34px}
-.chat-emoji-keyboard-footer span{flex:1;text-align:center;font-size:9px;color:var(--fa-muted)}
-.chat-inline-animated-emoji{display:inline-block;width:1.55em;height:1.55em;max-width:none;object-fit:contain;vertical-align:-.36em}
-.message-body-text{white-space:pre-wrap;overflow-wrap:anywhere}
-html[data-theme="dark"] .chat-emoji-keyboard{background:rgba(14,24,39,.96)!important;border-color:rgba(130,160,200,.22)!important}
-html[data-theme="dark"] .chat-emoji-search{background:#17263b;color:#f4f7fb;border-color:#31445f}
-html[data-theme="dark"] .chat-emoji-option:hover,html[data-theme="dark"] .chat-emoji-category.active{background:rgba(70,145,255,.18)}
-@media(max-width:480px){.chat-emoji-keyboard{height:min(48dvh,420px)!important;max-height:420px!important}.chat-emoji-grid{grid-template-columns:repeat(8,minmax(0,1fr))!important}.chat-emoji-option{min-height:41px;font-size:25px}}
-
-
 /* Compact shared reel previews in direct messages. */
 .shared-post-card{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(100%,360px);max-width:100%;padding:10px;border:1px solid var(--fa-line);border-radius:15px;background:var(--fa-surface);color:var(--fa-ink);text-align:left;overflow:hidden}
 .shared-post-card .shared-post-author{display:flex;align-items:center;gap:8px;min-width:0}
