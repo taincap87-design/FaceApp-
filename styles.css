@@ -2831,3 +2831,65 @@ html[data-theme="dark"] .face-comment-composer .field{background:rgba(149,169,19
     font-weight:950;
   }
 }
+
+
+/* DM composer: each action is its own bold-glass control, with a separate text field. */
+.dm-screen .dm-chat-send{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.dm-screen .dm-chat-send .chat-emoji,
+.dm-screen .dm-chat-send .chat-attach,
+.dm-screen .dm-chat-send .chat-mic,
+.dm-screen .dm-chat-send .chat-submit{
+  display:grid!important;place-items:center!important;
+  width:42px!important;height:42px!important;min-width:42px!important;
+  flex:0 0 42px!important;padding:0!important;margin:0!important;
+  border:1px solid rgba(255,255,255,.82)!important;border-radius:50%!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(198,222,250,.38))!important;
+  color:#1769c8!important;
+  box-shadow:0 5px 14px rgba(20,66,120,.13),inset 0 1.5px 0 rgba(255,255,255,.95)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.6)!important;
+  backdrop-filter:blur(16px) saturate(1.6)!important;
+}
+.dm-screen .dm-chat-send .chat-emoji svg,
+.dm-screen .dm-chat-send .chat-attach svg,
+.dm-screen .dm-chat-send .chat-mic svg,
+.dm-screen .dm-chat-send .chat-submit svg{
+  display:block!important;width:22px!important;height:22px!important;
+  stroke:currentColor!important;stroke-width:2.8px!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.dm-screen .dm-chat-send .chat-attach{font-size:27px!important;font-weight:800!important}
+.dm-screen .dm-chat-send .chat-submit{
+  background:linear-gradient(145deg,rgba(43,139,255,.98),rgba(15,91,205,.94))!important;
+  color:#fff!important;border-color:rgba(255,255,255,.82)!important;
+  box-shadow:0 6px 16px rgba(24,119,242,.28),inset 0 1.5px 0 rgba(255,255,255,.48)!important;
+}
+.dm-screen .dm-chat-send .field{
+  flex:1 1 0!important;width:0!important;min-width:36px!important;
+  min-height:42px!important;margin:0!important;padding:10px 15px!important;
+  border:1px solid rgba(130,160,198,.34)!important;border-radius:24px!important;
+  background:rgba(255,255,255,.70)!important;
+  box-shadow:inset 0 1px 3px rgba(20,55,95,.06)!important;
+}
+html[data-theme="dark"] .dm-screen .dm-chat-send .chat-emoji,
+html[data-theme="dark"] .dm-screen .dm-chat-send .chat-attach,
+html[data-theme="dark"] .dm-screen .dm-chat-send .chat-mic{
+  background:linear-gradient(145deg,rgba(46,68,96,.82),rgba(15,29,48,.72))!important;
+  border-color:rgba(210,230,255,.24)!important;color:#dcecff!important;
+  box-shadow:0 5px 14px rgba(0,0,0,.24),inset 0 1.5px 0 rgba(255,255,255,.14)!important;
+}
+html[data-theme="dark"] .dm-screen .dm-chat-send .field{
+  background:rgba(8,16,28,.66)!important;border-color:rgba(210,230,255,.22)!important;color:#f4f7fb!important;
+}
+@media(max-width:380px){
+ .dm-screen .dm-chat-send{gap:6px!important;padding-left:8px!important;padding-right:8px!important}
+ .dm-screen .dm-chat-send .chat-emoji,
+ .dm-screen .dm-chat-send .chat-attach,
+ .dm-screen .dm-chat-send .chat-mic,
+ .dm-screen .dm-chat-send .chat-submit{width:37px!important;height:37px!important;min-width:37px!important;flex-basis:37px!important}
+ .dm-screen .dm-chat-send .field{padding-left:11px!important;padding-right:11px!important}
+}
