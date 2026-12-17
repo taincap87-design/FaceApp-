@@ -164,6 +164,10 @@ function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 
  window.__faceappResetEmojiComposer=input=>{
   if(!input?.isConnected)return;
   activeEditor=input;savedSelection={start:0,end:0};
+  search.value='';
+  close(false);
+  input.value='';
+  input.setSelectionRange(0,0);
  };
 })();
 
@@ -1263,6 +1267,7 @@ async function openChat(id,openOptions=false){
    input.value='';
    input.setSelectionRange(0,0);
    input.dispatchEvent(new Event('input',{bubbles:true}));
+   input.dispatchEvent(new Event('change',{bubbles:true}));
    window.__faceappResetEmojiComposer?.(input);
    clearReply();
    await markConversationNotificationsRead(id);
