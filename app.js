@@ -44,8 +44,14 @@ function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 
 
 /* One shared FaceApp emoji keyboard for every text editor across the website. */
 (function installGlobalFaceAppEmojiKeyboard(){
- if(window.__faceappGlobalEmojiKeyboard)return;
+ // Keep exactly one shared keyboard and one launcher, even if the app bundle is evaluated twice.
+ if(window.__faceappGlobalEmojiKeyboard){
+  document.querySelectorAll('#faceappGlobalEmojiKeyboard').forEach((node,index)=>{if(index>0)node.remove()});
+  document.querySelectorAll('#faceappGlobalEmojiTrigger').forEach((node,index)=>{if(index>0)node.remove()});
+  return;
+ }
  window.__faceappGlobalEmojiKeyboard=true;
+ document.querySelectorAll('#faceappGlobalEmojiKeyboard,#faceappGlobalEmojiTrigger').forEach(node=>node.remove());
  let activeEditor=null,savedSelection=null,catalog=null,category=1,visible=180,animationMap=new Map();
  const groups=['Recent','Smileys & Emotion','People & Body','Animals & Nature','Food & Drink','Travel & Places','Activities','Objects','Symbols','Flags'];
  const icons=['🕘','😀','👋','🐻','🍕','🚀','⚽','💡','❤️','🏁'];
@@ -153,7 +159,12 @@ function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 
   }
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.classList.contains('hidden'))close(true)});
- window.__faceappOpenEmojiKeyboard=open;window.__faceappSyncEmojiCaret=()=>{if(activeEditor?.isConnected&&typeof activeEditor.selectionStart==='number')savedSelection={start:activeEditor.selectionStart,end:activeEditor.selectionEnd}};
+ window.__faceappOpenEmojiKeyboard=open;
+ window.__faceappSyncEmojiCaret=()=>{if(activeEditor?.isConnected&&typeof activeEditor.selectionStart==='number')savedSelection={start:activeEditor.selectionStart,end:activeEditor.selectionEnd}};
+ window.__faceappResetEmojiComposer=input=>{
+  if(!input?.isConnected)return;
+  activeEditor=input;savedSelection={start:0,end:0};
+ };
 })();
 
 function bindKeyboardNavigation(){if(window.__faceappKeyboardNavBound)return;window.__faceappKeyboardNavBound=true;let focused=false;const isEditor=el=>!!el?.matches?.('input,textarea,select,[contenteditable="true"]');const setHidden=hidden=>document.documentElement.classList.toggle('faceapp-keyboard-open',!!hidden);const syncViewport=()=>{const viewport=window.visualViewport;if(viewport){document.documentElement.style.setProperty('--faceapp-visual-viewport-height',viewport.height+'px');document.documentElement.style.setProperty('--faceapp-visual-viewport-offset-top',viewport.offsetTop+'px');if(focused)setHidden(window.innerHeight-viewport.height>100)}};document.addEventListener('focusin',event=>{if(isEditor(event.target)){focused=true;setHidden(true);syncViewport()}});document.addEventListener('focusout',()=>setTimeout(()=>{focused=isEditor(document.activeElement);if(!focused)setHidden(false);syncViewport();if(document.documentElement.classList.contains('faceapp-emoji-open'))setHidden(false)},180));window.visualViewport?.addEventListener('resize',syncViewport);window.visualViewport?.addEventListener('scroll',syncViewport);window.addEventListener('resize',syncViewport);syncViewport();document.addEventListener('visibilitychange',()=>{if(document.hidden){focused=false;setHidden(false)}})}
@@ -1228,7 +1239,40 @@ async function openChat(id,openOptions=false){
    micButton.onclick=()=>{if(voiceRecorder?.state==='recording'){voiceRecorder.stop();return}startVoiceRecording()};
   }
   const attachButton=$('#chatAttach'),mediaPicker=$('#chatMediaPicker');if(attachButton&&mediaPicker){attachButton.onclick=()=>{nativeFilePickerOpen=true;mediaPicker.click()};mediaPicker.onchange=async()=>{finishNativeFilePicker();const files=[...(mediaPicker.files||[])];mediaPicker.value='';if(!files.length)return;if(files.length>10){showInlineActionMessage('Choose up to 10 photos or videos at a time.');return}const oversized=files.find(file=>file.size>25*1024*1024);if(oversized){showInlineActionMessage('Each attachment must be 25 MB or smaller.');return}if(files.some(file=>!file.type.startsWith('image/')&&!file.type.startsWith('video/'))){showInlineActionMessage('Only photos and videos can be attached.');return}if(primary){const {data:blocked,error:blockError}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',primary.id).maybeSingle();if(blockError){showInlineActionMessage(blockError.message);return}if(blocked){showInlineActionMessage('You blocked this person. Unblock them before sending messages.');return}}attachButton.disabled=true;attachButton.textContent='…';showInlineActionMessage('Preparing '+files.length+' attachment'+(files.length===1?'':'s')+'…');try{const toBase64=value=>btoa(String.fromCharCode(...new Uint8Array(value)));const attachments=[];for(const file of files){const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await file.arrayBuffer());const rawKey=await crypto.subtle.exportKey('raw',key);const type=file.type||'application/octet-stream';const ext=(file.name.split('.').pop()|| (type.startsWith('video/')?'mp4':'jpg')).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);const blob=new Blob([encrypted],{type:'application/octet-stream'});const url=await upload(new File([blob],'chat-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext,{type:'application/octet-stream'}),'chat');attachments.push({url,key:toBase64(rawKey),iv:toBase64(iv),type,name:file.name||'Attachment',kind:type.startsWith('video/')?'video':'image'})}const body='FACEAPP_MEDIA::'+encodeURIComponent(JSON.stringify(attachments));const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});if(error)throw error;clearReply();sendTyping(false);await markConversationNotificationsRead(id);showInlineActionMessage('Attachment sent.','success')}catch(error){showInlineActionMessage(error.message||'Could not send attachments.')}finally{attachButton.disabled=false;attachButton.textContent='＋'}}}
- $('#chatSend').onsubmit=async e=>{e.preventDefault();const textBody=String(new FormData(e.currentTarget).get('body')||'').trim();if(!textBody)return;const reply=replyTarget;const body=reply?'FACEAPP_REPLY::'+reply.id+'::'+encodeURIComponent(reply.sender_id===user.id?'You':((window.__faceappChatPeople||[]).find(p=>p.id===reply.sender_id)?.display_name||'Member'))+'::'+encodeURIComponent(messageReplyQuoteText(reply.body).slice(0,120))+'\n'+textBody:textBody;const input=e.currentTarget.querySelector('input[name="body"]');input.value='';input.setSelectionRange(0,0);input.dispatchEvent(new Event('input',{bubbles:true}));window.__faceappSyncEmojiCaret?.();sendTyping(false);if(primary){const {data:blocked,error:blockError}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',primary.id).maybeSingle();if(blockError){showInlineActionMessage(blockError.message);input.value=textBody;input.setSelectionRange(textBody.length,textBody.length);input.dispatchEvent(new Event('input',{bubbles:true}));window.__faceappSyncEmojiCaret?.();return}if(blocked){showInlineActionMessage('You blocked this person. Unblock them before sending messages.');input.value=textBody;input.setSelectionRange(textBody.length,textBody.length);input.dispatchEvent(new Event('input',{bubbles:true}));window.__faceappSyncEmojiCaret?.();return}}const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});if(error){showInlineActionMessage(error.message);input.value=textBody;input.setSelectionRange(textBody.length,textBody.length);input.dispatchEvent(new Event('input',{bubbles:true}));window.__faceappSyncEmojiCaret?.()}else{clearReply();await markConversationNotificationsRead(id)}};
+ $('#chatSend').onsubmit=async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,input=form.querySelector('input[name="body"]');
+  if(form.dataset.sending==='true')return;
+  const textBody=String(input?.value||'').trim();
+  if(!textBody)return;
+  form.dataset.sending='true';
+  const sendButton=form.querySelector('button[type="submit"]');
+  if(sendButton)sendButton.disabled=true;
+  try{
+   const reply=replyTarget;
+   const body=reply?'FACEAPP_REPLY::'+reply.id+'::'+encodeURIComponent(reply.sender_id===user.id?'You':((window.__faceappChatPeople||[]).find(p=>p.id===reply.sender_id)?.display_name||'Member'))+'::'+encodeURIComponent(messageReplyQuoteText(reply.body).slice(0,120))+'\\n'+textBody:textBody;
+   sendTyping(false);
+   if(primary){
+    const {data:blocked,error:blockError}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',primary.id).maybeSingle();
+    if(blockError)throw blockError;
+    if(blocked)throw new Error('You blocked this person. Unblock them before sending messages.');
+   }
+   const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});
+   if(error)throw error;
+   // Clear only after the database confirms the message was sent.
+   input.value='';
+   input.setSelectionRange(0,0);
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+   window.__faceappResetEmojiComposer?.(input);
+   clearReply();
+   await markConversationNotificationsRead(id);
+  }catch(error){
+   showInlineActionMessage(error.message||'Could not send message.');
+  }finally{
+   form.dataset.sending='false';
+   if(sendButton)sendButton.disabled=false;
+  }
+ }
  const chatMessageContainer=$('#chatMessages');
  let activeVoiceAudio=null,activeVoiceButton=null,activeVoiceUrl=null;
  const voicePlayIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/></svg>';
