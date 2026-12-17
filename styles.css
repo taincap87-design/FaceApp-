@@ -2961,3 +2961,20 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
   .dm-inbox .conversation-avatars img{flex-basis:56px!important;width:56px!important;height:56px!important;min-width:56px!important}
   .dm-inbox .conversation-identity>b{font-size:17px!important}
 }
+
+
+/* Explicit inbox order: name first, MESSAGE label and preview beneath it. */
+.dm-inbox .conversation-identity{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  justify-items:start!important;
+  align-content:center!important;
+  row-gap:5px!important;
+}
+.dm-inbox .conversation-identity>b{grid-row:1!important;grid-column:1!important}
+.dm-inbox .conversation-identity>.conversation-preview{
+  grid-row:2!important;grid-column:1!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;width:auto!important;
+}
