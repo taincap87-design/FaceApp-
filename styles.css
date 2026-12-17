@@ -2880,3 +2880,84 @@ html[data-theme="dark"] .dm-screen .dm-chat-send .field{
   .dm-screen .dm-chat-send .chat-submit{width:37px!important;height:37px!important;min-width:37px!important;flex-basis:37px!important}
   .dm-screen .dm-chat-send .field{padding-left:11px!important;padding-right:11px!important}
 }
+
+
+/* DM inbox: people and their message previews float independently on the page. */
+.dm-inbox,
+.dm-inbox .dm-conversation-list,
+.layout:has(.dm-inbox) .dm-conversation-list{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:24px!important;width:100%!important;max-width:none!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+  background:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;outline:0!important;
+  box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.dm-inbox .dm-conversation-list .conversation-row,
+.dm-inbox .dm-conversation-list .conversation-row:hover,
+.dm-inbox .dm-conversation-list .conversation-row:active,
+.dm-inbox .dm-conversation-list .conversation-row:focus,
+.dm-inbox .dm-conversation-list .conversation-row:focus-visible,
+html[data-theme="dark"] .dm-inbox .dm-conversation-list .conversation-row{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:15px!important;
+  width:100%!important;min-height:68px!important;height:auto!important;
+  margin:0!important;padding:0!important;
+  background:transparent!important;background-image:none!important;
+  border:0!important;border-bottom:0!important;border-radius:0!important;
+  outline:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  color:var(--fa-ink)!important;text-align:left!important;
+  transform:none!important;
+}
+.dm-inbox .dm-conversation-list .conversation-row::before,
+.dm-inbox .dm-conversation-list .conversation-row::after{display:none!important;content:none!important}
+.dm-inbox .conversation-avatars{
+  display:flex!important;flex:0 0 68px!important;width:68px!important;height:68px!important;
+  align-items:center!important;justify-content:center!important;
+}
+.dm-inbox .conversation-avatars .avatar,
+.dm-inbox .conversation-avatars img{
+  display:block!important;flex:0 0 64px!important;
+  width:64px!important;height:64px!important;min-width:64px!important;
+  border-radius:50%!important;object-fit:cover!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
+.dm-inbox .conversation-identity{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;gap:5px!important;
+  min-width:0!important;padding:0!important;margin:0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.dm-inbox .conversation-identity>b{
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:0!important;padding:0!important;
+  color:var(--fa-ink)!important;font-size:18px!important;font-weight:950!important;
+  line-height:1.2!important;letter-spacing:-.02em!important;
+}
+.dm-inbox .conversation-preview{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:2px!important;max-width:100%!important;margin:0!important;padding:0!important;
+  color:var(--fa-muted)!important;font-size:13px!important;font-weight:400!important;
+  line-height:1.35!important;white-space:normal!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.dm-inbox .conversation-preview-label{
+  display:block!important;color:var(--fa-blue)!important;
+  font-size:9px!important;font-weight:900!important;letter-spacing:.12em!important;
+  line-height:1.2!important;
+}
+.dm-inbox .conversation-preview-text{
+  display:block!important;max-width:100%!important;
+  color:var(--fa-muted)!important;font-size:13px!important;font-weight:450!important;
+  line-height:1.35!important;overflow-wrap:anywhere!important;
+}
+html[data-theme="dark"] .dm-inbox .conversation-identity>b{color:#f5f7fb!important}
+html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!important}
+@media(max-width:380px){
+  .dm-inbox .dm-conversation-list{gap:20px!important}
+  .dm-inbox .conversation-avatars{flex-basis:58px!important;width:58px!important;height:58px!important}
+  .dm-inbox .conversation-avatars .avatar,
+  .dm-inbox .conversation-avatars img{flex-basis:56px!important;width:56px!important;height:56px!important;min-width:56px!important}
+  .dm-inbox .conversation-identity>b{font-size:17px!important}
+}
