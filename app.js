@@ -104,15 +104,22 @@ function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 
   if(!activeEditor)return;
   savedSelection=caret();
   search.value='';
-  // Save the exact insertion point before dismissing Android's keyboard.
+  // Enter custom-keyboard mode first, then dismiss Android's keyboard.
+  // This prevents the focus/viewport handlers from treating the transition as
+  // an ordinary blur and collapsing the DM layout underneath the emoji panel.
   const isChatEditor=activeEditor.matches('#chatSend input[name="body"]');
-  if(isChatEditor)activeEditor.blur();
   panel.classList.remove('hidden');
   document.documentElement.classList.add('faceapp-emoji-open');
-  // Measure immediately so the chat viewport never renders with the old,
-  // shorter keyboard height for a frame (which pushed the composer downward).
-  document.documentElement.style.setProperty('--faceapp-emoji-panel-height',panel.getBoundingClientRect().height+'px');
-  requestAnimationFrame(()=>{if(!panel.classList.contains('hidden'))document.documentElement.style.setProperty('--faceapp-emoji-panel-height',panel.getBoundingClientRect().height+'px')});
+  if(isChatEditor)activeEditor.blur();
+  const syncEmojiViewport=()=>{
+   if(panel.classList.contains('hidden'))return;
+   const root=document.documentElement;
+   root.style.setProperty('--faceapp-visual-viewport-height',window.innerHeight+'px');
+   root.style.setProperty('--faceapp-emoji-panel-height',panel.getBoundingClientRect().height+'px');
+   root.classList.remove('faceapp-keyboard-open');
+  };
+  syncEmojiViewport();
+  requestAnimationFrame(()=>requestAnimationFrame(syncEmojiViewport));
   trigger.classList.add('hidden');visible=180;render();
  }
  function close(focus=true){
@@ -171,7 +178,7 @@ function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 
  };
 })();
 
-function bindKeyboardNavigation(){if(window.__faceappKeyboardNavBound)return;window.__faceappKeyboardNavBound=true;let focused=false;const isEditor=el=>!!el?.matches?.('input,textarea,select,[contenteditable="true"]');const setHidden=hidden=>document.documentElement.classList.toggle('faceapp-keyboard-open',!!hidden);const syncViewport=()=>{const viewport=window.visualViewport;if(viewport){document.documentElement.style.setProperty('--faceapp-visual-viewport-height',viewport.height+'px');document.documentElement.style.setProperty('--faceapp-visual-viewport-offset-top',viewport.offsetTop+'px');if(focused)setHidden(window.innerHeight-viewport.height>100)}};document.addEventListener('focusin',event=>{if(isEditor(event.target)){focused=true;setHidden(true);syncViewport()}});document.addEventListener('focusout',()=>setTimeout(()=>{focused=isEditor(document.activeElement);if(!focused)setHidden(false);syncViewport();if(document.documentElement.classList.contains('faceapp-emoji-open'))setHidden(false)},180));window.visualViewport?.addEventListener('resize',syncViewport);window.visualViewport?.addEventListener('scroll',syncViewport);window.addEventListener('resize',syncViewport);syncViewport();document.addEventListener('visibilitychange',()=>{if(document.hidden){focused=false;setHidden(false)}})}
+function bindKeyboardNavigation(){if(window.__faceappKeyboardNavBound)return;window.__faceappKeyboardNavBound=true;let focused=false;const isEditor=el=>!!el?.matches?.('input,textarea,select,[contenteditable="true"]');const setHidden=hidden=>document.documentElement.classList.toggle('faceapp-keyboard-open',!!hidden);const syncViewport=()=>{const root=document.documentElement;if(root.classList.contains('faceapp-emoji-open')){root.style.setProperty('--faceapp-visual-viewport-height',window.innerHeight+'px');setHidden(false);return}const viewport=window.visualViewport;if(viewport){root.style.setProperty('--faceapp-visual-viewport-height',viewport.height+'px');root.style.setProperty('--faceapp-visual-viewport-offset-top',viewport.offsetTop+'px');if(focused)setHidden(window.innerHeight-viewport.height>100)}};document.addEventListener('focusin',event=>{if(isEditor(event.target)){focused=true;setHidden(true);syncViewport()}});document.addEventListener('focusout',()=>setTimeout(()=>{focused=isEditor(document.activeElement);if(!focused)setHidden(false);syncViewport()},180));window.visualViewport?.addEventListener('resize',syncViewport);window.visualViewport?.addEventListener('scroll',syncViewport);window.addEventListener('resize',syncViewport);syncViewport();document.addEventListener('visibilitychange',()=>{if(document.hidden){focused=false;setHidden(false)}})}
 
 function navHtml(cls="topnav"){return `<nav class="${cls}" aria-label="${cls==="mobile-nav"?"Main mobile navigation":"Main navigation"}">${nav.map(([n,i])=>`<button type="button" data-nav="${n}" aria-label="${n}" ${section===n?'aria-current="page"':""} class="${section===n?"active":""}">${navIcon(i)}<span class="label">${n}</span>${n==="Friends"||n==="Notifications"?`<span class="nav-badge" data-nav-badge="${n}" hidden></span>`:""}</button>`).join("")}</nav>`}
 async function markConversationNotificationsRead(conversationId){
