@@ -2864,3 +2864,34 @@ html[data-theme="dark"] .face-comment-composer .field{background:rgba(149,169,19
 .shell.dm-chat-active > .mobile-nav{
   display:none!important;
 }
+
+
+/* Mobile home chrome: keep only the FACEAPP wordmark; remove the glass header bar and message shortcut. */
+@media(max-width:760px){
+  .top{
+    position:relative;
+    min-height:0;
+    padding:13px 15px 7px;
+    gap:0;
+    background:transparent;
+    border:0;
+    box-shadow:none;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
+  .topright{display:none!important}
+  .brand-home{
+    padding:2px 0;
+    font-size:27px;
+    line-height:1.08;
+    font-weight:950;
+    letter-spacing:-1.15px;
+    color:#101827;
+    -webkit-text-stroke:.35px rgba(16,24,39,.22);
+    text-shadow:0 1px 0 rgba(255,255,255,.95),0 2px 0 rgba(24,119,242,.12),0 5px 14px rgba(24,119,242,.16);
+  }
+  .brand-home span{
+    color:#101827;
+    font-weight:950;
+  }
+}
