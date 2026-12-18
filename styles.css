@@ -3032,3 +3032,18 @@ html[data-theme="dark"] .dm-screen .dm-chat-send input.field{
     margin:0!important;
   }
 }
+
+
+/* Telegram-reference navigation: bolder glyphs, rounded active tab, no shared header sheet. */
+.top{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.header-message-button{display:grid;place-items:center;width:48px;height:48px;margin-left:auto;padding:0;border:0;border-radius:50%;background:transparent!important;color:var(--fa-ink);box-shadow:none!important}
+.header-message-button .nav-icon{width:29px;height:29px;stroke-width:2.8}
+.mobile-nav{left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));padding:7px 6px;background:rgba(255,255,255,.9);border:1px solid rgba(205,216,230,.82);border-radius:28px;box-shadow:0 8px 28px rgba(16,35,64,.14);backdrop-filter:blur(24px) saturate(1.55);-webkit-backdrop-filter:blur(24px) saturate(1.55)}
+.mobile-nav button{min-height:60px;border:0;border-radius:23px;background:transparent;color:#667085;gap:4px}
+.mobile-nav .nav-icon{width:27px;height:27px;stroke-width:2.55}
+.mobile-nav button .label{font-size:9px;font-weight:800}
+.mobile-nav button.active{background:rgba(24,119,242,.13);border:0;color:var(--fa-blue)}
+.mobile-nav button.active .nav-icon{stroke-width:2.8}
+html[data-theme="dark"] .mobile-nav{background:rgba(28,30,34,.94);border-color:rgba(255,255,255,.08);box-shadow:0 8px 28px rgba(0,0,0,.3)}
+html[data-theme="dark"] .mobile-nav button{color:#d2d6dd}
+html[data-theme="dark"] .mobile-nav button.active{background:rgba(64,120,255,.2);color:#7ca7ff}
