@@ -2976,3 +2976,26 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 .shell>header.top .header-message-button .nav-badge{position:absolute!important;top:1px!important;right:0!important;min-width:17px!important;height:17px!important;padding:0 4px!important;border:2px solid var(--fa-canvas)!important;border-radius:99px!important;background:var(--fa-blue)!important;color:#fff!important;font-size:9px!important;font-weight:900!important;line-height:13px!important;text-align:center!important}
 html[data-theme="dark"] .shell>header.top .header-message-button{color:#f5f7fb!important}
 @media(max-width:760px){.shell>header.top{min-height:56px!important;padding:8px 14px!important}.shell>header.top .brand-home{font-size:25px!important}}
+
+/* Keep text entered in the DM composer visibly readable while typing. */
+.dm-chat-send input.field{
+  color:var(--fa-ink)!important;
+  -webkit-text-fill-color:var(--fa-ink)!important;
+  caret-color:var(--fa-blue)!important;
+  opacity:1!important;
+  visibility:visible!important;
+  font-size:16px;
+}
+.dm-chat-send input.field::placeholder{
+  color:var(--fa-muted)!important;
+  -webkit-text-fill-color:var(--fa-muted)!important;
+  opacity:1!important;
+}
+html[data-theme="dark"] .dm-chat-send input.field{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html[data-theme="dark"] .dm-chat-send input.field::placeholder{
+  color:#aab7c8!important;
+  -webkit-text-fill-color:#aab7c8!important;
+}
