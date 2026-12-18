@@ -2993,36 +2993,7 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 }
 
 
-/* Home header: keep FaceApp as plain text; remove the backing sheet and any header message shortcut. */
-.shell>.top{
-  position:relative!important;
-  display:flex!important;
-  justify-content:flex-start!important;
-  min-height:58px!important;
-  padding:8px 14px!important;
-  gap:0!important;
-  background:transparent!important;
-  border:0!important;
-  border-bottom:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-}
-.shell>.top .brand-stack{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-.shell>.top .brand-home{background:transparent!important;border:0!important;box-shadow:none!important}
-.shell>.top .topright,
-.shell>.top .header-message-button{display:none!important}
-@media(min-width:761px){
-  .shell>.top{min-height:68px!important;padding:10px clamp(14px,3vw,34px)!important}
-  .shell>.top .brand-home{font-size:27px!important}
-}
 
-/* Main app header: FaceApp wordmark only. Navigation stays in the bottom bar. */
-.shell>.top{display:flex;justify-content:flex-start;min-height:68px;padding:10px clamp(14px,3vw,34px);gap:0}
-.shell>.top .brand-stack{display:flex;align-items:center}
-.shell>.top .brand-home{font-size:27px;font-weight:900;letter-spacing:-1px;padding:4px 0}
-@media(max-width:760px){.shell>.top{min-height:58px;padding:8px 14px}.shell>.top .brand-home{font-size:25px}}
 
 
 /* Desktop navigation lives in its own bottom bar; keep the header wordmark-only. */
@@ -3030,4 +3001,39 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
   .mobile-nav{position:fixed;left:50%;bottom:12px;z-index:40;display:flex;width:min(calc(100% - 40px),900px);transform:translateX(-50%);border:1px solid rgba(222,230,240,.9);border-radius:19px;padding:8px 12px;background:rgba(255,255,255,.88);box-shadow:0 8px 30px rgba(16,35,64,.12)}
   .layout:not(.dm-fullscreen-layout){padding-bottom:112px}
   .shell.dm-chat-active>.mobile-nav{display:none!important}
+}
+
+
+/* FINAL HOME HEADER CONTRACT — no glass sheet around the wordmark; no header inbox button. */
+.shell>header.top{
+  position:relative!important;top:auto!important;z-index:30!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;min-height:60px!important;height:auto!important;
+  margin:0!important;padding:9px clamp(14px,3vw,34px)!important;
+  background:transparent!important;background-color:transparent!important;
+  border:0!important;border-bottom:0!important;border-radius:0!important;
+  outline:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.shell>header.top::before,.shell>header.top::after{display:none!important;content:none!important}
+.shell>header.top>.brand-stack{display:flex!important;align-items:center!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.shell>header.top .brand-home{
+  display:inline-flex!important;align-items:center!important;
+  margin:0!important;padding:3px 0!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;font-size:27px!important;font-weight:950!important;
+  line-height:1.1!important;letter-spacing:-1px!important;
+}
+.shell>header.top .topright,
+.shell>header.top .header-message-button,
+.shell>header.top [aria-label*="Messages"],
+.shell>header.top [aria-label*="message"]{display:none!important}
+html[data-theme="dark"] .shell>header.top{
+  background:transparent!important;background-color:transparent!important;
+  border:0!important;box-shadow:none!important;
+}
+html[data-theme="dark"] .shell>header.top .brand-home{background:transparent!important;box-shadow:none!important}
+@media(max-width:760px){
+  .shell>header.top{min-height:56px!important;padding:8px 14px!important}
+  .shell>header.top .brand-home{font-size:25px!important}
 }
