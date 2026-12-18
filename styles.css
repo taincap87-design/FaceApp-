@@ -689,7 +689,7 @@ html[data-theme="dark"] .face-menu-row:hover{background:rgba(35,65,100,.55)}
 .dm-emoji-panel.hidden{display:none}
 .dm-emoji-head{display:flex;align-items:center;gap:8px}
 .dm-emoji-search-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:0 12px;height:38px;border:1px solid var(--fa-line);border-radius:20px;background:rgba(235,241,248,.72);color:var(--fa-muted)}
-.dm-emoji-search-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--fa-ink);font:500 14px inherit}
+.dm-emoji-search-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--fa-ink);font:inherit;font-size:14px;font-weight:500}
 .dm-emoji-head>button{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--fa-muted);font-size:24px}
 .dm-emoji-tabs{display:flex;align-items:center;justify-content:space-between;gap:4px;overflow-x:auto}
 .dm-emoji-tabs button{flex:0 0 36px;width:36px;height:34px;border:0;border-radius:11px;background:transparent;color:var(--fa-muted);font-size:18px}
