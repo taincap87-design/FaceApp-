@@ -2978,3 +2978,16 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
   display:flex!important;flex-direction:column!important;
   align-items:flex-start!important;width:auto!important;
 }
+
+
+/* DM route chrome must stay hidden even if the shell wraps its header/nav. */
+.shell.dm-chat-active .top,
+.shell.dm-chat-active .mobile-nav{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+.shell.dm-chat-active .layout.dm-fullscreen-layout{
+  padding-top:0!important;
+  padding-bottom:0!important;
+}
