@@ -436,7 +436,7 @@ html[data-theme="dark"]{
   --fa-surface:#111821;--fa-soft:#172337;--fa-line:#293548;--fa-glass:rgba(8,13,21,.82)
 }
 html[data-theme="dark"] body,html[data-theme="dark"] .shell{background:var(--fa-canvas);color:var(--fa-ink)}
-html[data-theme="dark"] .top,html[data-theme="dark"] .mobile-nav{background:var(--fa-glass);border-color:var(--fa-line)}
+html[data-theme="dark"] html[data-theme="dark"] .mobile-nav{background:var(--fa-glass);border-color:var(--fa-line)}
 html[data-theme="dark"] .brand,html[data-theme="dark"] .brand span,html[data-theme="dark"] .brand-home{color:#fff}
 html[data-theme="dark"] .panel,html[data-theme="dark"] .post,html[data-theme="dark"] .composer,html[data-theme="dark"] .profile-card,html[data-theme="dark"] .story-card,html[data-theme="dark"] .authcard,html[data-theme="dark"] .settings-card,html[data-theme="dark"] .notification-card,html[data-theme="dark"] .friend-card,html[data-theme="dark"] .dm-conversation-list{background:var(--fa-surface);color:var(--fa-ink);border-color:var(--fa-line)}
 html[data-theme="dark"] .topnav button,html[data-theme="dark"] .mobile-nav button{color:#a5b2c4}
@@ -559,7 +559,7 @@ body{
     radial-gradient(ellipse at 88% 22%,rgba(232,194,147,.12),transparent 34%);
   background-attachment:fixed;
 }
-.top,.mobile-nav{
+.mobile-nav{
   background:rgba(255,255,255,.64);
   border-color:rgba(255,255,255,.78);
   box-shadow:0 8px 30px rgba(23,35,54,.075),inset 0 1px 0 rgba(255,255,255,.75);
@@ -631,7 +631,7 @@ body{
 }
 .chat-bubble{box-shadow:0 3px 12px rgba(20,35,55,.055)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .top,.mobile-nav,.panel,.post,.composer,.profile-card,.story-card,.settings-card,.notification-card,.friend-card,.reel-card,
+  .mobile-nav,.panel,.post,.composer,.profile-card,.story-card,.settings-card,.notification-card,.friend-card,.reel-card,
   .faceapp-dialog,.faceapp-share-dialog,.faceapp-message-actions-menu,.dm-menu,.post-more-menu,.post-more-dropdown,.face-menu-list{
     background:var(--fa-surface);
   }
@@ -647,7 +647,7 @@ html[data-theme="dark"] body{
     radial-gradient(ellipse at 12% 8%,rgba(24,119,242,.14),transparent 38%),
     radial-gradient(ellipse at 88% 22%,rgba(139,105,73,.10),transparent 34%);
 }
-html[data-theme="dark"] .top,html[data-theme="dark"] .mobile-nav,
+html[data-theme="dark"] html[data-theme="dark"] .mobile-nav,
 html[data-theme="dark"] .dm-topbar,html[data-theme="dark"] .dm-chat-send{
   background:rgba(9,15,24,.72);
   border-color:rgba(148,166,190,.18);
@@ -675,7 +675,7 @@ html[data-theme="dark"] .searchbox,html[data-theme="dark"] .secondary,html[data-
 }
 html[data-theme="dark"] .face-menu-row:hover{background:rgba(35,65,100,.55)}
 @media(prefers-reduced-transparency:reduce){
-  .top,.mobile-nav,.panel,.post,.composer,.profile-card,.story-card,.settings-card,.notification-card,.friend-card,.reel-card,
+  .mobile-nav,.panel,.post,.composer,.profile-card,.story-card,.settings-card,.notification-card,.friend-card,.reel-card,
   .faceapp-dialog,.faceapp-share-dialog,.faceapp-message-actions-menu,.dm-menu,.post-more-menu,.post-more-dropdown,.face-menu-list,
   .dm-topbar,.dm-chat-send{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--fa-surface)}
 }
@@ -1866,7 +1866,7 @@ html[data-theme="dark"]{
  --fa-line:rgba(255,255,255,.18);--fa-shadow:0 16px 42px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.16);
 }
 html[data-theme="dark"] body{background:radial-gradient(ellipse at 12% 0%,rgba(24,119,242,.20),transparent 42%),radial-gradient(ellipse at 92% 28%,rgba(62,112,190,.15),transparent 38%),#080d15}
-html[data-theme="dark"] .top,html[data-theme="dark"] .mobile-nav,html[data-theme="dark"] .dm-topbar,html[data-theme="dark"] .dm-chat-send,
+html[data-theme="dark"] html[data-theme="dark"] .mobile-nav,html[data-theme="dark"] .dm-topbar,html[data-theme="dark"] .dm-chat-send,
 html[data-theme="dark"] .header-message-button,html[data-theme="dark"] .theme-toggle,html[data-theme="dark"] .topright .secondary{
  background:rgba(10,19,32,.52)!important;border-color:rgba(255,255,255,.20)!important;
 }
@@ -1887,7 +1887,7 @@ html[data-theme="dark"] .notice,html[data-theme="dark"] .faceapp-inline-status,h
  background:rgba(20,34,53,.62)!important;border-color:rgba(255,255,255,.18)!important;color:#eaf2ff!important;
 }
 @media(prefers-reduced-transparency:reduce){
- .top,.mobile-nav,.panel,.post,.composer,.profile-card,.settings-card,.friend-card,.reel-card,.dm-topbar,.dm-chat-send{
+ .mobile-nav,.panel,.post,.composer,.profile-card,.settings-card,.friend-card,.reel-card,.dm-topbar,.dm-chat-send{
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--fa-surface)!important}
 }
 
@@ -2721,7 +2721,7 @@ html[data-theme="dark"] .face-comment-composer .field{background:rgba(149,169,19
 @media(max-width:520px){.dm-call-button{width:34px;height:34px;font-size:18px}.dm-call-actions{gap:4px}.fa-call-overlay{padding:0}.fa-call-stage{width:100%;height:100dvh;min-height:0;border-radius:0}.fa-call-local{width:88px;height:126px;right:12px;top:12px}}
 
 /* DM fullscreen chrome: hide the global FACEAPP header and bottom navigation while a conversation is open. */
-.shell.dm-chat-active > .top,
+.shell.dm-chat-active > 
 .shell.dm-chat-active > .mobile-nav{
   display:none!important;
 }
@@ -2945,7 +2945,7 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 
 
 /* DM route chrome must stay hidden even if the shell wraps its header/nav. */
-.shell.dm-chat-active .top,
+.shell.dm-chat-active 
 .shell.dm-chat-active .mobile-nav{
   display:none!important;
   visibility:hidden!important;
