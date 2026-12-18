@@ -2030,45 +2030,6 @@ html[data-theme="dark"] .reel-view .reel-more-menu .post-more-dropdown button:fo
   outline:3px solid #fff!important;outline-offset:3px!important;
 }
 
-/* Global FaceApp emoji keyboard: shared by every text-entry field site-wide. */
-.faceapp-global-emoji-trigger{position:fixed!important;right:14px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;z-index:100050!important;width:44px!important;height:44px!important;border:1px solid var(--fa-line,#dce4ef)!important;border-radius:50%!important;background:var(--fa-glass,rgba(255,255,255,.94))!important;color:var(--fa-ink,#172338)!important;box-shadow:0 5px 22px rgba(12,35,70,.2)!important;font-size:27px!important;line-height:1!important;backdrop-filter:blur(18px)!important}
-.faceapp-global-emoji-trigger.hidden{display:none!important}
-.faceapp-global-emoji-keyboard{position:fixed!important;z-index:100060!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:min(47dvh,430px)!important;display:flex!important;flex-direction:column!important;gap:7px!important;padding:10px 12px max(10px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important;overflow:hidden!important;background:var(--fa-glass,rgba(250,252,255,.97))!important;color:var(--fa-ink,#172338)!important;border:1px solid var(--fa-line,#dce4ef)!important;border-radius:18px 18px 0 0!important;box-shadow:0 -12px 36px rgba(15,35,65,.2)!important;backdrop-filter:blur(24px) saturate(1.5)!important;-webkit-backdrop-filter:blur(24px) saturate(1.5)!important}
-.faceapp-global-emoji-keyboard.hidden{display:none!important}
-.faceapp-global-emoji-head,.faceapp-global-emoji-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 34px;font-size:13px;font-weight:800}
-.faceapp-global-emoji-head button{width:30px;height:30px;border:0;border-radius:50%;background:rgba(100,120,150,.14);color:inherit;font-size:21px}
-.faceapp-global-emoji-categories{display:flex;gap:5px;overflow-x:auto;flex:0 0 36px;scrollbar-width:none}
-.faceapp-global-emoji-categories button{flex:0 0 36px;height:34px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:20px}
-.faceapp-global-emoji-categories button.active{background:rgba(24,119,242,.13);border-color:rgba(24,119,242,.28)}
-.faceapp-global-emoji-search{flex:0 0 35px;width:100%;box-sizing:border-box;border:1px solid var(--fa-line,#dce4ef);border-radius:11px;padding:0 12px;background:rgba(255,255,255,.7);color:inherit}
-.faceapp-global-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:38px;gap:3px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-.faceapp-global-emoji-grid button{display:grid;place-items:center;min-width:0;min-height:36px;border:0;border-radius:9px;background:transparent;font-size:25px;line-height:1}
-.faceapp-global-emoji-grid button:active,.faceapp-global-emoji-grid button:hover{background:rgba(24,119,242,.12)}
-.faceapp-global-emoji-grid img{width:30px;height:30px;object-fit:contain}
-.faceapp-global-emoji-grid .faceapp-global-emoji-more{grid-column:1/-1;font-size:13px;font-weight:700}
-.faceapp-global-emoji-empty{grid-column:1/-1;padding:18px;text-align:center;color:var(--fa-muted,#718096);font-size:13px}
-.faceapp-global-emoji-foot{flex:0 0 36px}
-.faceapp-global-emoji-foot span{flex:1;text-align:center;color:var(--fa-muted,#718096);font-size:10px;font-weight:700}
-.faceapp-global-emoji-foot button{min-width:44px;height:32px;border:0;border-radius:9px;background:rgba(100,120,150,.14);color:inherit;font-weight:800}
-html[data-theme="dark"] .faceapp-global-emoji-keyboard{background:rgba(20,32,49,.97)!important;color:#f4f7fc!important;border-color:rgba(255,255,255,.13)!important}
-html[data-theme="dark"] .faceapp-global-emoji-search{background:#1e3047;color:#fff;border-color:#3a4d66}
-html[data-theme="dark"] .faceapp-global-emoji-categories button.active{background:#29466b}
-@media(max-width:420px){.faceapp-global-emoji-keyboard{height:min(48dvh,410px)!important;padding-left:8px!important;padding-right:8px!important}.faceapp-global-emoji-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
-/* Keep the DM composer visible while the shared emoji keyboard is open above it. */
-html.faceapp-emoji-open .mobile-nav{display:none!important}
-body.faceapp-dm-emoji-open .faceapp-global-emoji-keyboard[data-mode="dm"]{
- bottom:calc(66px + env(safe-area-inset-bottom))!important;
- height:min(39dvh,350px)!important;border-radius:18px!important;
-}
-body.faceapp-dm-emoji-open .dm-screen .dm-chat-messages{
- padding-bottom:calc(min(39dvh,350px) + 18px)!important;
-}
-@media(max-width:420px){
- body.faceapp-dm-emoji-open .faceapp-global-emoji-keyboard[data-mode="dm"]{height:min(37dvh,320px)!important}
- body.faceapp-dm-emoji-open .dm-screen .dm-chat-messages{padding-bottom:calc(min(37dvh,320px) + 18px)!important}
-}
-
-
 /* Compact shared reel previews in direct messages. */
 .shared-post-card{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(100%,360px);max-width:100%;padding:10px;border:1px solid var(--fa-line);border-radius:15px;background:var(--fa-surface);color:var(--fa-ink);text-align:left;overflow:hidden}
 .shared-post-card .shared-post-author{display:flex;align-items:center;gap:8px;min-width:0}
