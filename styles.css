@@ -2998,3 +2998,11 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 .shell>.top .brand-stack{display:flex;align-items:center}
 .shell>.top .brand-home{font-size:27px;font-weight:900;letter-spacing:-1px;padding:4px 0}
 @media(max-width:760px){.shell>.top{min-height:58px;padding:8px 14px}.shell>.top .brand-home{font-size:25px}}
+
+
+/* Desktop navigation lives in its own bottom bar; keep the header wordmark-only. */
+@media(min-width:761px){
+  .mobile-nav{position:fixed;left:50%;bottom:12px;z-index:40;display:flex;width:min(calc(100% - 40px),900px);transform:translateX(-50%);border:1px solid rgba(222,230,240,.9);border-radius:19px;padding:8px 12px;background:rgba(255,255,255,.88);box-shadow:0 8px 30px rgba(16,35,64,.12)}
+  .layout:not(.dm-fullscreen-layout){padding-bottom:112px}
+  .shell.dm-chat-active>.mobile-nav{display:none!important}
+}
