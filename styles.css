@@ -3047,3 +3047,9 @@ html[data-theme="dark"] .dm-screen .dm-chat-send input.field{
 html[data-theme="dark"] .mobile-nav{background:rgba(28,30,34,.94);border-color:rgba(255,255,255,.08);box-shadow:0 8px 28px rgba(0,0,0,.3)}
 html[data-theme="dark"] .mobile-nav button{color:#d2d6dd}
 html[data-theme="dark"] .mobile-nav button.active{background:rgba(64,120,255,.2);color:#7ca7ff}
+
+
+/* DM typing indicator belongs inside the scrollable transcript, immediately above the composer. */
+.dm-screen #chatMessages #chatTyping{position:relative!important;inset:auto!important;align-self:flex-start!important;flex:0 0 auto!important;margin:8px 12px 10px!important;z-index:2!important}
+.dm-screen #chatMessages{display:flex!important;flex-direction:column!important}
+.dm-screen #chatMessages #chatTyping.hidden{display:none!important}
