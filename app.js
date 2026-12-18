@@ -1067,7 +1067,7 @@ async function openChat(id,openOptions=false){
   const setComposerValue=(target,value)=>{if(!target)return;const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;if(setter)setter.call(target,value);else target.value=value;try{target.setSelectionRange(value.length,value.length)}catch(error){}target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}))};
   const sendTyping=async active=>{if(!chatChannel)return;try{await chatChannel.send({type:'broadcast',event:'typing',payload:{user_id:user.id,active}})}catch(error){}};
   chatInput?.addEventListener('compositionend',()=>{if(recentlySubmittedBody&&chatInput.value.trim()===recentlySubmittedBody){setComposerValue(chatInput,'');recentlySubmittedBody=null}});
-  chatInput?.addEventListener('input',()=>{if(recentlySubmittedBody&&chatInput.value.trim()!==recentlySubmittedBody)recentlySubmittedBody=null;if(!chatInput.value.trim()){sendTyping(false);return}const now=Date.now();if(now-lastTypingSent>1200){lastTypingSent=now;sendTyping(true)}clearTimeout(typingTimer);typingTimer=setTimeout(()=>sendTyping(false),1800)});
+  chatInput?.addEventListener('input',()=>{if(recentlySubmittedBody&&chatInput.value.trim()&&chatInput.value.trim()!==recentlySubmittedBody)recentlySubmittedBody=null;if(!chatInput.value.trim()){sendTyping(false);return}const now=Date.now();if(now-lastTypingSent>1200){lastTypingSent=now;sendTyping(true)}clearTimeout(typingTimer);typingTimer=setTimeout(()=>sendTyping(false),1800)});
   const micButton=$('#chatMic');
   if(micButton){
    let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0,voiceTicker=null,voiceStatus=$('#chatRecordingStatus');
