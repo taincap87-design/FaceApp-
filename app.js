@@ -1136,11 +1136,17 @@ $('#chatSend').onsubmit=async e=>{
    }
    const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});
    if(error)throw error;
-   // Clear only after the database confirms the message was sent.
-   input.value='';
+   // Clear the exact composer field after the database confirms delivery.
+   // Use the native setter so Android/IME and browser input state stay synchronized.
+   const valueSetter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;
+   if(valueSetter)valueSetter.call(input,'');else input.value='';
+   input.defaultValue='';
+   input.removeAttribute('value');
    input.setSelectionRange(0,0);
    input.dispatchEvent(new Event('input',{bubbles:true}));
    input.dispatchEvent(new Event('change',{bubbles:true}));
+   // Keep the composer focused so Gboard stays open for the next message.
+   if(document.activeElement!==input)input.focus({preventScroll:true});
    clearReply();
    await markConversationNotificationsRead(id);
   }catch(error){
