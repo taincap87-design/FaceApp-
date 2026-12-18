@@ -1144,6 +1144,16 @@ $('#chatSend').onsubmit=async e=>{
    }
    const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});
    if(error)throw error;
+   // Android keyboards can restore the submitted composing value after the
+   // first input event. Clear it again after delivery is confirmed, without
+   // erasing a new message the user may have started while the request ran.
+   if(input&&input.value===textBody){
+    const valueSetter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;
+    if(valueSetter)valueSetter.call(input,'');else input.value='';
+    input.setSelectionRange(0,0);
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+   }
    clearReply();
    await markConversationNotificationsRead(id);
   }catch(error){
