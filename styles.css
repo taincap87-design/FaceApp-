@@ -3095,3 +3095,34 @@ html[data-theme="dark"] .mobile-nav button.active{background:rgba(64,120,255,.2)
     padding-bottom:max(5px,env(safe-area-inset-bottom))!important;
   }
 }
+
+
+/* FINAL HEADER SHEET REMOVAL — wordmark and message icon sit directly on canvas. */
+.shell > header.top,
+.shell > header.top:is(:hover,:focus-within),
+.shell > header.top .brand-stack,
+.shell > header.top .brand-home,
+.shell > header.top .header-message-button{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}
+.shell > header.top::before,
+.shell > header.top::after,
+.shell > header.top .brand-stack::before,
+.shell > header.top .brand-stack::after,
+.shell > header.top .header-message-button::before,
+.shell > header.top .header-message-button::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
