@@ -2721,7 +2721,7 @@ html[data-theme="dark"] .face-comment-composer .field{background:rgba(149,169,19
 @media(max-width:520px){.dm-call-button{width:34px;height:34px;font-size:18px}.dm-call-actions{gap:4px}.fa-call-overlay{padding:0}.fa-call-stage{width:100%;height:100dvh;min-height:0;border-radius:0}.fa-call-local{width:88px;height:126px;right:12px;top:12px}}
 
 /* DM fullscreen chrome: hide the global FACEAPP header and bottom navigation while a conversation is open. */
-.shell.dm-chat-active > 
+.shell.dm-chat-active > .top,
 .shell.dm-chat-active > .mobile-nav{
   display:none!important;
 }
@@ -2945,7 +2945,7 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 
 
 /* DM route chrome must stay hidden even if the shell wraps its header/nav. */
-.shell.dm-chat-active 
+.shell.dm-chat-active .top,
 .shell.dm-chat-active .mobile-nav{
   display:none!important;
   visibility:hidden!important;
