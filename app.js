@@ -875,7 +875,7 @@ async function openChat(id,openOptions=false){
  $('#dmEmojiClose')?.addEventListener('click',()=>setEmojiPanel(false));
  emojiSearch?.addEventListener('input',()=>renderEmojiGrid(emojiSearch.value));
  emojiPanel?.querySelector('.dm-emoji-tabs')?.addEventListener('click',event=>{const tab=event.target.closest('[data-emoji-category]');if(!tab)return;emojiCategory=tab.dataset.emojiCategory;emojiPanel.querySelectorAll('[data-emoji-category]').forEach(item=>item.classList.toggle('active',item===tab));if(emojiSearch)emojiSearch.value='';renderEmojiGrid()});
- emojiGrid?.addEventListener('click',event=>{const button=event.target.closest('[data-insert-emoji]');if(!button||!chatInput)return;const emoji=button.dataset.insertEmoji,start=chatInput.selectionStart??chatInput.value.length,end=chatInput.selectionEnd??start;chatInput.setRangeText(emoji,start,end,'end');chatInput.dispatchEvent(new Event('input',{bubbles:true}));chatInput.dispatchEvent(new Event('change',{bubbles:true}));chatInput.focus({preventScroll:true});setEmojiPanel(false)});
+ emojiGrid?.addEventListener('click',event=>{const button=event.target.closest('[data-insert-emoji]');if(!button||!chatInput)return;const emoji=button.dataset.insertEmoji,start=chatInput.selectionStart??chatInput.value.length,end=chatInput.selectionEnd??start;chatInput.setRangeText(emoji,start,end,'end');chatInput.dispatchEvent(new Event('input',{bubbles:true}));chatInput.dispatchEvent(new Event('change',{bubbles:true}))});
  chatInput?.addEventListener('focus',()=>setEmojiPanel(false));
  chatInput?.addEventListener('keydown',event=>{if(event.key==='Escape'&&!emojiPanel?.classList.contains('hidden')){event.preventDefault();setEmojiPanel(false)}});
  renderEmojiGrid();
