@@ -28,15 +28,18 @@ img,video{max-width:100%}
 #app{min-height:100vh}
 .boot{padding:40px;font:800 24px Manrope;letter-spacing:.5px;color:var(--fa-ink)}
 .shell{max-width:1440px;min-height:100vh;margin:0 auto;background:var(--fa-canvas);color:var(--fa-ink)}
+/* Home header is a plain wordmark row: no glass panel, border, shadow or backdrop. */
 .top{
-  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:22px;
-  min-height:72px;padding:10px clamp(14px,3vw,34px);
-  background:var(--fa-glass);border-bottom:1px solid rgba(220,228,239,.85);
-  backdrop-filter:blur(22px) saturate(1.45);-webkit-backdrop-filter:blur(22px) saturate(1.45);
+  position:relative;top:auto;z-index:30;display:flex;align-items:center;justify-content:flex-start;
+  width:100%;min-height:60px;height:auto;margin:0;padding:9px clamp(14px,3vw,34px);
+  gap:0;background:transparent!important;background-color:transparent!important;
+  border:0!important;border-radius:0!important;outline:0;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
+.top::before,.top::after{display:none!important;content:none!important}
 .brand-stack{display:flex;align-items:center;flex:none}
 .brand,.brand span,.brand-home{color:var(--fa-ink);font-family:Manrope,sans-serif;font-weight:800;letter-spacing:-.65px}
-.brand-home{display:inline-flex;align-items:center;gap:4px;padding:7px 0;border:0;background:transparent;font-size:24px;white-space:nowrap}
+.brand-home{display:inline-flex;align-items:center;gap:4px;margin:0;padding:3px 0;border:0;background:transparent!important;box-shadow:none!important;font-size:27px;line-height:1.1;font-weight:950;letter-spacing:-1px;white-space:nowrap}
 .topnav{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;min-width:0}
 .topnav button{
   min-width:64px;min-height:54px;padding:7px 10px;display:flex;flex-direction:column;
@@ -795,11 +798,6 @@ html:not([data-theme="dark"]) body{
     linear-gradient(180deg,#f8fbff 0%,#edf4ff 100%);
 }
 html:not([data-theme="dark"]) .shell{background:transparent}
-html:not([data-theme="dark"]) .top{
-  background:rgba(255,255,255,.95);
-  border-bottom:1px solid rgba(87,143,218,.22);
-  box-shadow:0 5px 22px rgba(31,83,153,.08);
-}
 html:not([data-theme="dark"]) .brand-home{color:#101d35}
 html:not([data-theme="dark"]) .panel,
 html:not([data-theme="dark"]) .post,
@@ -887,10 +885,6 @@ html[data-theme="dark"] body{
     radial-gradient(ellipse at 8% 0%,rgba(31,112,225,.20),transparent 38%),
     radial-gradient(ellipse at 100% 35%,rgba(23,86,171,.14),transparent 35%),
     linear-gradient(180deg,#071326 0%,#091a31 100%);
-}
-html[data-theme="dark"] .top{
-  background:rgba(7,19,38,.94);
-  border-color:rgba(91,153,230,.20);
 }
 html[data-theme="dark"] .panel,
 html[data-theme="dark"] .post,
@@ -1819,11 +1813,10 @@ html[data-theme="dark"] .header-message-button:active{background:rgba(37,54,78,.
 }
 html,body{background:radial-gradient(ellipse at 12% 0%,rgba(24,119,242,.13),transparent 42%),radial-gradient(ellipse at 92% 28%,rgba(92,155,255,.12),transparent 38%),var(--fa-canvas)}
 .shell{background:transparent}
-.top,.mobile-nav,.dm-topbar,.dm-chat-send,.dm-reply-preview,.header-message-button,.theme-toggle,.topright .secondary{
+.mobile-nav,.dm-topbar,.dm-chat-send,.dm-reply-preview,.header-message-button,.theme-toggle,.topright .secondary{
  background:rgba(255,255,255,.42)!important;border:1.5px solid rgba(255,255,255,.82)!important;
  box-shadow:var(--fa-glass-shadow)!important;-webkit-backdrop-filter:var(--fa-glass-blur)!important;backdrop-filter:var(--fa-glass-blur)!important;
 }
-.top{border-radius:0 0 24px 24px}
 .panel,.post,.composer,.profile-card,.story-card,.authcard,.settings-card,.notification-card,.friend-card,.reel-card,
 .home-stories,.dm-conversation-list,.dm-screen,.chat-list,.chat-window,.story-create-panel,.story-entry .story-card{
  background:rgba(255,255,255,.43)!important;border:1.5px solid rgba(255,255,255,.82)!important;
@@ -2734,35 +2727,6 @@ html[data-theme="dark"] .face-comment-composer .field{background:rgba(149,169,19
 }
 
 
-/* Mobile home chrome: keep only the FACEAPP wordmark; remove the glass header bar and message shortcut. */
-@media(max-width:760px){
-  .top{
-    position:relative;
-    min-height:0;
-    padding:13px 15px 7px;
-    gap:0;
-    background:transparent;
-    border:0;
-    box-shadow:none;
-    backdrop-filter:none;
-    -webkit-backdrop-filter:none;
-  }
-  .topright{display:none!important}
-  .brand-home{
-    padding:2px 0;
-    font-size:27px;
-    line-height:1.08;
-    font-weight:950;
-    letter-spacing:-1.15px;
-    color:#101827;
-    -webkit-text-stroke:.35px rgba(16,24,39,.22);
-    text-shadow:0 1px 0 rgba(255,255,255,.95),0 2px 0 rgba(24,119,242,.12),0 5px 14px rgba(24,119,242,.16);
-  }
-  .brand-home span{
-    color:#101827;
-    font-weight:950;
-  }
-}
 
 
 /* DM composer: each action is its own bold-glass control, with a separate text field. */
@@ -3001,39 +2965,4 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
   .mobile-nav{position:fixed;left:50%;bottom:12px;z-index:40;display:flex;width:min(calc(100% - 40px),900px);transform:translateX(-50%);border:1px solid rgba(222,230,240,.9);border-radius:19px;padding:8px 12px;background:rgba(255,255,255,.88);box-shadow:0 8px 30px rgba(16,35,64,.12)}
   .layout:not(.dm-fullscreen-layout){padding-bottom:112px}
   .shell.dm-chat-active>.mobile-nav{display:none!important}
-}
-
-
-/* FINAL HOME HEADER CONTRACT — no glass sheet around the wordmark; no header inbox button. */
-.shell>header.top{
-  position:relative!important;top:auto!important;z-index:30!important;
-  display:flex!important;align-items:center!important;justify-content:flex-start!important;
-  width:100%!important;min-height:60px!important;height:auto!important;
-  margin:0!important;padding:9px clamp(14px,3vw,34px)!important;
-  background:transparent!important;background-color:transparent!important;
-  border:0!important;border-bottom:0!important;border-radius:0!important;
-  outline:0!important;box-shadow:none!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
-}
-.shell>header.top::before,.shell>header.top::after{display:none!important;content:none!important}
-.shell>header.top>.brand-stack{display:flex!important;align-items:center!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
-.shell>header.top .brand-home{
-  display:inline-flex!important;align-items:center!important;
-  margin:0!important;padding:3px 0!important;
-  background:transparent!important;border:0!important;border-radius:0!important;
-  box-shadow:none!important;font-size:27px!important;font-weight:950!important;
-  line-height:1.1!important;letter-spacing:-1px!important;
-}
-.shell>header.top .topright,
-.shell>header.top .header-message-button,
-.shell>header.top [aria-label*="Messages"],
-.shell>header.top [aria-label*="message"]{display:none!important}
-html[data-theme="dark"] .shell>header.top{
-  background:transparent!important;background-color:transparent!important;
-  border:0!important;box-shadow:none!important;
-}
-html[data-theme="dark"] .shell>header.top .brand-home{background:transparent!important;box-shadow:none!important}
-@media(max-width:760px){
-  .shell>header.top{min-height:56px!important;padding:8px 14px!important}
-  .shell>header.top .brand-home{font-size:25px!important}
 }
