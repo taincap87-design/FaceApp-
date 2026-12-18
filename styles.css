@@ -3005,3 +3005,13 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
   .layout:not(.dm-fullscreen-layout){padding-bottom:112px}
   .shell.dm-chat-active>.mobile-nav{display:none!important}
 }
+
+
+/* HOME HEADER: keep both controls; remove only their surrounding sheets. */
+.shell>header.top{justify-content:space-between!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.shell>header.top .brand-stack,.shell>header.top .brand-home{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.shell>header.top .header-message-button{position:relative!important;display:grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:var(--fa-ink)!important}
+.shell>header.top .header-message-button .nav-icon{width:27px!important;height:27px!important;stroke-width:2.6!important;color:var(--fa-blue)!important}
+.shell>header.top .header-message-button .nav-badge{position:absolute!important;top:1px!important;right:0!important;min-width:17px!important;height:17px!important;padding:0 4px!important;border:2px solid var(--fa-canvas)!important;border-radius:99px!important;background:var(--fa-blue)!important;color:#fff!important;font-size:9px!important;font-weight:900!important;line-height:13px!important;text-align:center!important}
+html[data-theme="dark"] .shell>header.top .header-message-button{color:#f5f7fb!important}
+@media(max-width:760px){.shell>header.top{min-height:56px!important;padding:8px 14px!important}.shell>header.top .brand-home{font-size:25px!important}}
