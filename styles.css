@@ -3126,3 +3126,27 @@ html[data-theme="dark"] .mobile-nav button.active{background:rgba(64,120,255,.2)
   border:0!important;
   box-shadow:none!important;
 }
+
+
+/* PREMIUM CALL + MESSAGING ICONS */
+.shell > header.top .header-message-button .nav-icon{
+  width:29px!important;height:29px!important;stroke-width:2.35!important;
+  filter:drop-shadow(0 2px 5px rgba(24,119,242,.2));
+}
+.dm-call-actions{gap:10px!important}
+.dm-call-button{
+  width:42px!important;height:42px!important;flex:0 0 42px!important;
+  border:1px solid rgba(37,117,220,.3)!important;border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(226,239,255,.48))!important;
+  color:#1769d2!important;box-shadow:0 5px 16px rgba(23,91,170,.12),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  backdrop-filter:blur(18px) saturate(1.35)!important;-webkit-backdrop-filter:blur(18px) saturate(1.35)!important;
+  font-size:0!important;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease!important;
+}
+.dm-call-button svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.15!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.dm-call-button:active{transform:scale(.93)!important;box-shadow:0 2px 8px rgba(23,91,170,.16)!important}
+html[data-theme="dark"] .dm-call-button{
+  color:#9bc8ff!important;border-color:rgba(128,183,255,.28)!important;
+  background:linear-gradient(145deg,rgba(42,66,98,.8),rgba(19,35,57,.66))!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+@media(max-width:520px){.dm-call-actions{gap:7px!important}.dm-call-button{width:39px!important;height:39px!important;flex-basis:39px!important}.dm-call-button svg{width:21px!important;height:21px!important}}
