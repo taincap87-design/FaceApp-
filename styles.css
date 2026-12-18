@@ -2991,3 +2991,10 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
   padding-top:0!important;
   padding-bottom:0!important;
 }
+
+
+/* Main app header: FaceApp wordmark only. Navigation stays in the bottom bar. */
+.shell>.top{display:flex;justify-content:flex-start;min-height:68px;padding:10px clamp(14px,3vw,34px);gap:0}
+.shell>.top .brand-stack{display:flex;align-items:center}
+.shell>.top .brand-home{font-size:27px;font-weight:900;letter-spacing:-1px;padding:4px 0}
+@media(max-width:760px){.shell>.top{min-height:58px;padding:8px 14px}.shell>.top .brand-home{font-size:25px}}
