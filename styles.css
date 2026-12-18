@@ -2999,3 +2999,36 @@ html[data-theme="dark"] .dm-chat-send input.field::placeholder{
   color:#aab7c8!important;
   -webkit-text-fill-color:#aab7c8!important;
 }
+
+
+/* DM keyboard correction: preserve typed glyphs and collapse the composer gap
+   while Android's visual viewport is reduced by the on-screen keyboard. */
+html:not([data-theme="dark"]) .dm-screen .dm-chat-send input.field{
+  color:#172b45!important;
+  -webkit-text-fill-color:#172b45!important;
+  caret-color:#1877f2!important;
+  opacity:1!important;
+}
+html[data-theme="dark"] .dm-screen .dm-chat-send input.field{
+  color:#f4f7fb!important;
+  -webkit-text-fill-color:#f4f7fb!important;
+  caret-color:#8abfff!important;
+  opacity:1!important;
+}
+@media(max-width:760px){
+  html.faceapp-keyboard-open .shell.dm-chat-active .dm-screen{
+    height:var(--faceapp-visual-viewport-height,100dvh)!important;
+    min-height:0!important;
+    max-height:var(--faceapp-visual-viewport-height,100dvh)!important;
+  }
+  html.faceapp-keyboard-open .shell.dm-chat-active .dm-chat-messages{
+    min-height:0!important;
+    flex:1 1 0!important;
+  }
+  html.faceapp-keyboard-open .shell.dm-chat-active .dm-chat-send{
+    flex:0 0 auto!important;
+    min-height:54px!important;
+    padding:5px 10px 5px!important;
+    margin:0!important;
+  }
+}

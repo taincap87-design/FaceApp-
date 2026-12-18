@@ -42,7 +42,7 @@ let user=null,profile=null,profileSetupRequired=false,section="Home",searchTerm=
 const nav=[["Home","home"],["Friends","users"],["Reels","play"],["Notifications","bell"],["Menu","menu"]];
 function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',message:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};return '<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[name]||'')+'</svg>'}
 
-function bindKeyboardNavigation(){if(window.__faceappKeyboardNavBound)return;window.__faceappKeyboardNavBound=true;let focused=false;const isEditor=el=>!!el?.matches?.('input,textarea,select,[contenteditable="true"]');const setHidden=hidden=>document.documentElement.classList.toggle('faceapp-keyboard-open',!!hidden);const syncViewport=()=>{const root=document.documentElement;const viewport=window.visualViewport;if(viewport){root.style.setProperty('--faceapp-visual-viewport-height',viewport.height+'px');root.style.setProperty('--faceapp-visual-viewport-offset-top',viewport.offsetTop+'px');if(focused)setHidden(window.innerHeight-viewport.height>100)}};document.addEventListener('focusin',event=>{if(isEditor(event.target)){focused=true;setHidden(true);syncViewport()}});document.addEventListener('focusout',()=>setTimeout(()=>{focused=isEditor(document.activeElement);if(!focused)setHidden(false);syncViewport()},180));window.visualViewport?.addEventListener('resize',syncViewport);window.visualViewport?.addEventListener('scroll',syncViewport);window.addEventListener('resize',syncViewport);syncViewport();document.addEventListener('visibilitychange',()=>{if(document.hidden){focused=false;setHidden(false)}})}
+function bindKeyboardNavigation(){if(window.__faceappKeyboardNavBound)return;window.__faceappKeyboardNavBound=true;let focused=false,baselineHeight=0;const isEditor=el=>!!el?.matches?.('input,textarea,select,[contenteditable="true"]');const currentHeight=()=>Math.max(window.innerHeight||0,window.visualViewport?.height||0);const setHidden=hidden=>document.documentElement.classList.toggle('faceapp-keyboard-open',!!hidden);const syncViewport=()=>{const root=document.documentElement,viewport=window.visualViewport;if(viewport){root.style.setProperty('--faceapp-visual-viewport-height',viewport.height+'px');root.style.setProperty('--faceapp-visual-viewport-offset-top',viewport.offsetTop+'px')}if(focused){const visualHeight=viewport?.height||window.innerHeight||0;const layoutHeight=window.innerHeight||0;const keyboardReduced=baselineHeight-visualHeight>110||baselineHeight-layoutHeight>110;if(keyboardReduced)setHidden(true)}else{baselineHeight=currentHeight();setHidden(false)}};document.addEventListener('focusin',event=>{if(isEditor(event.target)){focused=true;baselineHeight=currentHeight();setHidden(true);syncViewport();setTimeout(()=>{if(focused&&document.activeElement===event.target){const visualHeight=window.visualViewport?.height||window.innerHeight||0;if(baselineHeight-visualHeight<=110&&baselineHeight-(window.innerHeight||0)<=110)setHidden(false)}},650)}});document.addEventListener('focusout',()=>setTimeout(()=>{focused=isEditor(document.activeElement);if(!focused){setHidden(false);baselineHeight=currentHeight()}syncViewport()},180));window.visualViewport?.addEventListener('resize',syncViewport);window.visualViewport?.addEventListener('scroll',syncViewport);window.addEventListener('resize',syncViewport);syncViewport();document.addEventListener('visibilitychange',()=>{if(document.hidden){focused=false;baselineHeight=currentHeight();setHidden(false)}})}
 
 function navHtml(cls="topnav"){return `<nav class="${cls}" aria-label="${cls==="mobile-nav"?"Main mobile navigation":"Main navigation"}">${nav.map(([n,i])=>`<button type="button" data-nav="${n}" aria-label="${n}" ${section===n?'aria-current="page"':""} class="${section===n?"active":""}">${navIcon(i)}<span class="label">${n}</span>${n==="Friends"||n==="Notifications"?`<span class="nav-badge" data-nav-badge="${n}" hidden></span>`:""}</button>`).join("")}</nav>`}
 async function markConversationNotificationsRead(conversationId){
@@ -1063,9 +1063,11 @@ async function openChat(id,openOptions=false){
  if($('#cancelReply'))$('#cancelReply').onclick=clearReply;
  window.__faceappReplyToMessage=message=>{replyTarget=message;const person=(window.__faceappChatPeople||[]).find(p=>p.id===message.sender_id);if(replyName)replyName.textContent='Replying to '+(message.sender_id===user.id?'yourself':(person?.display_name||person?.username||'member'));if(replyText)replyText.textContent=messagePreviewText(message.body).slice(0,120);replyBar?.classList.remove('hidden');chatInput?.focus()};
  const box=$('#chatMessages');if(box)box.scrollTop=box.scrollHeight;
-  const typingNode=$('#chatTyping');let typingTimer=null,lastTypingSent=0;
+  const typingNode=$('#chatTyping');let typingTimer=null,lastTypingSent=0,recentlySubmittedBody=null;
+  const setComposerValue=(target,value)=>{if(!target)return;const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;if(setter)setter.call(target,value);else target.value=value;try{target.setSelectionRange(value.length,value.length)}catch(error){}target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}))};
   const sendTyping=async active=>{if(!chatChannel)return;try{await chatChannel.send({type:'broadcast',event:'typing',payload:{user_id:user.id,active}})}catch(error){}};
-  chatInput?.addEventListener('input',()=>{if(!chatInput.value.trim()){sendTyping(false);return}const now=Date.now();if(now-lastTypingSent>1200){lastTypingSent=now;sendTyping(true)}clearTimeout(typingTimer);typingTimer=setTimeout(()=>sendTyping(false),1800)});
+  chatInput?.addEventListener('compositionend',()=>{if(recentlySubmittedBody&&chatInput.value.trim()===recentlySubmittedBody){setComposerValue(chatInput,'');recentlySubmittedBody=null}});
+  chatInput?.addEventListener('input',()=>{if(recentlySubmittedBody&&chatInput.value.trim()!==recentlySubmittedBody)recentlySubmittedBody=null;if(!chatInput.value.trim()){sendTyping(false);return}const now=Date.now();if(now-lastTypingSent>1200){lastTypingSent=now;sendTyping(true)}clearTimeout(typingTimer);typingTimer=setTimeout(()=>sendTyping(false),1800)});
   const micButton=$('#chatMic');
   if(micButton){
    let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0,voiceTicker=null,voiceStatus=$('#chatRecordingStatus');
@@ -1125,13 +1127,11 @@ $('#chatSend').onsubmit=async e=>{
   form.dataset.sending='true';
   const sendButton=form.querySelector('button[type="submit"]');
   if(sendButton)sendButton.disabled=true;
-  // Clear immediately on send so the composer is ready for the next message.
-  // If delivery fails, the catch block restores this text unless new typing has begun.
-  const valueSetter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;
-  if(valueSetter)valueSetter.call(input,'');else input.value='';
-  input.setSelectionRange(0,0);
-  input.dispatchEvent(new Event('input',{bubbles:true}));
-  input.dispatchEvent(new Event('change',{bubbles:true}));
+  // Clear the visible composer immediately; also guard against Android IME
+  // committing an in-progress emoji/text composition after the submit event.
+  recentlySubmittedBody=textBody;
+  setComposerValue(input,'');
+  setTimeout(()=>{if(recentlySubmittedBody===textBody){if(input&&input.value.trim()===textBody)setComposerValue(input,'');recentlySubmittedBody=null}},1400);
   if(document.activeElement!==input)input.focus({preventScroll:true});
   try{
    const reply=replyTarget;
@@ -1147,23 +1147,16 @@ $('#chatSend').onsubmit=async e=>{
    // Android keyboards can restore the submitted composing value after the
    // first input event. Clear it again after delivery is confirmed, without
    // erasing a new message the user may have started while the request ran.
-   if(input&&input.value===textBody){
-    const valueSetter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;
-    if(valueSetter)valueSetter.call(input,'');else input.value='';
-    input.setSelectionRange(0,0);
-    input.dispatchEvent(new Event('input',{bubbles:true}));
-    input.dispatchEvent(new Event('change',{bubbles:true}));
+   if(input&&input.value.trim()===textBody){
+    setComposerValue(input,'');
+    recentlySubmittedBody=null;
    }
    clearReply();
    await markConversationNotificationsRead(id);
   }catch(error){
    // Restore the unsent text only if the user has not started composing another message.
-   if(input&&!input.value){
-    const valueSetter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;
-    if(valueSetter)valueSetter.call(input,textBody);else input.value=textBody;
-    input.dispatchEvent(new Event('input',{bubbles:true}));
-    input.dispatchEvent(new Event('change',{bubbles:true}));
-   }
+   recentlySubmittedBody=null;
+   if(input&&!input.value.trim())setComposerValue(input,textBody);
    showInlineActionMessage(error.message||'Could not send message.');
   }finally{
    form.dataset.sending='false';
