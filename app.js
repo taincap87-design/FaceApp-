@@ -79,7 +79,7 @@ function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 
   cats.querySelectorAll('button').forEach(b=>b.classList.toggle('active',Number(b.dataset.globalEmojiCategory)===category));
  }
  cats.innerHTML=groups.map((g,i)=>'<button type="button" data-global-emoji-category="'+i+'" title="'+g+'" aria-label="'+g+'">'+icons[i]+'</button>').join('');
- fetch('./emoji-data-18.json?v=unicode18-20261213').then(r=>{if(!r.ok)throw Error('library');return r.json()}).then(data=>{catalog=data;render()}).catch(()=>{grid.innerHTML='<div class="faceapp-global-emoji-empty">Could not load emojis. Check your connection and try again.</div>'});
+ fetch('./emoji-data-18.json?v=unicode18-20261218-v1').then(r=>{if(!r.ok)throw Error('library');return r.json()}).then(data=>{catalog=data;render()}).catch(()=>{grid.innerHTML='<div class="faceapp-global-emoji-empty">Could not load emojis. Check your connection and try again.</div>'});
  fetch('https://googlefonts.github.io/noto-emoji-animation/data/api.json').then(r=>r.ok?r.json():null).then(data=>{
   if(!data)return;const byCode=new Map((catalog?.emojis||[]).map(x=>[x[4],x[0]]));
   (data.icons||[]).forEach(icon=>{const cp=String(icon.codepoint||'').toLowerCase().replace(/[\s_]+/g,'-');if(byCode.has(cp))animationMap.set(byCode.get(cp),cp)});
@@ -106,7 +106,11 @@ function navIcon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 
  panel.addEventListener('click',e=>{
   if(e.target.closest('[data-global-emoji-close]'))close(true);
   if(e.target.closest('[data-global-emoji-abc]'))close(true);
-  if(e.target.closest('[data-global-emoji-backspace]')){if(!restoreEditor())return;if(activeEditor.isContentEditable){document.execCommand('delete')}else{const p=caret();if(p.start===p.end&&p.start>0){const chars=Array.from(activeEditor.value.slice(0,p.start));chars.pop();activeEditor.setRangeText('',chars.join('').length,p.end,'end')}else activeEditor.setRangeText('',p.start,p.end,'end');activeEditor.dispatchEvent(new Event('input',{bubbles:true}))}}
+  if(e.target.closest('[data-global-emoji-backspace]')){
+   const el=activeEditor;if(!el?.isConnected)return;
+   if(el.isContentEditable){const range=savedCaret?.cloneRange()||caret();if(!range)return;if(range.collapsed&&range.startContainer.nodeType===Node.TEXT_NODE&&range.startOffset>0)range.setStart(range.startContainer,range.startOffset-1);range.deleteContents();savedCaret=range.cloneRange();const sel=getSelection();sel.removeAllRanges();sel.addRange(range);el.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'deleteContentBackward'}))}
+   else{const p=savedCaret||caret();let start=p.start,end=p.end;if(start===end&&start>0){const chars=Array.from(el.value.slice(0,start));const previous=chars.pop()||'';start-=previous.length}el.setRangeText('',start,end,'end');savedCaret={start,end:start};el.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'deleteContentBackward'}))}
+  }
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.classList.contains('hidden'))close(true)});
  window.__faceappOpenEmojiKeyboard=open;
