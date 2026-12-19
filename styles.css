@@ -3180,3 +3180,40 @@ html[data-theme="dark"] .dm-call-button{
     max-height:calc(var(--faceapp-visual-viewport-height,100dvh) - 60px - env(safe-area-inset-bottom))!important;
   }
 }
+
+
+/* FaceApp bold-glass inbox icon: thick speech bubble with a crisp central slot. */
+.header-message-button{
+  width:50px!important;height:50px!important;min-width:50px!important;
+  padding:8px!important;border:1px solid rgba(255,255,255,.78)!important;
+  border-radius:17px!important;
+  color:#f8fbff!important;
+  background:linear-gradient(145deg,rgba(37,66,102,.88),rgba(7,17,32,.94))!important;
+  box-shadow:0 9px 24px rgba(5,18,38,.28),inset 0 1.5px 0 rgba(255,255,255,.48),inset 0 -2px 5px rgba(0,0,0,.28)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.65)!important;
+  backdrop-filter:blur(20px) saturate(1.65)!important;
+}
+.header-message-button .nav-icon{
+  width:32px!important;height:32px!important;
+  fill:none!important;stroke:currentColor!important;
+  stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.2));
+}
+.header-message-button .nav-icon path{
+  fill:currentColor!important;stroke:currentColor!important;stroke-width:.7!important;
+}
+.header-message-button .nav-icon rect{
+  fill:#132238!important;stroke:rgba(255,255,255,.72)!important;stroke-width:.7!important;
+}
+.header-message-button:active{
+  transform:scale(.96);background:linear-gradient(145deg,rgba(45,78,118,.96),rgba(10,22,40,.98))!important;
+}
+.header-message-button .nav-badge{
+  top:-5px!important;right:-6px!important;
+  border:2px solid rgba(255,255,255,.96)!important;
+  box-shadow:0 3px 9px rgba(0,0,0,.24)!important;
+}
+html[data-theme="dark"] .header-message-button{
+  color:#fff!important;
+  background:linear-gradient(145deg,rgba(42,68,101,.9),rgba(8,17,31,.96))!important;
+}
