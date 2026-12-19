@@ -1001,7 +1001,7 @@ async function messages(v){
   const pics=others.slice(0,3).map(avatar).join(''),latest=latestByConversation.get(x.id);
   const preview=latest?messagePreviewText(latest.body).replace(/\\s+/g,' ').slice(0,90):'No messages yet';
   const previewOwner=latest&&latest.sender_id===user.id?'You: ':'';
-  return '<button class="conversation-row" data-chat="'+x.id+'" aria-label="Open conversation with '+esc(title)+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+(prefs.pinned?' 📌':'')+'</b><small class="conversation-preview">'+(previewOwner?'<span class="conversation-preview-label">'+esc(previewOwner)+'</span>':'')+'<span class="conversation-preview-text">'+esc(preview)+'</span></small></span></button>';
+  return '<button class="conversation-row" data-chat="'+x.id+'" aria-label="Open conversation with '+esc(title)+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b><small class="conversation-preview">'+(previewOwner?'<span class="conversation-preview-label">'+esc(previewOwner)+'</span>':'')+'<span class="conversation-preview-text">'+esc(preview)+'</span></small></span></button>';
  }).join('')||'<p class="muted small">No conversations yet. Start a chat from someone&#39;s profile.</p>')+'</div></section>';
  document.querySelectorAll('[data-chat]').forEach(btn=>{
   btn.onclick=()=>{if(btn.dataset.longPressed==='1')return;openChat(btn.dataset.chat)};
@@ -1086,7 +1086,7 @@ async function openChat(id,openOptions=false){
  const currentChatPrefs=chatPreference(id);const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(currentChatPrefs.nickname?.trim()||others[0]?.display_name||others[0]?.username||'Member');
  const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small></span></div>').join('');
  const primary=others[0]||people[0]||null;
- const headerIdentity=isGroup?'<div class="dm-group-people">'+identity+'</div>':(primary?'<button class="dm-person-link" id="dmPersonProfile" type="button">'+avatar(primary)+'<span><b>'+esc(primary.display_name||primary.username||'FaceApp member')+'</b><small>@'+esc(primary.username||'member')+'</small>'+activeStatusMarkup(primary)+'</span></button>':'');
+ const headerIdentity=isGroup?'<div class="dm-group-people">'+identity+'</div>':(primary?'<button class="dm-person-link" id="dmPersonProfile" type="button">'+avatar(primary)+'<span><b>'+esc(currentChatPrefs.nickname?.trim()||primary.display_name||primary.username||'FaceApp member')+'</b><small>@'+esc(primary.username||'member')+'</small>'+activeStatusMarkup(primary)+'</span></button>':'');
  const chatRows=data||[];
  window.__faceappChatMessages=chatRows;
  const chatMessageIds=chatRows.map(m=>m.id);
