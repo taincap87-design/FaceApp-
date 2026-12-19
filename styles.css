@@ -3377,7 +3377,7 @@ html[data-theme="dark"] .menu-logout{
     flex:0 0 auto!important;
     margin:0!important;
     padding-top:5px!important;
-    padding-bottom:0!important;
+    padding-bottom:1in!important;
     transform:none!important;
   }
 }
