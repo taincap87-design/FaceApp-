@@ -3445,3 +3445,6 @@ html[data-theme="dark"] .menu-logout{
 .dm-inbox .conversation-row::after{display:none!important;content:none!important}
 html[data-theme="dark"] .dm-inbox .conversation-identity>b{color:#f5f7fb!important}
 html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!important}
+
+/* FACEAPP: message notification count uses the red alert color. */
+.shell>header.top .header-message-button .nav-badge{background:#e53935!important}
