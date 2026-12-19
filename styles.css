@@ -718,3 +718,18 @@ html[data-theme="dark"] .dm-emoji-toggle{background:rgba(15,24,36,.8);border-col
 .dm-screen>.chat-typing small{margin-left:4px;font-size:11px;color:var(--fa-muted)}
 @keyframes dmTypingBounce{0%,60%,100%{transform:translateY(0);opacity:.55}30%{transform:translateY(-3px);opacity:1}}
 html[data-theme="dark"] .dm-screen>.chat-typing{background:rgba(17,27,42,.78);border-color:rgba(255,255,255,.14)}
+
+
+/* Compact DM emoji keyboard with room left for the conversation. */
+.dm-emoji-panel{max-height:min(230px,32vh);gap:6px;padding:7px 10px 5px}
+.dm-emoji-search-wrap{height:34px}
+.dm-emoji-head>button{width:32px;height:32px}
+.dm-emoji-tabs button{height:30px;flex-basis:34px;width:34px}
+.dm-emoji-grid{touch-action:pan-y;overscroll-behavior-x:contain}
+.dm-emoji-choice{min-height:32px;font-size:23px}
+@media(max-width:760px){
+ .dm-emoji-panel{max-height:min(220px,30vh);padding:6px 8px 4px;gap:5px}
+ .dm-emoji-search-wrap{height:32px}
+ .dm-emoji-tabs button{height:29px;flex-basis:32px;width:32px}
+ .dm-emoji-choice{min-height:30px;font-size:22px}
+}
