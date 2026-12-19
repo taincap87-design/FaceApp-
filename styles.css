@@ -2704,6 +2704,21 @@ html[data-theme="dark"] .face-comment-composer .field{background:rgba(149,169,19
 .face-comments-sheet{position:relative}
 .face-comment-composer{position:sticky;bottom:0;z-index:2;display:flex!important;visibility:visible!important;opacity:1!important}
 
+/* Comments are a focused modal: remove app navigation and pin the composer to the viewport. */
+body.face-comments-open .mobile-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.face-comments-open .face-comments-overlay{z-index:2147483000!important}
+body.face-comments-open .face-comment-composer{
+  position:fixed!important;left:0;right:0;bottom:0;z-index:2147483001!important;
+  width:min(100%,680px);margin:0 auto!important;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important;
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  background:rgba(14,22,35,.98)!important;
+  border-top:1px solid rgba(255,255,255,.10)!important;
+  box-shadow:0 -8px 28px rgba(0,0,0,.24)!important;
+}
+body.face-comments-open .face-comments-list{padding-bottom:90px!important}
+body.face-comments-open .face-comment-composer .field{color:#f4f7fb!important}
+
 /* Reels: keep the liked heart visibly filled, overriding the default outline styling. */
 .reel-view .reel-side-actions button.faceapp-action-like[aria-pressed="true"] svg,
 .reel-view .reel-side-actions button.faceapp-action-like.is-liked svg{
