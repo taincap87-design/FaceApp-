@@ -1167,15 +1167,15 @@ $('#chatEmoji')?.addEventListener('click',event=>{
  if(picker){picker.remove();$('#chatEmoji')?.setAttribute('aria-expanded','false');editor.focus({preventScroll:true});return}
  picker=document.createElement('section');picker.className='faceapp-chat-emoji-picker';picker.setAttribute('role','dialog');picker.setAttribute('aria-label','Choose an emoji');
  const groups=[
-  {name:'Smileys',icon:'☺',items:'😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫣 🤭 🫢 🫡 🤫 🫠 🤥 😶 🫥 😐 🫤 😑 🙄 😬 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕'.split(' ')},
-  {name:'People',icon:'👋',items:'👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 🤝 🙏 💪 🦾 🫀 🧠 👀 👁️ 👄'.split(' ')},
+  {name:'Smileys',icon:'☺',items:'😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫣 🤭 🫢 🫡 🤫 🫠 🤥 😶 🫥 😐 🫤 😑 🙄 😬 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🫨'.split(' ')},
+  {name:'People',icon:'👋',items:'👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 🤝 🙏 💪 🦾 🫀 🧠 👀 👁️ 👄 🫆 🫅 🫃 🫄 🧑‍🍼'.split(' ')},
   {name:'Hearts',icon:'❤',items:'❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🖤 🩶 🤍 🤎 💔 ❤️‍🔥 ❤️‍🩹 💕 💞 💓 💗 💖 💘 💝 💟'.split(' ')},
-  {name:'Animals',icon:'🐻',items:'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🦋 🐢 🐍 🐬 🐳 🦄 🐝'.split(' ')},
-  {name:'Food',icon:'🍕',items:'🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥑 🍆 🥕 🌽 🌶️ 🍔 🍟 🍕 🌭 🥪 🌮 🍜 🍣 🍩 🍪 🎂 ☕'.split(' ')},
-  {name:'Activities',icon:'⚽',items:'⚽ 🏀 🏈 ⚾ 🎾 🏐 🎱 🏓 🏸 🥊 🏆 🥇 🎮 🎲 🎯 🎨 🎤 🎧 🎼 🎹 🎸 🎬'.split(' ')},
-  {name:'Travel',icon:'🚗',items:'🚗 🚕 🚌 🚎 🏎️ 🚓 🚑 🚒 🚲 🛵 ✈️ 🚀 🚁 🚢 ⛵ 🏝️ 🏖️ 🌋 🌇 🌃 🌈 ⭐ 🌟 ☀️ 🌙'.split(' ')},
-  {name:'Objects',icon:'💡',items:'⌚ 📱 💻 🎥 📷 💡 🔦 📚 ✏️ 📝 💰 💎 🎁 🔑 🔒 📌 📎 ✂️ 🛠️ ⚙️'.split(' ')},
-  {name:'Symbols',icon:'💯',items:'💯 🔥 ✨ 💫 💥 💦 💨 💬 💭 💤 🚀 ❗ ❓ ‼️ ⁉️ ✅ ❌ ⚠️ ♻️ 🔔 🎵'.split(' ')}
+  {name:'Animals',icon:'🐻',items:'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🦋 🐢 🐍 🐬 🐳 🦄 🐝 🫎 🪿 🪼 🪸 🪽 🪻 🐦‍🔥 🐋'.split(' ')},
+  {name:'Food',icon:'🍕',items:'🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥑 🍆 🥕 🌽 🌶️ 🍔 🍟 🍕 🌭 🥪 🌮 🍜 🍣 🍩 🍪 🎂 ☕ 🫚 🫛 🫜'.split(' ')},
+  {name:'Activities',icon:'⚽',items:'⚽ 🏀 🏈 ⚾ 🎾 🏐 🎱 🏓 🏸 🥊 🏆 🥇 🎮 🎲 🎯 🎨 🎤 🎧 🎼 🎹 🎸 🎬 🪇 🪈 🪉 🪏'.split(' ')},
+  {name:'Travel',icon:'🚗',items:'🚗 🚕 🚌 🚎 🏎️ 🚓 🚑 🚒 🚲 🛵 ✈️ 🚀 🚁 🚢 ⛵ 🏝️ 🏖️ 🌋 🌇 🌃 🌈 ⭐ 🌟 ☀️ 🌙 🫟 🪾 🪨 🏚️'.split(' ')},
+  {name:'Objects',icon:'💡',items:'⌚ 📱 💻 🎥 📷 💡 🔦 📚 ✏️ 📝 💰 💎 🎁 🔑 🔒 📌 📎 ✂️ 🛠️ ⚙️ 🪭 🪮 🪯 🛜 🪬 🪙 🪪 🫟 🧿'.split(' ')},
+  {name:'Symbols',icon:'💯',items:'💯 🔥 ✨ 💫 💥 💦 💨 💬 💭 💤 🚀 ❗ ❓ ‼️ ⁉️ ✅ ❌ ⚠️ ♻️ 🔔 🎵 🫆 🪅 🪩 🪄 🪬 🫟'.split(' ')}
  ];
  let active=0;
  picker.innerHTML='<div class="faceapp-emoji-picker-head"><strong>Emoji</strong><button type="button" aria-label="Close emoji picker">×</button></div><input class="faceapp-emoji-search" type="search" placeholder="Search emoji…" autocomplete="off"><nav class="faceapp-emoji-tabs" aria-label="Emoji categories"></nav><div class="faceapp-emoji-grid"></div>';
