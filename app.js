@@ -1154,7 +1154,37 @@ async function openChat(id,openOptions=false){
    micButton.onclick=()=>{if(voiceRecorder?.state==='recording'){voiceRecorder.stop();return}startVoiceRecording()};
   }
   const attachButton=$('#chatAttach'),mediaPicker=$('#chatMediaPicker');if(attachButton&&mediaPicker){attachButton.onclick=()=>{nativeFilePickerOpen=true;mediaPicker.click()};mediaPicker.onchange=async()=>{finishNativeFilePicker();const files=[...(mediaPicker.files||[])];mediaPicker.value='';if(!files.length)return;if(files.length>10){showInlineActionMessage('Choose up to 10 photos or videos at a time.');return}const oversized=files.find(file=>file.size>25*1024*1024);if(oversized){showInlineActionMessage('Each attachment must be 25 MB or smaller.');return}if(files.some(file=>!file.type.startsWith('image/')&&!file.type.startsWith('video/'))){showInlineActionMessage('Only photos and videos can be attached.');return}if(primary){const {data:blocked,error:blockError}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',primary.id).maybeSingle();if(blockError){showInlineActionMessage(blockError.message);return}if(blocked){showInlineActionMessage('You blocked this person. Unblock them before sending messages.');return}}attachButton.disabled=true;attachButton.textContent='…';showInlineActionMessage('Preparing '+files.length+' attachment'+(files.length===1?'':'s')+'…');try{const toBase64=value=>btoa(String.fromCharCode(...new Uint8Array(value)));const attachments=[];for(const file of files){const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await file.arrayBuffer());const rawKey=await crypto.subtle.exportKey('raw',key);const type=file.type||'application/octet-stream';const ext=(file.name.split('.').pop()|| (type.startsWith('video/')?'mp4':'jpg')).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);const blob=new Blob([encrypted],{type:'application/octet-stream'});const url=await upload(new File([blob],'chat-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext,{type:'application/octet-stream'}),'chat');attachments.push({url,key:toBase64(rawKey),iv:toBase64(iv),type,name:file.name||'Attachment',kind:type.startsWith('video/')?'video':'image'})}const body='FACEAPP_MEDIA::'+encodeURIComponent(JSON.stringify(attachments));const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});if(error)throw error;clearReply();sendTyping(false);await markConversationNotificationsRead(id);showInlineActionMessage('Attachment sent.','success')}catch(error){showInlineActionMessage(error.message||'Could not send attachments.')}finally{attachButton.disabled=false;attachButton.textContent='＋'}}}
-$('#chatEmoji')?.addEventListener('click',event=>{event.preventDefault();const editor=$('#chatSend input[name="body"]');if(!editor)return;const form=$('#chatSend');form?.classList.add('composer-keyboard-active');editor.focus({preventScroll:true});try{const end=editor.value.length;editor.setSelectionRange(end,end)}catch(error){}editor.dispatchEvent(new Event('focus',{bubbles:false}));});
+$('#chatEmoji')?.addEventListener('click',event=>{
+ event.preventDefault();
+ const form=$('#chatSend'),editor=form?.querySelector('input[name="body"]');
+ if(!form||!editor)return;
+ let picker=form.querySelector('.faceapp-chat-emoji-picker');
+ if(picker){picker.remove();$('#chatEmoji')?.setAttribute('aria-expanded','false');return}
+ picker=document.createElement('section');picker.className='faceapp-chat-emoji-picker';picker.setAttribute('role','dialog');picker.setAttribute('aria-label','Choose an emoji');
+ const groups=[
+  {name:'Smileys',icon:'☺',items:'😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫣 🤭 🫢 🫡 🤫 🫠 🤥 😶 🫥 😐 🫤 😑 🙄 😬 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕'.split(' ')},
+  {name:'People',icon:'👋',items:'👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 🤝 🙏 💪 🦾 🫀 🧠 👀 👁️ 👄'.split(' ')},
+  {name:'Hearts',icon:'❤',items:'❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🖤 🩶 🤍 🤎 💔 ❤️‍🔥 ❤️‍🩹 💕 💞 💓 💗 💖 💘 💝 💟'.split(' ')},
+  {name:'Animals',icon:'🐻',items:'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🦋 🐢 🐍 🐬 🐳 🦄 🐝'.split(' ')},
+  {name:'Food',icon:'🍕',items:'🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥑 🍆 🥕 🌽 🌶️ 🍔 🍟 🍕 🌭 🥪 🌮 🍜 🍣 🍩 🍪 🎂 ☕'.split(' ')},
+  {name:'Activities',icon:'⚽',items:'⚽ 🏀 🏈 ⚾ 🎾 🏐 🎱 🏓 🏸 🥊 🏆 🥇 🎮 🎲 🎯 🎨 🎤 🎧 🎼 🎹 🎸 🎬'.split(' ')},
+  {name:'Travel',icon:'🚗',items:'🚗 🚕 🚌 🚎 🏎️ 🚓 🚑 🚒 🚲 🛵 ✈️ 🚀 🚁 🚢 ⛵ 🏝️ 🏖️ 🌋 🌇 🌃 🌈 ⭐ 🌟 ☀️ 🌙'.split(' ')},
+  {name:'Objects',icon:'💡',items:'⌚ 📱 💻 🎥 📷 💡 🔦 📚 ✏️ 📝 💰 💎 🎁 🔑 🔒 📌 📎 ✂️ 🛠️ ⚙️'.split(' ')},
+  {name:'Symbols',icon:'💯',items:'💯 🔥 ✨ 💫 💥 💦 💨 💬 💭 💤 🚀 ❗ ❓ ‼️ ⁉️ ✅ ❌ ⚠️ ♻️ 🔔 🎵'.split(' ')}
+ ];
+ let active=0;
+ picker.innerHTML='<div class="faceapp-emoji-picker-head"><strong>Emoji</strong><button type="button" aria-label="Close emoji picker">×</button></div><input class="faceapp-emoji-search" type="search" placeholder="Search emoji…" autocomplete="off"><nav class="faceapp-emoji-tabs" aria-label="Emoji categories"></nav><div class="faceapp-emoji-grid"></div>';
+ form.appendChild(picker);
+ const grid=picker.querySelector('.faceapp-emoji-grid'),tabs=picker.querySelector('.faceapp-emoji-tabs'),search=picker.querySelector('.faceapp-emoji-search');
+ const draw=()=>{const query=search.value.trim().toLowerCase();const items=query?groups.flatMap(group=>group.items).filter((emoji,index,array)=>array.indexOf(emoji)===index):groups[active].items;grid.innerHTML=items.map(emoji=>'<button type="button" class="faceapp-emoji-choice" data-emoji="'+emoji+'" aria-label="'+emoji+'">'+emoji+'</button>').join('')||'<span class="faceapp-emoji-empty">No emoji found</span>';tabs.innerHTML=groups.map((group,index)=>'<button type="button" class="'+(index===active?'active':'')+'" data-emoji-category="'+index+'" aria-label="'+group.name+'" title="'+group.name+'">'+group.icon+'</button>').join('')};
+ draw();
+ tabs.addEventListener('click',e=>{const button=e.target.closest('[data-emoji-category]');if(!button)return;active=Number(button.dataset.emojiCategory);search.value='';draw()});
+ search.addEventListener('input',draw);
+ grid.addEventListener('click',e=>{const button=e.target.closest('[data-emoji]');if(!button)return;const emoji=button.dataset.emoji;const start=editor.selectionStart??editor.value.length,end=editor.selectionEnd??start;editor.setRangeText(emoji,start,end,'end');editor.dispatchEvent(new Event('input',{bubbles:true}));editor.focus({preventScroll:true});picker.remove();$('#chatEmoji')?.setAttribute('aria-expanded','false')});
+ picker.querySelector('.faceapp-emoji-picker-head button').onclick=()=>{picker.remove();$('#chatEmoji')?.setAttribute('aria-expanded','false')};
+ $('#chatEmoji')?.setAttribute('aria-expanded','true');
+});
+document.addEventListener('pointerdown',event=>{const picker=document.querySelector('.faceapp-chat-emoji-picker');if(picker&&!picker.contains(event.target)&&!event.target.closest('#chatEmoji')){picker.remove();$('#chatEmoji')?.setAttribute('aria-expanded','false')}},{passive:true});
 $('#chatSend').onsubmit=async e=>{
   e.preventDefault();
   const form=e.currentTarget,input=form.querySelector('input[name="body"]');
