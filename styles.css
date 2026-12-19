@@ -3309,32 +3309,32 @@ html[data-theme="dark"] .menu-logout{
 }
 
 
-/* FINAL MESSAGE ICON — oversized, crisp white bold-glass mark. */
+/* Refined Messages icon — compact white glass mark with balanced stroke. */
 .shell > header.top .header-message-button{
-  width:58px!important;height:58px!important;min-width:58px!important;
-  flex:0 0 58px!important;padding:7px!important;
+  width:50px!important;height:50px!important;min-width:50px!important;
+  flex:0 0 50px!important;padding:7px!important;
   color:#fff!important;
 }
 .shell > header.top .header-message-button .nav-icon{
-  display:block!important;width:43px!important;height:43px!important;
-  color:#fff!important;stroke:#fff!important;stroke-width:3.25!important;
+  display:block!important;width:34px!important;height:34px!important;
+  color:#fff!important;stroke:#fff!important;stroke-width:2.35!important;
   stroke-linecap:round!important;stroke-linejoin:round!important;
-  fill:none!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.28))!important;
+  fill:none!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.24))!important;
 }
 .shell > header.top .header-message-button .nav-icon path,
 .shell > header.top .header-message-button .nav-icon rect,
 .shell > header.top .header-message-button .nav-icon circle,
 .shell > header.top .header-message-button .nav-icon line,
 .shell > header.top .header-message-button .nav-icon polyline{
-  fill:none!important;stroke:#fff!important;stroke-width:3.25!important;
+  fill:none!important;stroke:#fff!important;stroke-width:2.35!important;
 }
 @media(max-width:760px){
   .shell > header.top .header-message-button{
-    width:58px!important;height:58px!important;min-width:58px!important;
-    flex-basis:58px!important;
+    width:50px!important;height:50px!important;min-width:50px!important;
+    flex-basis:50px!important;
   }
   .shell > header.top .header-message-button .nav-icon{
-    width:43px!important;height:43px!important;
+    width:34px!important;height:34px!important;
   }
 }
 
