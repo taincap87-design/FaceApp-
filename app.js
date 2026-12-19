@@ -1163,7 +1163,7 @@ $('#chatEmoji')?.addEventListener('click',event=>{
  event.preventDefault();
  const form=$('#chatSend'),editor=form?.querySelector('input[name="body"]');
  if(!form||!editor)return;
- let picker=form.querySelector('.faceapp-chat-emoji-picker');
+ let picker=form.parentElement?.querySelector('.faceapp-chat-emoji-picker');
  if(picker){picker.remove();$('#chatEmoji')?.setAttribute('aria-expanded','false');editor.focus({preventScroll:true});return}
  picker=document.createElement('section');picker.className='faceapp-chat-emoji-picker';picker.setAttribute('role','dialog');picker.setAttribute('aria-label','Choose an emoji');
  const groups=[
@@ -1179,13 +1179,19 @@ $('#chatEmoji')?.addEventListener('click',event=>{
  ];
  let active=0;
  picker.innerHTML='<div class="faceapp-emoji-picker-head"><strong>Emoji</strong><button type="button" aria-label="Close emoji picker">×</button></div><input class="faceapp-emoji-search" type="search" placeholder="Search emoji…" autocomplete="off"><nav class="faceapp-emoji-tabs" aria-label="Emoji categories"></nav><div class="faceapp-emoji-grid"></div>';
- form.appendChild(picker);
+ form.insertAdjacentElement('afterend',picker);
  // Hand the keyboard area to the in-app emoji panel; restore the native keyboard after selection/close.
  editor.blur();
  const grid=picker.querySelector('.faceapp-emoji-grid'),tabs=picker.querySelector('.faceapp-emoji-tabs'),search=picker.querySelector('.faceapp-emoji-search');
  const draw=()=>{const query=search.value.trim().toLowerCase();const items=query?groups.flatMap(group=>group.items).filter((emoji,index,array)=>array.indexOf(emoji)===index):groups[active].items;grid.innerHTML=items.map(emoji=>'<button type="button" class="faceapp-emoji-choice" data-emoji="'+emoji+'" aria-label="'+emoji+'">'+emoji+'</button>').join('')||'<span class="faceapp-emoji-empty">No emoji found</span>';tabs.innerHTML=groups.map((group,index)=>'<button type="button" class="'+(index===active?'active':'')+'" data-emoji-category="'+index+'" aria-label="'+group.name+'" title="'+group.name+'">'+group.icon+'</button>').join('')};
  draw();
  tabs.addEventListener('click',e=>{const button=e.target.closest('[data-emoji-category]');if(!button)return;active=Number(button.dataset.emojiCategory);search.value='';draw()});
+ let emojiSwipeStart=null,ignoreEmojiClick=false;
+ const changeEmojiCategory=step=>{active=(active+step+groups.length)%groups.length;search.value='';draw()};
+ grid.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse'&&event.button!==0)return;emojiSwipeStart={x:event.clientX,y:event.clientY}});
+ grid.addEventListener('pointerup',event=>{if(!emojiSwipeStart)return;const dx=event.clientX-emojiSwipeStart.x,dy=event.clientY-emojiSwipeStart.y;emojiSwipeStart=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.25){ignoreEmojiClick=true;changeEmojiCategory(dx<0?1:-1);setTimeout(()=>{ignoreEmojiClick=false},350)}});
+ grid.addEventListener('pointercancel',()=>{emojiSwipeStart=null});
+ grid.addEventListener('click',event=>{if(ignoreEmojiClick){event.preventDefault();event.stopImmediatePropagation()}},true);
  search.addEventListener('input',draw);
  grid.addEventListener('click',e=>{const button=e.target.closest('[data-emoji]');if(!button)return;const emoji=button.dataset.emoji;const start=editor.selectionStart??editor.value.length,end=editor.selectionEnd??start;editor.setRangeText(emoji,start,end,'end');editor.dispatchEvent(new Event('input',{bubbles:true}));picker.remove();$('#chatEmoji')?.setAttribute('aria-expanded','false');editor.focus({preventScroll:true})});
  picker.querySelector('.faceapp-emoji-picker-head button').onclick=()=>{picker.remove();$('#chatEmoji')?.setAttribute('aria-expanded','false');editor.focus({preventScroll:true})};
