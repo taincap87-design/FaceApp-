@@ -1124,7 +1124,7 @@ async function openChat(id,openOptions=false){
       const send=$('#chatSend button[type="submit"]');if(send)send.disabled=false;
       voiceChunks=[];voiceRecorder=null;
      };
-     voiceStartedAt=Date.now();voiceRecorder.start(250);micButton.classList.add('is-recording');micButton.innerHTML=stopIcon;micButton.setAttribute('aria-label','Stop and send voice message');micButton.title='Tap to stop and send';if(voiceStatus){voiceStatus.hidden=false;updateVoiceTimer()}voiceTicker=setInterval(updateVoiceTimer,500);
+     voiceStartedAt=Date.now();voiceRecorder.start(250);micButton.classList.add('is-recording');micButton.innerHTML=stopIcon;micButton.setAttribute('aria-label','Stop recording');micButton.title='Tap to stop recording';if(voiceStatus){voiceStatus.hidden=false;updateVoiceTimer()}voiceTicker=setInterval(updateVoiceTimer,500);
      setTimeout(()=>{if(voiceRecorder?.state==='recording')voiceRecorder.stop()},120000);
     }catch(error){stopVoiceUI();if(voiceStatus)voiceStatus.hidden=true;showInlineActionMessage(error.name==='NotAllowedError'?'Allow microphone access to record a voice message.':(error.message||'Could not access the microphone.'))}
    };
