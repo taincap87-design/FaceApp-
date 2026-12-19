@@ -3521,3 +3521,14 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 .faceapp-emoji-choice:active{background:rgba(24,119,242,.35);transform:scale(.94)}
 .faceapp-emoji-empty{grid-column:1/-1;padding:16px;text-align:center;color:#aab8ca;font-size:13px}
 @media(max-width:380px){.faceapp-chat-emoji-picker{width:100%!important}.faceapp-emoji-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+
+
+/* Telegram-inspired emoji artwork (Twemoji CC-BY 4.0). */
+.faceapp-emoji-choice{font-size:0!important;overflow:visible!important;transition:background .16s ease,transform .16s ease}
+.faceapp-emoji-art{display:block;width:29px;height:29px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.faceapp-emoji-tabs .faceapp-emoji-art{width:22px;height:22px}
+.faceapp-emoji-fallback{font-size:25px;line-height:1}
+.faceapp-emoji-fallback[hidden]{display:none!important}
+.faceapp-emoji-choice:active .faceapp-emoji-art{animation:faceappEmojiPop .22s ease-out}
+@keyframes faceappEmojiPop{0%{transform:scale(.82) rotate(-7deg)}65%{transform:scale(1.16) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.faceapp-emoji-choice:active .faceapp-emoji-art{animation:none}}
