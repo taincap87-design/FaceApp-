@@ -3607,3 +3607,14 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 @media(prefers-reduced-motion:reduce){
  .faceapp-chat-emoji-picker .faceapp-emoji-stage,.faceapp-emoji-choice:active .faceapp-emoji-stage{animation:none!important}
 }
+
+
+/* Keep emoji animation lightweight; use the same animated artwork in chat bubbles. */
+.faceapp-chat-emoji-picker .faceapp-emoji-stage{animation:none!important;transform:none!important;perspective:none!important}
+.faceapp-chat-emoji-picker .faceapp-emoji-stage::before{filter:blur(3px);opacity:.45}
+.faceapp-chat-emoji-picker .faceapp-emoji-gloss{opacity:.34}
+.chat-inline-animated-emoji{
+ display:inline-block;width:1.42em;height:1.42em;max-width:38px;max-height:38px;
+ object-fit:contain;vertical-align:-.32em;margin:0 .025em;
+ filter:drop-shadow(0 1px 1px rgba(0,0,0,.18));
+}
