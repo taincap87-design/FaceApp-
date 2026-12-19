@@ -1339,16 +1339,21 @@ function messageReplyQuoteText(value,depth=0){
  return body.replace(/^FACEAPP_STORY_REPLY::[^\n]*\n/,'').replace(/\s+/g,' ').trim();
 }
 async function loadEncryptedChatMedia(container){if(!container)return;for(const button of container.querySelectorAll('[data-chat-media-url]:not([data-media-ready])')){button.dataset.mediaReady='1';try{const response=await fetch(button.dataset.chatMediaUrl);if(!response.ok)throw new Error('download failed');const encrypted=await response.arrayBuffer();const fromBase64=value=>Uint8Array.from(atob(value),character=>character.charCodeAt(0));const key=await crypto.subtle.importKey('raw',fromBase64(button.dataset.chatMediaKey),{name:'AES-GCM'},false,['decrypt']);const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromBase64(button.dataset.chatMediaIv)},key,encrypted);const type=button.dataset.chatMediaType||'application/octet-stream';const localUrl=URL.createObjectURL(new Blob([clear],{type}));button.dataset.localMediaUrl=localUrl;button.innerHTML=type.startsWith('video/')?'<video src="'+localUrl+'" controls playsinline preload="metadata"></video>':'<img src="'+localUrl+'" alt="Photo attachment" loading="lazy">';button.onclick=()=>{const media=button.querySelector('img,video');if(media?.tagName==='IMG'){const viewer=document.createElement('div');viewer.className='chat-media-viewer';viewer.innerHTML='<button type="button" aria-label="Close">×</button><img src="'+localUrl+'" alt="Photo attachment">';document.body.appendChild(viewer);viewer.querySelector('button').onclick=()=>viewer.remove();viewer.onclick=event=>{if(event.target===viewer)viewer.remove()}}}}catch(error){button.textContent='Attachment unavailable';button.disabled=true}}}
-let faceAppEmojiAnimationByEmoji=new Map(),faceAppEmojiAnimationCatalogPromise=null,faceAppEmojiAnimationRegex=null;
-async function loadFaceAppEmojiAnimations(){
- if(faceAppEmojiAnimationCatalogPromise)return faceAppEmojiAnimationCatalogPromise;
- faceAppEmojiAnimationCatalogPromise=fetch('https://googlefonts.github.io/noto-emoji-animation/data/api.json').then(response=>{if(!response.ok)throw new Error('Animated emoji catalog unavailable');return response.json()}).then(data=>{
-  const icons=Array.isArray(data.icons)?data.icons:[];
-  const normalize=value=>String(value||'').toLowerCase().replace(/[\s_]+/g,'-');
-  const byCodepoint=new Map((window.__faceappEmoji18?.emojis||[]).map(item=>[item[4],item[0]]));
-  icons.forEach(icon=>{const code=normalize(icon.codepoint);const emoji=byCodepoint.get(code);if(emoji)faceAppEmojiAnimationByEmoji.set(emoji,code)});
-  const keys=[...faceAppEmojiAnimationByEmoji.keys()].sort((a,b)=>b.length-a.length);
-  faceAppEmojiAnimationRegex=keys.length?new RegExp('('+keys.map(value=>value.replace(/[.*+?^$()|[\]\\]/g,'\\function messageHtml(m,seen=false,senderProfile=null){')).join('|')+')','gu'):null;
+function renderAnimatedEmojiText(value){
+ const text=String(value??'');
+ const escapeHtml=typeof esc==='function'?esc:(v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])));
+ const segments=typeof Intl!=='undefined'&&Intl.Segmenter
+  ?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text),part=>part.segment)
+  :Array.from(text);
+ return segments.map(part=>{
+  const points=Array.from(part).map(char=>char.codePointAt(0)).filter(point=>point!==0xfe0f);
+  if(points.length!==1)return escapeHtml(part);
+  const code=points[0].toString(16).toUpperCase();
+  const src='https://saeedtahmtan.github.io/telemoji/webp/animated/U+'+code+'.webp';
+  return '<img class="chat-inline-animated-emoji" src="'+src+'" alt="'+escapeHtml(part)+'" title="'+escapeHtml(part)+'" loading="lazy" decoding="async" onerror="this.replaceWith(document.createTextNode(this.alt))">';
+ }).join('');
+}
+function messageHtml(m,seen=false,senderProfile=null){')).join('|')+')','gu'):null;
   return faceAppEmojiAnimationByEmoji;
  });
  return faceAppEmojiAnimationCatalogPromise;
