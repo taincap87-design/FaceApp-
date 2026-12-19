@@ -947,8 +947,8 @@ async function messages(v){
   const title=x.kind==='group'?cleanLabel(x.title,names.join(', ')||'Group chat'):cleanLabel(primary?.display_name,primary?.username?'@'+primary.username:'FaceApp member');
   const pics=others.slice(0,3).map(avatar).join(''),latest=latestByConversation.get(x.id);
   const preview=latest?messagePreviewText(latest.body).replace(/\\s+/g,' ').slice(0,90):'No messages yet';
-  const previewOwner=latest&&latest.sender_id===user.id?'You':'';
-  return '<button class="conversation-row" data-chat="'+x.id+'" aria-label="Open conversation with '+esc(title)+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b><small class="conversation-preview"><span class="conversation-preview-label">'+(previewOwner?esc(previewOwner)+' · MESSAGE':'MESSAGE')+'</span><span class="conversation-preview-text">'+esc(preview)+'</span></small></span></button>';
+  const previewOwner=latest&&latest.sender_id===user.id?'You: ':'';
+  return '<button class="conversation-row" data-chat="'+x.id+'" aria-label="Open conversation with '+esc(title)+'"><span class="conversation-avatars">'+(pics||'<span class="avatar">?</span>')+'</span><span class="conversation-identity"><b>'+esc(title)+'</b><small class="conversation-preview">'+(previewOwner?'<span class="conversation-preview-label">'+esc(previewOwner)+'</span>':'')+'<span class="conversation-preview-text">'+esc(preview)+'</span></small></span></button>';
  }).join('')||'<p class="muted small">No conversations yet. Start a chat from someone&#39;s profile.</p>')+'</div></section>';
  document.querySelectorAll('[data-chat]').forEach(btn=>{
   btn.onclick=()=>{if(btn.dataset.longPressed==='1')return;openChat(btn.dataset.chat)};
