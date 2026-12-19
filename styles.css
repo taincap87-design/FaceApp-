@@ -3493,16 +3493,18 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 .fa-call-overlay.is-minimized{display:none!important}.fa-call-minimize{position:absolute;z-index:4;top:calc(18px + env(safe-area-inset-top));right:18px;width:42px;height:42px;border:1px solid #ffffff55;border-radius:50%;background:#ffffff20;color:#fff;font-size:28px;line-height:1;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.fa-call-mini{position:fixed;z-index:10060;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:54px;display:flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid rgba(255,255,255,.25);border-radius:18px;background:rgba(12,25,44,.94);color:#fff;box-shadow:0 8px 28px #0005;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font:700 14px system-ui}.fa-call-mini b{margin-left:auto;padding:8px 12px;border-radius:14px;background:#1877f2;color:white}.fa-call-mini-dot{width:9px;height:9px;border-radius:50%;background:#32d583;box-shadow:0 0 0 4px #32d58325}
 
 
-/* FaceApp chat emoji picker */
+/* FaceApp chat emoji picker: keyboard-docked, not a floating popup */
 .dm-screen .dm-chat-send{position:relative!important}
 .faceapp-chat-emoji-picker{
- position:absolute!important;left:8px!important;bottom:calc(100% + 10px)!important;
- width:min(340px,calc(100vw - 28px))!important;max-height:min(390px,52vh)!important;
+ position:absolute!important;left:0!important;right:0!important;bottom:100%!important;
+ width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+ height:min(54dvh,480px)!important;max-height:min(54dvh,480px)!important;min-height:250px!important;
  display:flex!important;flex-direction:column!important;gap:9px!important;
  padding:12px!important;z-index:2147482000!important;overflow:hidden!important;
- color:#eef5ff!important;background:rgba(12,22,38,.97)!important;
- border:1px solid rgba(160,195,235,.25)!important;border-radius:20px!important;
- box-shadow:0 18px 50px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.10)!important;
+ color:#eef5ff!important;background:rgba(12,22,38,.98)!important;
+ border:1px solid rgba(160,195,235,.25)!important;border-bottom:0!important;
+ border-radius:18px 18px 0 0!important;
+ box-shadow:0 -10px 30px rgba(0,0,0,.30),inset 0 1px rgba(255,255,255,.10)!important;
  -webkit-backdrop-filter:blur(22px) saturate(1.5)!important;backdrop-filter:blur(22px) saturate(1.5)!important
 }
 .faceapp-emoji-picker-head{display:flex;align-items:center;justify-content:space-between;font-weight:850;font-size:15px}
