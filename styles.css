@@ -2764,6 +2764,13 @@ html[data-theme="dark"] .face-comment-composer .field{background:rgba(149,169,19
   color:#fff!important;border-color:rgba(255,255,255,.82)!important;
   box-shadow:0 6px 16px rgba(24,119,242,.28),inset 0 1.5px 0 rgba(255,255,255,.48)!important;
 }
+.dm-screen .dm-chat-send .chat-submit svg{
+  display:block!important;width:24px!important;height:24px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:2.65!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+  filter:drop-shadow(0 1px 1px rgba(0,35,85,.22));
+  transform:translate(1px,-.5px);
+}
 .dm-screen .dm-chat-send .field{
   flex:1 1 0!important;width:0!important;min-width:36px!important;
   min-height:42px!important;margin:0!important;padding:10px 15px!important;
