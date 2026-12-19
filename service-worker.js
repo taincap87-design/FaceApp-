@@ -1,4 +1,4 @@
-const CACHE_NAME = "faceapp-shell-v55";
+const CACHE_NAME = "faceapp-shell-v56";
 const BASE = new URL(".", self.registration.scope).pathname;
 const APP_SHELL = ["", "index.html", "styles.css", "app.js", "story-music.js", "verification.js", "verification.css", "mobile/assets/faceapp-icon.png"].map((path) => BASE + path);
 
@@ -29,4 +29,32 @@ self.addEventListener("fetch", (event) => {
       return response;
     }).catch(() => caches.match(request)));
   }
+});
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data?.text() || "" }; }
+  const title = data.title || "FaceApp";
+  const options = {
+    body: data.body || "You have a new notification.",
+    icon: BASE + "mobile/assets/faceapp-icon.png",
+    badge: BASE + "mobile/assets/faceapp-icon.png",
+    tag: data.tag || undefined,
+    renotify: false,
+    data: { url: data.url || BASE, category: data.category || "general" }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || BASE, self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (windows) => {
+    for (const client of windows) {
+      if (new URL(client.url).origin === self.location.origin) {
+        if ("navigate" in client) await client.navigate(target);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target);
+  }));
 });
