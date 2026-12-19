@@ -3553,3 +3553,11 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 .faceapp-chat-emoji-picker .faceapp-emoji-choice{border-radius:12px!important;transition:transform .16s ease,background .16s ease,filter .16s ease!important}
 .faceapp-chat-emoji-picker .faceapp-emoji-choice:active{transform:scale(1.12)!important;background:rgba(24,119,242,.2)!important}
 @media(max-width:380px){.faceapp-chat-emoji-picker>.faceapp-emoji-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+
+
+/* Requested 80px emoji artwork; keep category controls compact. */
+.faceapp-chat-emoji-picker>.faceapp-emoji-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;column-gap:5px!important;row-gap:6px!important}
+.faceapp-chat-emoji-picker .faceapp-emoji-art{width:80px!important;height:80px!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+.faceapp-chat-emoji-picker .faceapp-emoji-fallback{font-size:68px!important;line-height:1!important}
+.faceapp-chat-emoji-picker .faceapp-emoji-choice{min-height:80px!important;aspect-ratio:1!important}
+@media(min-width:560px){.faceapp-chat-emoji-picker>.faceapp-emoji-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
