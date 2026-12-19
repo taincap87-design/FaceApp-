@@ -423,13 +423,35 @@ async function openComments(id,container){
 function commentCardHtml(c,postOwner){
  const reactions=c.comment_reactions||[],mine=reactions.some(r=>String(r.user_id)===String(user.id)),reactionCount=uniqueReactionUserCount(reactions),replies=c.reply_count||0;
  const canDelete=String(c.author_id)===String(user?.id)||String(postOwner)===String(user?.id);
- return '<article class="face-comment" data-comment-id="'+c.id+'">'+avatar(c.profiles)+'<div class="face-comment-main"><div class="face-comment-bubble"><b>'+esc(c.profiles?.display_name||'FACEAPP member')+' '+verifiedBadge(c.profiles)+'</b><p>'+esc(c.body)+'</p></div><div class="face-comment-tools"><time>'+new Date(c.created_at).toLocaleString()+'</time><button type="button" data-comment-like="'+c.id+'" aria-pressed="'+mine+'">'+(mine?'Liked':'Like')+(reactionCount?' · '+reactionCount:'')+'</button><button type="button" data-comment-reply="'+c.id+'">Reply</button>'+(canDelete?'<button type="button" class="face-comment-delete" data-delete-comment="'+c.id+'" aria-label="Delete comment" title="Delete comment">Delete</button>':'')+'</div>'+(replies?'<button type="button" class="comment-view-replies" data-view-replies="'+c.id+'">⌄ View '+replies+' '+(replies===1?'reply':'replies')+'</button>':'')+'</div></article>';
+ const canEdit=String(c.author_id)===String(user?.id);
+ return '<article class="face-comment" data-comment-id="'+c.id+'">'+avatar(c.profiles)+'<div class="face-comment-main"><div class="face-comment-bubble"><b>'+esc(c.profiles?.display_name||'FACEAPP member')+' '+verifiedBadge(c.profiles)+'</b><p>'+esc(c.body)+'</p></div><div class="face-comment-tools"><time>'+new Date(c.created_at).toLocaleString()+'</time><button type="button" data-comment-like="'+c.id+'" aria-pressed="'+mine+'">'+(mine?'Liked':'Like')+(reactionCount?' · '+reactionCount:'')+'</button><button type="button" data-comment-reply="'+c.id+'">Reply</button>'+(canEdit?'<button type="button" data-edit-comment="'+c.id+'">Edit</button>':'')+(canDelete?'<button type="button" class="face-comment-delete" data-delete-comment="'+c.id+'" aria-label="Delete comment" title="Delete comment">Delete</button>':'')+'</div>'+(replies?'<button type="button" class="comment-view-replies" data-view-replies="'+c.id+'">⌄ View '+replies+' '+(replies===1?'reply':'replies')+'</button>':'')+'</div></article>';
 }
 async function renderCommentsArea(area,postId,threadId=''){
  area.dataset.threadId=threadId||'';
  const postOwner=area.dataset.postOwner||area.closest('[data-post]')?.dataset.postAuthor||area.closest('[data-reel]')?.dataset.postAuthor||'';
  area.innerHTML='<div class="face-comments-head">'+(threadId?'<button type="button" class="comment-thread-back">‹ All comments</button><b>Replies</b>':'<b>Comments</b><label> <select class="comment-sort" aria-label="Sort comments"><option value="newest">Newest</option><option value="oldest">Oldest</option></select></label>')+'<button type="button" class="comment-close" aria-label="Close comments">×</button></div><div class="face-comments-list"><p class="muted small">Loading comments…</p></div><form class="comment-form face-comment-composer"><input class="field" name="body" maxlength="2000" placeholder="'+(threadId?'Write a reply…':'Write a comment…')+'" required><button class="primary" type="submit">Send</button></form>';
  const list=area.querySelector('.face-comments-list');
+ const form=area.querySelector('.face-comment-composer');
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const input=form.querySelector('input'),body=input.value.trim(),send=form.querySelector('button');
+  if(!body||send.disabled)return;
+  const parentId=threadId||(area.dataset.replyTo||null);
+  send.disabled=true;send.textContent='Sending…';
+  const payload={post_id:postId,author_id:user.id,body};if(parentId)payload.parent_id=parentId;
+  try{
+   const {error:insertError}=await db.from('comments').insert(payload);
+   if(insertError)throw insertError;
+   area.dataset.replyTo='';
+   const nextThread=parentId?(threadId||parentId):'';
+   await renderCommentsArea(area,postId,nextThread);
+   const {count,error:countError}=await db.from('comments').select('id',{count:'exact',head:true}).eq('post_id',postId);
+   if(!countError)updateCommentCount(postId,count||0);
+  }catch(error){
+   showInlineActionMessage('Could not send comment: '+(error?.message||'Please try again.'));
+   send.disabled=false;send.textContent='Send';
+  }
+ };
  const close=area.querySelector('.comment-close');close.onclick=()=>{const overlay=area.closest('.face-comments-overlay');if(overlay?.__faceappCloseComments){overlay.__faceappCloseComments();return}if(overlay){overlay.remove();document.body.classList.remove('face-comments-open')}else area.classList.add('hidden')};
  const back=area.querySelector('.comment-thread-back');if(back)back.onclick=()=>renderCommentsArea(area,postId,'');
  const {data,error}=await db.from('comments').select('id,post_id,parent_id,body,author_id,created_at,profiles:author_id(id,display_name,username,avatar_url,is_verified),comment_reactions(user_id,reaction)').eq('post_id',postId).order('created_at',{ascending:area.querySelector('.comment-sort')?.value==='oldest'});
@@ -458,18 +480,19 @@ async function renderCommentsArea(area,postId,threadId=''){
   if(result.error)showInlineActionMessage(result.error.message);else await renderCommentsArea(area,postId,threadId);
  });
  list.querySelectorAll('[data-delete-comment]').forEach(b=>b.onclick=()=>deleteComment(b.dataset.deleteComment,postId,area));
- const form=area.querySelector('.face-comment-composer');
- form.onsubmit=async e=>{
-  e.preventDefault();const input=form.querySelector('input'),body=input.value.trim();if(!body)return;
-  const parentId=threadId||(area.dataset.replyTo||null),send=form.querySelector('button');send.disabled=true;send.textContent='Sending…';
-  const payload={post_id:postId,author_id:user.id,body};if(parentId)payload.parent_id=parentId;
-  const {error:insertError}=await db.from('comments').insert(payload);
-  if(insertError){showInlineActionMessage('Could not send comment: '+insertError.message);send.disabled=false;send.textContent='Send';return}
-  const nextThread=parentId?(threadId||parentId):'';
-  area.dataset.replyTo='';await renderCommentsArea(area,postId,nextThread);
-  const {count,error:countError}=await db.from('comments').select('id',{count:'exact',head:true}).eq('post_id',postId);
-  if(!countError)updateCommentCount(postId,count||0);
- };
+ list.querySelectorAll('[data-edit-comment]').forEach(b=>b.onclick=()=>editComment(b.dataset.editComment,postId,area));
+}
+async function editComment(commentId,postId,commentsArea){
+ const card=commentsArea?.querySelector('[data-comment-id="'+CSS.escape(String(commentId))+'"]');
+ const current=card?.querySelector('.face-comment-bubble>p')?.textContent||'';
+ const next=await faceappDialog({title:'Edit comment',message:'Update your comment.',kind:'prompt',defaultValue:current,placeholder:'Write a comment…',confirmLabel:'Save'});
+ if(next===null)return;
+ const body=String(next).trim();
+ if(!body){showInlineActionMessage('A comment cannot be empty.');return}
+ const {data,error}=await db.from('comments').update({body}).eq('id',commentId).eq('author_id',user.id).select('id').maybeSingle();
+ if(error){showInlineActionMessage('Could not edit comment: '+error.message);return}
+ if(!data){showInlineActionMessage('This comment could not be edited. It may have been removed or you may no longer have permission.');return}
+ await renderCommentsArea(commentsArea,postId,commentsArea.dataset.threadId||'');
 }
 async function deleteComment(commentId,postId,commentsArea){
  if(!await faceappDialog({title:'Delete comment?',message:'This will delete the comment and its replies.',confirmLabel:'Delete',danger:true}))return;
