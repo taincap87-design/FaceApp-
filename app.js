@@ -1095,6 +1095,7 @@ async function openChat(id,openOptions=false){
   const sendTyping=async active=>{if(!chatChannel)return;try{await chatChannel.send({type:'broadcast',event:'typing',payload:{user_id:user.id,active}})}catch(error){}};
   chatInput?.addEventListener('compositionend',()=>{if(recentlySubmittedBody&&chatInput.value.trim()===recentlySubmittedBody){setComposerValue(chatInput,'');recentlySubmittedBody=null}});
   chatInput?.addEventListener('input',()=>{if(recentlySubmittedBody&&chatInput.value.trim()&&chatInput.value.trim()!==recentlySubmittedBody)recentlySubmittedBody=null;if(!chatInput.value.trim()){sendTyping(false);return}const now=Date.now();if(now-lastTypingSent>1200){lastTypingSent=now;sendTyping(true)}clearTimeout(typingTimer);typingTimer=setTimeout(()=>sendTyping(false),1800)});
+  let pendingVoiceBlob=null,pendingVoiceDuration=0;
   const micButton=$('#chatMic');
   if(micButton){
    let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0,voiceTicker=null,voiceStatus=$('#chatRecordingStatus');
@@ -1112,30 +1113,16 @@ async function openChat(id,openOptions=false){
      voiceRecorder=mimeType?new MediaRecorder(voiceStream,{mimeType}):new MediaRecorder(voiceStream);
      voiceRecorder.ondataavailable=event=>{if(event.data?.size)voiceChunks.push(event.data)};
      voiceRecorder.onerror=()=>{stopVoiceUI();if(voiceStatus){voiceStatus.textContent='Recording failed';voiceStatus.hidden=false}showInlineActionMessage('Voice recording failed. Please try again.')};
-     voiceRecorder.onstop=async()=>{
+     voiceRecorder.onstop=()=>{
       const duration=Math.max(1,Math.round((Date.now()-voiceStartedAt)/1000));
       const blob=new Blob(voiceChunks,{type:voiceRecorder?.mimeType||mimeType||'audio/webm'});
       stopVoiceUI();
       if(!blob.size){if(voiceStatus)voiceStatus.hidden=true;showInlineActionMessage('No audio was captured. Please try again.');return}
       if(blob.size>25*1024*1024){if(voiceStatus)voiceStatus.hidden=true;showInlineActionMessage('That recording is too large. Keep voice messages under 25 MB.');return}
-      if(voiceStatus){voiceStatus.textContent='Sending voice message…';voiceStatus.hidden=false}
-      try{
-       if(primary){const {data:blocked,error:blockError}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',primary.id).maybeSingle();if(blockError)throw blockError;if(blocked)throw new Error('You blocked this person. Unblock them before sending messages.')}
-       const type=blob.type||'audio/webm',extension=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
-       const encryptionKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
-       const iv=crypto.getRandomValues(new Uint8Array(12));
-       const encryptedData=await crypto.subtle.encrypt({name:'AES-GCM',iv},encryptionKey,await blob.arrayBuffer());
-       const rawKey=await crypto.subtle.exportKey('raw',encryptionKey);
-       const toBase64=value=>btoa(String.fromCharCode(...new Uint8Array(value)));
-       const encryptedBlob=new Blob([encryptedData],{type});
-       const audioFile=new File([encryptedBlob],'voice-'+Date.now()+'.'+extension,{type});
-       const url=await upload(audioFile,'voice');
-       const body='FACEAPP_VOICE::'+encodeURIComponent(JSON.stringify({url,duration,type,key:toBase64(rawKey),iv:toBase64(iv)}));
-       const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});
-       if(error)throw error;
-       sendTyping(false);await markConversationNotificationsRead(id);
-      }catch(error){showInlineActionMessage(error.message||'Could not send voice message.')}
-      finally{if(voiceStatus)voiceStatus.hidden=true;voiceChunks=[];voiceRecorder=null}
+      pendingVoiceBlob=blob;pendingVoiceDuration=duration;
+      if(voiceStatus){voiceStatus.textContent='Voice ready · '+String(Math.floor(duration/60)).padStart(2,'0')+':'+String(duration%60).padStart(2,'0')+' — tap send to send';voiceStatus.hidden=false}
+      const send=$('#chatSend button[type="submit"]');if(send)send.disabled=false;
+      voiceChunks=[];voiceRecorder=null;
      };
      voiceStartedAt=Date.now();voiceRecorder.start(250);micButton.classList.add('is-recording');micButton.innerHTML=stopIcon;micButton.setAttribute('aria-label','Stop and send voice message');micButton.title='Tap to stop and send';if(voiceStatus){voiceStatus.hidden=false;updateVoiceTimer()}voiceTicker=setInterval(updateVoiceTimer,500);
      setTimeout(()=>{if(voiceRecorder?.state==='recording')voiceRecorder.stop()},120000);
@@ -1150,46 +1137,49 @@ $('#chatSend').onsubmit=async e=>{
   const form=e.currentTarget,input=form.querySelector('input[name="body"]');
   if(form.dataset.sending==='true')return;
   const textBody=String(input?.value||'').trim();
-  if(!textBody)return;
+  const voiceBlob=pendingVoiceBlob,voiceDuration=pendingVoiceDuration;
+  if(!voiceBlob&&!textBody)return;
   form.dataset.sending='true';
   const sendButton=form.querySelector('button[type="submit"]');
   if(sendButton)sendButton.disabled=true;
-  // Clear the visible composer immediately; also guard against Android IME
-  // committing an in-progress emoji/text composition after the submit event.
-  recentlySubmittedBody=textBody;
-  setComposerValue(input,'');
-  setTimeout(()=>{if(recentlySubmittedBody===textBody){if(input&&input.value.trim()===textBody)setComposerValue(input,'');recentlySubmittedBody=null}},1400);
-  if(document.activeElement!==input)input.focus({preventScroll:true});
   try{
-   const reply=replyTarget;
-   const body=reply?'FACEAPP_REPLY::'+reply.id+'::'+encodeURIComponent(reply.sender_id===user.id?'You':((window.__faceappChatPeople||[]).find(p=>p.id===reply.sender_id)?.display_name||'Member'))+'::'+encodeURIComponent(messageReplyQuoteText(reply.body).slice(0,120))+'\n'+textBody:textBody;
    sendTyping(false);
    if(primary){
     const {data:blocked,error:blockError}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',primary.id).maybeSingle();
     if(blockError)throw blockError;
     if(blocked)throw new Error('You blocked this person. Unblock them before sending messages.');
    }
-   const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});
-   if(error)throw error;
-   // Android keyboards can restore the submitted composing value after the
-   // first input event. Clear it again after delivery is confirmed, without
-   // erasing a new message the user may have started while the request ran.
-   if(input&&input.value.trim()===textBody){
-    setComposerValue(input,'');
-    recentlySubmittedBody=null;
+   if(voiceBlob){
+    const type=voiceBlob.type||'audio/webm',extension=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+    const encryptionKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const encryptedData=await crypto.subtle.encrypt({name:'AES-GCM',iv},encryptionKey,await voiceBlob.arrayBuffer());
+    const rawKey=await crypto.subtle.exportKey('raw',encryptionKey);
+    const toBase64=value=>btoa(String.fromCharCode(...new Uint8Array(value)));
+    const encryptedBlob=new Blob([encryptedData],{type});
+    const audioFile=new File([encryptedBlob],'voice-'+Date.now()+'.'+extension,{type});
+    const url=await upload(audioFile,'voice');
+    const body='FACEAPP_VOICE::'+encodeURIComponent(JSON.stringify({url,duration:voiceDuration,type,key:toBase64(rawKey),iv:toBase64(iv)}));
+    const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});
+    if(error)throw error;
+    pendingVoiceBlob=null;pendingVoiceDuration=0;
+    const status=$('#chatRecordingStatus');if(status)status.hidden=true;
+   }else{
+    const reply=replyTarget;
+    const body=reply?'FACEAPP_REPLY::'+reply.id+'::'+encodeURIComponent(reply.sender_id===user.id?'You':((window.__faceappChatPeople||[]).find(p=>p.id===reply.sender_id)?.display_name||'Member'))+'::'+encodeURIComponent(messageReplyQuoteText(reply.body).slice(0,120))+'\n'+textBody:textBody;
+    const {error}=await db.from('messages').insert({conversation_id:id,sender_id:user.id,body});
+    if(error)throw error;
+    if(input&&input.value.trim()===textBody)setComposerValue(input,'');
+    clearReply();
    }
-   clearReply();
    await markConversationNotificationsRead(id);
   }catch(error){
-   // Restore the unsent text only if the user has not started composing another message.
-   recentlySubmittedBody=null;
-   if(input&&!input.value.trim())setComposerValue(input,textBody);
    showInlineActionMessage(error.message||'Could not send message.');
   }finally{
    form.dataset.sending='false';
    if(sendButton)sendButton.disabled=false;
   }
- }
+ };
  const chatMessageContainer=$('#chatMessages');
  let activeVoiceAudio=null,activeVoiceButton=null,activeVoiceUrl=null;
  const voicePlayIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/></svg>';
