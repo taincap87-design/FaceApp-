@@ -3532,3 +3532,13 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 .faceapp-emoji-choice:active .faceapp-emoji-art,.faceapp-emoji-choice:active .faceapp-emoji-fallback{animation:faceappEmojiPop .22s ease-out}
 @keyframes faceappEmojiPop{0%{transform:scale(.82) rotate(-7deg)}65%{transform:scale(1.16) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
 @media(prefers-reduced-motion:reduce){.faceapp-emoji-choice:active .faceapp-emoji-art,.faceapp-emoji-choice:active .faceapp-emoji-fallback{animation:none}}
+
+
+/* Emoji picker layout correction: keep category strip fully visible above the emoji grid. */
+.faceapp-chat-emoji-picker>.faceapp-emoji-picker-head{flex:0 0 30px!important;min-height:30px!important}
+.faceapp-chat-emoji-picker>.faceapp-emoji-search{flex:0 0 38px!important;min-height:38px!important;box-sizing:border-box!important}
+.faceapp-chat-emoji-picker>.faceapp-emoji-tabs{position:relative!important;z-index:2!important;display:flex!important;flex:0 0 40px!important;min-height:40px!important;height:40px!important;align-items:center!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 0 4px!important;box-sizing:border-box!important;background:rgba(12,22,38,.98)!important}
+.faceapp-chat-emoji-picker>.faceapp-emoji-tabs button{flex:0 0 38px!important;width:38px!important;height:34px!important;min-height:34px!important;display:grid!important;place-items:center!important}
+.faceapp-chat-emoji-picker>.faceapp-emoji-grid{position:relative!important;z-index:1!important;flex:1 1 0!important;min-height:0!important;width:100%!important;align-content:start!important;overflow-y:auto!important;padding:3px 0 8px!important;box-sizing:border-box!important}
+.faceapp-chat-emoji-picker .faceapp-emoji-art{width:35px!important;height:35px!important;object-fit:contain!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.22)) drop-shadow(0 0 3px rgba(120,175,255,.14))!important}
+.faceapp-chat-emoji-picker .faceapp-emoji-fallback{font-size:30px!important;line-height:1!important}
