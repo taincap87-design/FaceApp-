@@ -1195,7 +1195,7 @@ $('#chatEmoji')?.addEventListener('click',event=>{
  grid.addEventListener('pointercancel',()=>{emojiSwipeStart=null});
  grid.addEventListener('click',event=>{if(ignoreEmojiClick){event.preventDefault();event.stopImmediatePropagation()}},true);
  search.addEventListener('input',draw);
- grid.addEventListener('click',e=>{const button=e.target.closest('[data-emoji]');if(!button)return;const emoji=button.dataset.emoji;const start=editor.selectionStart??editor.value.length,end=editor.selectionEnd??start;editor.setRangeText(emoji,start,end,'end');editor.dispatchEvent(new Event('input',{bubbles:true}));picker.remove();$('#chatEmoji')?.setAttribute('aria-expanded','false');editor.focus({preventScroll:true})});
+ grid.addEventListener('click',e=>{const button=e.target.closest('[data-emoji]');if(!button)return;const emoji=button.dataset.emoji;const start=editor.selectionStart??editor.value.length,end=editor.selectionEnd??start;editor.setRangeText(emoji,start,end,'end');editor.dispatchEvent(new Event('input',{bubbles:true}));editor.blur();});
  picker.querySelector('.faceapp-emoji-picker-head button').onclick=()=>{picker.remove();$('#chatEmoji')?.setAttribute('aria-expanded','false');editor.focus({preventScroll:true})};
  $('#chatEmoji')?.setAttribute('aria-expanded','true');
 });
