@@ -3601,9 +3601,9 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 }
 .faceapp-chat-emoji-picker .faceapp-emoji-tabs .faceapp-emoji-stage{width:25px;height:25px}
 .faceapp-chat-emoji-picker .faceapp-emoji-tabs .faceapp-emoji-art{width:22px!important;height:22px!important}
-.faceapp-chat-emoji-choice:active .faceapp-emoji-stage{animation:faceappEmojiTap .32s cubic-bezier(.2,.8,.2,1)}
+.faceapp-emoji-choice:active .faceapp-emoji-stage{animation:faceappEmojiTap .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes faceappEmojiFloat{0%,100%{transform:translateY(0) rotateX(0) rotateY(-2deg)}50%{transform:translateY(-1.5px) rotateX(3deg) rotateY(2deg)}}
 @keyframes faceappEmojiTap{0%{transform:scale(.82) rotateX(-18deg)}55%{transform:scale(1.17) rotateX(12deg)}100%{transform:scale(1) rotateX(0)}}
 @media(prefers-reduced-motion:reduce){
- .faceapp-chat-emoji-picker .faceapp-emoji-stage,.faceapp-chat-emoji-choice:active .faceapp-emoji-stage{animation:none!important}
+ .faceapp-chat-emoji-picker .faceapp-emoji-stage,.faceapp-emoji-choice:active .faceapp-emoji-stage{animation:none!important}
 }
