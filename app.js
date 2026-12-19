@@ -642,7 +642,7 @@ async function menu(v){
   ['Communities','Communities','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1.5a6 6 0 0 1 12 0V20Zm13-6a5 5 0 0 1 5 5v1"/></svg>'],
   ...(verificationAdmin?[['Verification Admin Center','VerificationAdmin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>']]:[])
  ];
- v.innerHTML='<div class="face-menu-head"><button type="button" class="face-menu-back" data-nav="Home" aria-label="Back">‹</button><h1>Menu</h1></div>'+
+ v.innerHTML='<div class="face-menu-head"><button type="button" class="face-menu-back" data-nav="Home" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><h1>Menu</h1></div>'+
  '<nav class="face-menu-list" aria-label="Menu items">'+menuRows.map(([label,page,svg])=>'<button type="button" class="face-menu-row" data-nav="'+page+'"><span class="face-menu-row-icon">'+svg+'</span><span>'+label+'</span><span class="face-menu-chevron">›</span></button>').join('')+
  '<button type="button" class="face-menu-row" id="accountOpen"><span class="face-menu-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Account Center</span><span class="face-menu-chevron">›</span></button></nav>'+
  '<div class="menu-logout-wrap"><button class="secondary menu-logout" id="logout" type="button">Log out</button></div>';
