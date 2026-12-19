@@ -3498,7 +3498,7 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 .faceapp-chat-emoji-picker{
  position:absolute!important;left:0!important;right:0!important;bottom:100%!important;
  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
- height:min(54dvh,480px)!important;max-height:min(54dvh,480px)!important;min-height:250px!important;
+ height:min(36dvh,320px)!important;max-height:min(36dvh,320px)!important;min-height:210px!important;
  display:flex!important;flex-direction:column!important;gap:9px!important;
  padding:12px!important;z-index:2147482000!important;overflow:hidden!important;
  color:#eef5ff!important;background:rgba(12,22,38,.98)!important;
