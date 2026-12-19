@@ -877,6 +877,12 @@ async function openChat(id,openOptions=false){
  emojiSearch?.addEventListener('input',()=>renderEmojiGrid(emojiSearch.value));
  emojiPanel?.querySelector('.dm-emoji-tabs')?.addEventListener('click',event=>{const tab=event.target.closest('[data-emoji-category]');if(!tab)return;emojiCategory=tab.dataset.emojiCategory;emojiPanel.querySelectorAll('[data-emoji-category]').forEach(item=>item.classList.toggle('active',item===tab));if(emojiSearch)emojiSearch.value='';renderEmojiGrid()});
  emojiGrid?.addEventListener('click',event=>{const button=event.target.closest('[data-insert-emoji]');if(!button||!chatInput)return;const emoji=button.dataset.insertEmoji,start=chatInput.selectionStart??chatInput.value.length,end=chatInput.selectionEnd??start;chatInput.setRangeText(emoji,start,end,'end');chatInput.dispatchEvent(new Event('input',{bubbles:true}));chatInput.dispatchEvent(new Event('change',{bubbles:true}))});
+ const emojiCategoryOrder=Object.keys(emojiCategories);let emojiSwipeStart=null,ignoreEmojiClick=false;
+ const showEmojiCategory=next=>{emojiCategory=emojiCategoryOrder[(emojiCategoryOrder.indexOf(emojiCategory)+next+emojiCategoryOrder.length)%emojiCategoryOrder.length];emojiPanel?.querySelectorAll('[data-emoji-category]').forEach(tab=>tab.classList.toggle('active',tab.dataset.emojiCategory===emojiCategory));if(emojiSearch)emojiSearch.value='';renderEmojiGrid()};
+ emojiGrid?.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse'&&event.button!==0)return;emojiSwipeStart={x:event.clientX,y:event.clientY}});
+ emojiGrid?.addEventListener('pointerup',event=>{if(!emojiSwipeStart)return;const dx=event.clientX-emojiSwipeStart.x,dy=event.clientY-emojiSwipeStart.y;emojiSwipeStart=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.25){ignoreEmojiClick=true;showEmojiCategory(dx<0?1:-1);setTimeout(()=>{ignoreEmojiClick=false},350)}});
+ emojiGrid?.addEventListener('pointercancel',()=>{emojiSwipeStart=null});
+ emojiGrid?.addEventListener('click',event=>{if(ignoreEmojiClick){event.preventDefault();event.stopPropagation()}},true);
  chatInput?.addEventListener('focus',()=>setEmojiPanel(false));
  chatInput?.addEventListener('keydown',event=>{if(event.key==='Escape'&&!emojiPanel?.classList.contains('hidden')){event.preventDefault();setEmojiPanel(false)}});
  renderEmojiGrid();
