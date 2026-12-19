@@ -2699,6 +2699,11 @@ html[data-theme="dark"] .face-comment-composer .field{background:rgba(149,169,19
 }
 
 
+/* Keep the comments sheet and its composer above the fixed mobile navigation. */
+.face-comments-overlay{z-index:20000}
+.face-comments-sheet{position:relative}
+.face-comment-composer{position:sticky;bottom:0;z-index:2;display:flex!important;visibility:visible!important;opacity:1!important}
+
 /* Reels: keep the liked heart visibly filled, overriding the default outline styling. */
 .reel-view .reel-side-actions button.faceapp-action-like[aria-pressed="true"] svg,
 .reel-view .reel-side-actions button.faceapp-action-like.is-liked svg{
