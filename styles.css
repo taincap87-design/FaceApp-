@@ -3561,3 +3561,11 @@ html[data-theme="dark"] .dm-inbox .conversation-preview-text{color:#aab7c8!impor
 .faceapp-chat-emoji-picker .faceapp-emoji-fallback{font-size:68px!important;line-height:1!important}
 .faceapp-chat-emoji-picker .faceapp-emoji-choice{min-height:80px!important;aspect-ratio:1!important}
 @media(min-width:560px){.faceapp-chat-emoji-picker>.faceapp-emoji-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+
+
+/* Restore the original compact emoji size; keep the full emoji collection and categories. */
+.faceapp-chat-emoji-picker>.faceapp-emoji-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;column-gap:4px!important;row-gap:5px!important}
+.faceapp-chat-emoji-picker .faceapp-emoji-art{width:40px!important;height:40px!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+.faceapp-chat-emoji-picker .faceapp-emoji-fallback{font-size:34px!important;line-height:1!important}
+.faceapp-chat-emoji-picker .faceapp-emoji-choice{min-height:44px!important;aspect-ratio:auto!important}
+@media(max-width:380px){.faceapp-chat-emoji-picker>.faceapp-emoji-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
