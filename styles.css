@@ -3330,3 +3330,54 @@ html[data-theme="dark"] .menu-logout{
     width:43px!important;height:43px!important;
   }
 }
+
+
+/* Keyboard-attached DM composer: anchor the whole chat to the live visual
+   viewport so the composer sits flush against the keyboard with no dead gap. */
+@media (max-width:760px){
+  html.faceapp-keyboard-open body{
+    overflow:hidden!important;
+  }
+  html.faceapp-keyboard-open .shell.dm-chat-active .layout.dm-fullscreen-layout{
+    position:fixed!important;
+    inset-inline:0!important;
+    top:var(--faceapp-visual-viewport-offset-top,0px)!important;
+    width:100%!important;
+    height:var(--faceapp-visual-viewport-height,100dvh)!important;
+    max-height:var(--faceapp-visual-viewport-height,100dvh)!important;
+    min-height:0!important;
+    overflow:hidden!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  html.faceapp-keyboard-open .shell.dm-chat-active .layout.dm-fullscreen-layout>.content{
+    height:100%!important;
+    max-height:100%!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  html.faceapp-keyboard-open .shell.dm-chat-active .dm-screen{
+    position:relative!important;
+    top:auto!important;
+    bottom:auto!important;
+    height:100%!important;
+    max-height:100%!important;
+    min-height:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:hidden!important;
+  }
+  html.faceapp-keyboard-open .shell.dm-chat-active .dm-chat-messages{
+    flex:1 1 0!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+  }
+  html.faceapp-keyboard-open .shell.dm-chat-active .dm-chat-send{
+    position:relative!important;
+    flex:0 0 auto!important;
+    margin:0!important;
+    padding-top:5px!important;
+    padding-bottom:0!important;
+    transform:none!important;
+  }
+}
