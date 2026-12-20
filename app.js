@@ -1135,7 +1135,7 @@ async function openChat(id,openOptions=false){
  let initialMessageReactions=[];
  if(chatMessageIds.length){const reactionResult=await Promise.race([db.from('message_reactions').select('message_id,user_id,emoji,created_at').in('message_id',chatMessageIds),new Promise(resolve=>setTimeout(()=>resolve({data:[],error:{message:'Reaction lookup deferred'}}),250))]);if(reactionResult.error)console.warn('Could not load message reactions:',reactionResult.error.message);else initialMessageReactions=reactionResult.data||[]}
  window.__faceappMessageReactions=initialMessageReactions;
- window.__faceappChatPeople=people;
+ window.__faceappChatPeople=people;window.__faceappActiveConversationId=id;window.__faceappActiveChatPerson=primary;
  markIncomingMessagesSeen(chatRows).catch(error=>console.warn('Could not mark incoming messages seen:',error));
  const sentIds=chatRows.filter(m=>m.sender_id===user.id).map(m=>m.id);
  let seenMessageIds=new Set();
