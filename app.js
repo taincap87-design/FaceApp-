@@ -1395,7 +1395,8 @@ function renderAnimatedEmojiText(value){
 }
 function renderAnimatedEmojiText(value){
  const text=String(value??'');
- if(!faceAppEmojiAnimationRegex)return esc(text);
+ // Emoji animation data is optional; never let a missing optional registry break message rendering.
+ if(typeof faceAppEmojiAnimationRegex==='undefined'||!faceAppEmojiAnimationRegex||typeof faceAppEmojiAnimationByEmoji==='undefined'||!faceAppEmojiAnimationByEmoji?.get)return esc(text);
  return text.split(faceAppEmojiAnimationRegex).map(part=>{
   const code=faceAppEmojiAnimationByEmoji.get(part);
   return code?'<img class="chat-inline-animated-emoji" src="https://fonts.gstatic.com/s/e/notoemoji/latest/'+code+'/512.gif" alt="'+esc(part)+'" title="'+esc(part)+'" loading="lazy" decoding="async" onerror="this.replaceWith(document.createTextNode(this.alt))">':esc(part);
