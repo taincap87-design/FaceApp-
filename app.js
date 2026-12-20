@@ -1091,12 +1091,38 @@ async function openChat(id,openOptions=false){
  document.querySelector('.shell')?.classList.add('dm-chat-active');document.querySelectorAll('.shell .top,.shell .mobile-nav').forEach(node=>{node.style.setProperty('display','none','important');node.style.setProperty('visibility','hidden','important');node.style.setProperty('pointer-events','none','important')});
  document.querySelector('.layout')?.classList.add('dm-fullscreen-layout');
  activeChat=id;const view=$('#view');if(!view)return;view.innerHTML='<section class="dm-screen"><div class="dm-loading">Loading conversation…</div></section>';
- const [{data,error},{data:participantRows, error:peopleError}]=await Promise.all([
-  db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),
-  db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id)
- ]);
- if(error||peopleError){view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(error?.message||peopleError?.message)+'</div></section>';$('#dmErrorBack').onclick=()=>messages($('#view'));return}
- let participants;
+ let queryTimer;
+ let chatQueryStage='messages and participants';
+ try{
+  const queryPromise=Promise.all([
+   db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),
+   db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id)
+  ]);
+  const queryTimeout=new Promise((_,reject)=>{queryTimer=setTimeout(()=>reject(new Error('FaceApp could not retrieve this conversation from the server. Check your connection and tap Try again.')),15000)});
+  const [{data,error},{data:participantRows,error:peopleError}]=await Promise.race([queryPromise,queryTimeout]);
+  if(error||peopleError)throw new Error(error?.message||peopleError?.message||'Could not load this conversation.');
+  clearTimeout(queryTimer);queryTimer=null;
+  let participants;
+  try{participants=await loadChatParticipants(participantRows||[])}
+  catch(profileError){throw new Error(profileError.message||'Could not load chat profiles.')}
+  const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=people.length>2;
+  await markConversationNotificationsRead(id);
+  const currentChatPrefs=chatPreference(id);const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(currentChatPrefs.nickname?.trim()||others[0]?.display_name||others[0]?.username||'Member');
+  const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small></span></div>').join('');
+  const primary=others[0]||people[0]||null;
+  const headerIdentity=isGroup?'<div class="dm-group-people">'+identity+'</div>':(primary?'<button class="dm-person-link" id="dmPersonProfile" type="button">'+avatar(primary)+'<span><b>'+esc(currentChatPrefs.nickname?.trim()||primary.display_name||primary.username||'FaceApp member')+'</b><small>@'+esc(primary.username||'member')+'</small>'+activeStatusMarkup(primary)+'</span></button>':'');
+  const chatRows=data||[];
+  window.__faceappChatMessages=chatRows;
+  const chatMessageIds=chatRows.map(m=>m.id);
+  let initialMessageReactions=[];
+  if(chatMessageIds.length){const {data:reactionRows,error:reactionError}=await db.from('message_reactions').select('message_id,user_id,emoji,created_at').in('message_id',chatMessageIds);if(reactionError)console.warn('Could not load message reactions:',reactionError.message);else initialMessageReactions=reactionRows||[]}
+  window.__faceappMessageReactions=initialMessageReactions;
+  window.__faceappChatPeople=people;
+  await markIncomingMessagesSeen(chatRows);
+  const sentIds=chatRows.filter(m=>m.sender_id===user.id).map(m=>m.id);
+  let seenMessageIds=new Set();
+  if(sentIds.length){const {data:seenRows}=await db.from('message_receipts').select('message_id').in('message_id',sentIds);seenMessageIds=new Set((seenRows||[]).map(x=>x.message_id))}
+   let participants;
  try{participants=await loadChatParticipants(participantRows||[])}
  catch(profileError){view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div></section>';$('#dmErrorBack').onclick=()=>messages($('#view'));return}
  const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=people.length>2;
