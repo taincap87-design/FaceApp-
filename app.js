@@ -971,26 +971,29 @@ async function loadChatParticipants(rows){
 function getChatPreferences(){try{return JSON.parse(localStorage.getItem('faceapp_chat_preferences_'+user.id)||'{}')}catch(error){return {}}}
 function saveChatPreferences(value){try{localStorage.setItem('faceapp_chat_preferences_'+user.id,JSON.stringify(value));return true}catch(error){showInlineActionMessage('Could not save chat preferences on this device.');return false}}
 function chatPreference(id){const all=getChatPreferences();return all[id]||{pinned:false,nickname:''}}
+async function faceappRequestWithTimeout(request,label,ms=10000){
+ let timer;
+ try{return await Promise.race([request,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' request timed out. Please try again.')),ms)})])}
+ finally{if(timer)clearTimeout(timer)}
+}
 async function messages(v){
  chatLoadSequence++;
  if(window.__faceappInboxChannel){db.removeChannel(window.__faceappInboxChannel);window.__faceappInboxChannel=null}
  document.querySelector('.shell')?.classList.remove('dm-chat-active');document.querySelectorAll('.shell .top,.shell .mobile-nav').forEach(node=>{node.style.removeProperty('display');node.style.removeProperty('visibility');node.style.removeProperty('pointer-events')});
  document.querySelector('.layout')?.classList.remove('dm-fullscreen-layout');
  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;
- const {data:members,error}=await db.from('conversation_members').select('conversation_id,user_id').eq('user_id',user.id);
+ let members,error;try{({data:members,error}=await faceappRequestWithTimeout(db.from('conversation_members').select('conversation_id,user_id').eq('user_id',user.id),'Inbox membership',10000))}catch(requestError){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(requestError.message||'Could not load your conversations.')+'</div><button class="secondary" id="retryMessages">Try again</button>';v.querySelector('#retryMessages').onclick=()=>messages(v);return}
  if(error){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(error.message)+'</div>';return}
  const ids=[...new Set((members||[]).map(x=>x.conversation_id))];let conversations=[],participantRows=[],latestByConversation=new Map();
  if(ids.length){
-  const [cr,pr,mr]=await Promise.all([
+  let cr,pr,mr;try{[cr,pr,mr]=await faceappRequestWithTimeout(Promise.all([
    db.from('conversations').select('id,kind,title,updated_at').in('id',ids),
    db.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids),
    db.from('messages').select('id,conversation_id,sender_id,body,created_at').in('conversation_id',ids).order('created_at',{ascending:false}).limit(Math.min(ids.length*20,1000))
-  ]);
+  ]),'Inbox conversations',12000)}catch(requestError){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(requestError.message||'Could not load your conversations.')+'</div><button class="secondary" id="retryMessages">Try again</button>';v.querySelector('#retryMessages').onclick=()=>messages(v);return}
   if(cr.error||pr.error||mr.error){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(cr.error?.message||pr.error?.message||mr.error?.message)+'</div>';return}
-  try{
-   conversations=cr.data||[];participantRows=await loadChatParticipants(pr.data||[]);
-   for(const message of mr.data||[])if(!latestByConversation.has(message.conversation_id))latestByConversation.set(message.conversation_id,message);
-  }catch(profileError){v.innerHTML='<h1>Messages</h1><div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div>';return}
+  conversations=cr.data||[];try{participantRows=await faceappRequestWithTimeout(loadChatParticipants(pr.data||[]),'Inbox profiles',4000)}catch(profileError){console.warn('Inbox profile lookup timed out; showing fallback identities:',profileError);participantRows=(pr.data||[]).map(row=>({...row,profiles:null}))}
+  for(const message of mr.data||[])if(!latestByConversation.has(message.conversation_id))latestByConversation.set(message.conversation_id,message);
  }
  const peopleFor=id=>participantRows.filter(x=>x.conversation_id===id).map(x=>x.profiles).filter(Boolean);
  // Collapse historical duplicate one-to-one threads into one inbox entry per other user.
@@ -1004,7 +1007,7 @@ async function messages(v){
  });
  const cleanLabel=(value,fallback)=>{const text=String(value||'').trim();return !text||text.toLowerCase()==='private chat'?fallback:text};
  let unreadByConversation=new Map();
- if(ids.length){const {data:unreadRows}=await db.from('notifications').select('entity_id').eq('user_id',user.id).eq('kind','new_message').is('read_at',null).in('entity_id',ids);for(const row of unreadRows||[])unreadByConversation.set(row.entity_id,(unreadByConversation.get(row.entity_id)||0)+1)}
+ if(ids.length){try{const {data:unreadRows}=await faceappRequestWithTimeout(db.from('notifications').select('entity_id').eq('user_id',user.id).eq('kind','new_message').is('read_at',null).in('entity_id',ids),'Unread message count',3000);for(const row of unreadRows||[])unreadByConversation.set(row.entity_id,(unreadByConversation.get(row.entity_id)||0)+1)}catch(unreadError){console.warn('Inbox unread counts deferred:',unreadError)}}
  conversations.sort((a,b)=>{const ap=chatPreference(a.id),bp=chatPreference(b.id);if(!!ap.pinned!==!!bp.pinned)return ap.pinned?-1:1;return new Date(latestByConversation.get(b.id)?.created_at||b.updated_at||0)-new Date(latestByConversation.get(a.id)?.created_at||a.updated_at||0)});
  v.innerHTML='<section class="dm-inbox"><h1>Messages</h1><div id="conversationRows" class="dm-conversation-list">'+(conversations.map(x=>{
   const others=peopleFor(x.id).filter(p=>p.id!==user.id),names=others.map(p=>cleanLabel(p.display_name,p.username||'FaceApp member')),primary=others[0]||null;
