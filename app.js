@@ -955,10 +955,18 @@ async function openDirectConversation(targetId){
 async function loadChatParticipants(rows){
  const userIds=[...new Set((rows||[]).map(x=>x.user_id).filter(Boolean))];
  if(!userIds.length)return [];
- const {data,error}=await db.from('profiles').select('id,display_name,username,avatar_url').in('id',userIds);
- if(error)throw error;
- const byId=new Map((data||[]).map(p=>[p.id,p]));
- return (rows||[]).map(row=>({...row,profiles:byId.get(row.user_id)||null}));
+ // Profile lookup is part of opening both the inbox and an individual DM.
+ // Bound it explicitly so a stalled profiles request cannot leave either view
+ // displaying an endless loading state.
+ let timeoutId;
+ try{
+  const profileRequest=db.from('profiles').select('id,display_name,username,avatar_url').in('id',userIds);
+  const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Chat profiles did not respond. Please check your connection and try again.')),10000)});
+  const {data,error}=await Promise.race([profileRequest,timeout]);
+  if(error)throw error;
+  const byId=new Map((data||[]).map(p=>[p.id,p]));
+  return (rows||[]).map(row=>({...row,profiles:byId.get(row.user_id)||null}));
+ }finally{if(timeoutId)clearTimeout(timeoutId)}
 }
 function getChatPreferences(){try{return JSON.parse(localStorage.getItem('faceapp_chat_preferences_'+user.id)||'{}')}catch(error){return {}}}
 function saveChatPreferences(value){try{localStorage.setItem('faceapp_chat_preferences_'+user.id,JSON.stringify(value));return true}catch(error){showInlineActionMessage('Could not save chat preferences on this device.');return false}}
