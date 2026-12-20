@@ -1443,7 +1443,14 @@ async function applyAuthSession(session,eventName='INITIAL_SESSION'){
   showStartupFailure(error);
  }
 }
-db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){passwordRecoveryScreen();return}applyAuthSession(session,event).catch(showStartupFailure)});
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY'){passwordRecoveryScreen();return}
+ // Supabase invokes this callback while holding its auth-state lock. Defer all
+ // profile/database work until after the callback returns to avoid a startup deadlock.
+ authStateInitialized=true;
+ startupSession=session||null;
+ setTimeout(()=>{applyAuthSession(session,event).catch(showStartupFailure)},0);
+});
 db.auth.getSession().then(async({data,error})=>{
  if(!authStateInitialized){if(error)console.error('Could not restore FaceApp session:',error);await applyAuthSession(data?.session||null,'INITIAL_SESSION')}
 }).catch(error=>{console.error('Could not restore FACEAPP session:',error);showStartupFailure(error)});
