@@ -38,7 +38,7 @@ function avatar(person){
 }
 function verifiedBadge(person){return person?.is_verified?'<span class="verified-badge" title="Verified account" aria-label="Verified account">✓</span>':''}
 
-let user=null,profile=null,profileSetupRequired=false,section="Home",searchTerm="",chatChannel=null,activeChat=null,chatLoadSequence=0,feedOffset=0,feedHasMore=true,feedLoading=false,feedObserver=null;window.__faceappGetCallContext=()=>({db,user});
+let user=null,profile=null,profileSetupRequired=false,section="Home",searchTerm="",chatChannel=null,activeChat=null,chatLoadSequence=0,chatMessagePollTimer=null,feedOffset=0,feedHasMore=true,feedLoading=false,feedObserver=null;window.__faceappGetCallContext=()=>({db,user});
 const nav=[["Home","home"],["Friends","users"],["Reels","play"],["Messages","message"],["Notifications","bell"],["Menu","menu"]];
 function navIcon(name,active=false){const paths={home:'<path d="M3.2 10.8 12 4l8.8 6.8v8.1a1.8 1.8 0 0 1-1.8 1.8h-3.4v-6.2H8.4v6.2H5a1.8 1.8 0 0 1-1.8-1.8z" fill="currentColor" stroke="currentColor"/>',users:'<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="9" r="3.1"/><path d="M6.6 18.8c.9-2.5 2.8-3.8 5.4-3.8s4.5 1.3 5.4 3.8"/>',play:'<circle cx="12" cy="12" r="9.2"/><path d="m10 8 6.2 4-6.2 4z" fill="currentColor" stroke="currentColor"/>',message:'<path d="M12 2.5c-5.5 0-9.5 3.7-9.5 8.5 0 2.2.9 4.2 2.6 5.7L4 21l4.5-2.2c1.1.4 2.3.6 3.5.6 5.5 0 9.5-3.7 9.5-8.4S17.5 2.5 12 2.5Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="11.5" r="1.35" fill="currentColor" stroke="none"/><circle cx="12" cy="11.5" r="1.35" fill="currentColor" stroke="none"/><circle cx="16" cy="11.5" r="1.35" fill="currentColor" stroke="none"/>',bell:'<path d="M18.2 9a6.2 6.2 0 0 0-12.4 0c0 7-2.8 7.2-2.8 9h18c0-1.8-2.8-2-2.8-9"/><path d="M9.7 21h4.6"/>',menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'};return '<svg class="nav-icon'+(active?' is-active':'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[name]||'')+'</svg>'}
 
@@ -977,6 +977,7 @@ async function faceappRequestWithTimeout(request,label,ms=10000){
  finally{if(timer)clearTimeout(timer)}
 }
 async function messages(v){
+ if(chatMessagePollTimer){clearInterval(chatMessagePollTimer);chatMessagePollTimer=null}
  chatLoadSequence++;
  if(window.__faceappInboxChannel){db.removeChannel(window.__faceappInboxChannel);window.__faceappInboxChannel=null}
  document.querySelector('.shell')?.classList.remove('dm-chat-active');document.querySelectorAll('.shell .top,.shell .mobile-nav').forEach(node=>{node.style.removeProperty('display');node.style.removeProperty('visibility');node.style.removeProperty('pointer-events')});
@@ -1092,6 +1093,7 @@ function bindLongPress(element,action){
  },true);
 }
 async function openChat(id,openOptions=false){
+ if(chatMessagePollTimer){clearInterval(chatMessagePollTimer);chatMessagePollTimer=null}
  const loadSequence=++chatLoadSequence;
  document.querySelector('.shell')?.classList.add('dm-chat-active');document.querySelectorAll('.shell .top,.shell .mobile-nav').forEach(node=>{node.style.setProperty('display','none','important');node.style.setProperty('visibility','hidden','important');node.style.setProperty('pointer-events','none','important')});
  document.querySelector('.layout')?.classList.add('dm-fullscreen-layout');
@@ -1322,6 +1324,28 @@ $('#chatSend').onsubmit=async e=>{
  loadEncryptedChatMedia(chatMessageContainer);bindChatMessageActions(chatMessageContainer);
  if(chatChannel)db.removeChannel(chatChannel);
  chatChannel=db.channel('web-chat-'+id,{config:{broadcast:{self:false}}}).on('broadcast',{event:'typing'},payload=>{const info=payload.payload||{};if(info.user_id===user.id||!typingNode)return;typingNode.classList.toggle('hidden',!info.active);if(info.active){clearTimeout(typingTimer);typingTimer=setTimeout(()=>typingNode.classList.add('hidden'),2600)}}).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},async payload=>{if(activeChat!==id)return;const list=$('#chatMessages');if(list&&!list.querySelector('[data-message="'+payload.new.id+'"]')){if(!chatMessageIds.includes(payload.new.id))chatMessageIds.push(payload.new.id);window.__faceappChatMessages=[...(window.__faceappChatMessages||[]),payload.new];list.insertAdjacentHTML('beforeend',messageHtml(payload.new,false));loadEncryptedChatMedia(list);bindChatMessageActions(list);list.scrollTop=list.scrollHeight}if(payload.new.sender_id!==user.id){await markConversationNotificationsRead(id);await markMessageSeen(payload.new)}else{const bubble=list?.querySelector('[data-message="'+payload.new.id+'"] .message-seen-status');if(bubble)bubble.textContent='Sent'}}).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},payload=>{if(activeChat!==id)return;const messageId=payload.old?.id;if(messageId)document.querySelector('[data-message=\"'+messageId+'\"]')?.remove()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'message_receipts'},payload=>{const receipt=payload.new||{};if(activeChat===id)refreshSentMessageSeen(receipt.message_id)}).on('postgres_changes',{event:'*',schema:'public',table:'message_reactions'},async payload=>{if(activeChat!==id)return;const row=payload.new?.message_id?payload.new:payload.old;if(!row?.message_id||!chatMessageIds.includes(row.message_id))return;const {data:latest,error:loadError}=await db.from('message_reactions').select('message_id,user_id,emoji,created_at').in('message_id',chatMessageIds);if(loadError){console.warn('Could not refresh message reactions:',loadError.message);return}window.__faceappMessageReactions=latest||[];chatMessageIds.forEach(renderMessageReactions)}).subscribe();
+ // Realtime can silently miss INSERT events on some mobile sessions. Reconcile with
+ // persisted messages so inbox previews and the open conversation stay in sync.
+ chatMessagePollTimer=setInterval(async()=>{
+  if(activeChat!==id||!$('#chatMessages'))return;
+  try{
+   const {data:latest,error}=await db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150);
+   if(error)throw error;
+   const list=$('#chatMessages');if(!list||activeChat!==id)return;
+   const missing=(latest||[]).filter(message=>!chatMessageIds.includes(message.id));
+   if(!missing.length)return;
+   const wasNearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<120;
+   for(const message of missing){
+    chatMessageIds.push(message.id);
+    list.insertAdjacentHTML('beforeend',safeChatMessageHtml(message,false,(window.__faceappChatPeople||[]).find(person=>person.id===message.sender_id)||null));
+    if(message.sender_id!==user.id)markMessageSeen(message).catch(error=>console.warn('Could not mark refreshed message seen:',error));
+   }
+   window.__faceappChatMessages=latest||[];
+   loadEncryptedChatMedia(list);bindChatMessageActions(list);
+   if(wasNearBottom)list.scrollTop=list.scrollHeight;
+   if(missing.some(message=>message.sender_id!==user.id))markConversationNotificationsRead(id).catch(error=>console.warn('Could not mark refreshed chat notifications read:',error));
+  }catch(error){console.warn('FaceApp message refresh failed:',error?.message||error)}
+ },5000);
 }
 const FACEAPP_REACTION_EMOJIS=['❤️','👍','👎','😂','‼️','😮','😢','🙏','🥰','🫶','🫡','🫠','🥹','🩷','🩵','🩶','🫨','🫪','🫯','🫈','🫍','🛘','🪊','🪎','🧑‍🩰','🔥','🎉','💯','👏','🙌','🤝','👀','😎'];
 function messageReactionHtml(messageId){const rows=(window.__faceappMessageReactions||[]).filter(r=>r.message_id===messageId);if(!rows.length)return '<div class="message-reaction-list" data-reaction-list="'+messageId+'" hidden></div>';const grouped=new Map();rows.forEach(r=>{const item=grouped.get(r.emoji)||{emoji:r.emoji,count:0,mine:false};item.count++;if(r.user_id===user.id)item.mine=true;grouped.set(r.emoji,item)});return '<div class="message-reaction-list" data-reaction-list="'+messageId+'">'+[...grouped.values()].map(r=>'<button type="button" class="message-reaction-chip '+(r.mine?'mine':'')+'" data-message-reaction="'+messageId+'" data-emoji="'+esc(r.emoji)+'" aria-label="'+esc(r.emoji)+' reaction, '+r.count+'">'+esc(r.emoji)+' <small>'+r.count+'</small></button>').join('')+'</div>'}
