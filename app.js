@@ -38,7 +38,7 @@ function avatar(person){
 }
 function verifiedBadge(person){return person?.is_verified?'<span class="verified-badge" title="Verified account" aria-label="Verified account">✓</span>':''}
 
-let user=null,profile=null,profileSetupRequired=false,section="Home",searchTerm="",chatChannel=null,activeChat=null,feedOffset=0,feedHasMore=true,feedLoading=false,feedObserver=null;window.__faceappGetCallContext=()=>({db,user});
+let user=null,profile=null,profileSetupRequired=false,section="Home",searchTerm="",chatChannel=null,activeChat=null,chatLoadSequence=0,feedOffset=0,feedHasMore=true,feedLoading=false,feedObserver=null;window.__faceappGetCallContext=()=>({db,user});
 const nav=[["Home","home"],["Friends","users"],["Reels","play"],["Notifications","bell"],["Menu","menu"]];
 function navIcon(name,active=false){const paths={home:'<path d="M3.2 10.8 12 4l8.8 6.8v8.1a1.8 1.8 0 0 1-1.8 1.8h-3.4v-6.2H8.4v6.2H5a1.8 1.8 0 0 1-1.8-1.8z" fill="currentColor" stroke="currentColor"/>',users:'<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="9" r="3.1"/><path d="M6.6 18.8c.9-2.5 2.8-3.8 5.4-3.8s4.5 1.3 5.4 3.8"/>',play:'<circle cx="12" cy="12" r="9.2"/><path d="m10 8 6.2 4-6.2 4z" fill="currentColor" stroke="currentColor"/>',message:'<path d="M12 2.5c-5.5 0-9.5 3.7-9.5 8.5 0 2.2.9 4.2 2.6 5.7L4 21l4.5-2.2c1.1.4 2.3.6 3.5.6 5.5 0 9.5-3.7 9.5-8.4S17.5 2.5 12 2.5Z" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/><rect x="7" y="10.35" width="10" height="3.3" rx="1.65" fill="var(--fa-icon-cutout,#101b2b)"/>',bell:'<path d="M18.2 9a6.2 6.2 0 0 0-12.4 0c0 7-2.8 7.2-2.8 9h18c0-1.8-2.8-2-2.8-9"/><path d="M9.7 21h4.6"/>',menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'};return '<svg class="nav-icon'+(active?' is-active':'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[name]||'')+'</svg>'}
 
@@ -972,6 +972,7 @@ function getChatPreferences(){try{return JSON.parse(localStorage.getItem('faceap
 function saveChatPreferences(value){try{localStorage.setItem('faceapp_chat_preferences_'+user.id,JSON.stringify(value));return true}catch(error){showInlineActionMessage('Could not save chat preferences on this device.');return false}}
 function chatPreference(id){const all=getChatPreferences();return all[id]||{pinned:false,nickname:''}}
 async function messages(v){
+ chatLoadSequence++;
  if(window.__faceappInboxChannel){db.removeChannel(window.__faceappInboxChannel);window.__faceappInboxChannel=null}
  document.querySelector('.shell')?.classList.remove('dm-chat-active');document.querySelectorAll('.shell .top,.shell .mobile-nav').forEach(node=>{node.style.removeProperty('display');node.style.removeProperty('visibility');node.style.removeProperty('pointer-events')});
  document.querySelector('.layout')?.classList.remove('dm-fullscreen-layout');
@@ -1088,32 +1089,35 @@ function bindLongPress(element,action){
  },true);
 }
 async function openChat(id,openOptions=false){
+ const loadSequence=++chatLoadSequence;
  document.querySelector('.shell')?.classList.add('dm-chat-active');document.querySelectorAll('.shell .top,.shell .mobile-nav').forEach(node=>{node.style.setProperty('display','none','important');node.style.setProperty('visibility','hidden','important');node.style.setProperty('pointer-events','none','important')});
  document.querySelector('.layout')?.classList.add('dm-fullscreen-layout');
  activeChat=id;const view=$('#view');if(!view)return;view.innerHTML='<section class="dm-screen"><div class="dm-loading">Loading conversation…</div></section>';
- let queryTimer;
- let data,participantRows;
- try{
-  const queryPromise=Promise.all([
-   db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),
-   db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id)
-  ]);
-  const queryTimeout=new Promise((_,reject)=>{queryTimer=setTimeout(()=>reject(new Error('The conversation request timed out. Check your connection and tap Try again.')),15000)});
-  const results=await Promise.race([queryPromise,queryTimeout]);
-  clearTimeout(queryTimer);queryTimer=null;
-  const messageResult=results[0],peopleResult=results[1];
-  if(messageResult.error||peopleResult.error)throw new Error(messageResult.error?.message||peopleResult.error?.message||'Could not load this conversation.');
-  data=messageResult.data;participantRows=peopleResult.data;
- }catch(loadError){
-  if(queryTimer)clearTimeout(queryTimer);
-  view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(loadError.message||'Could not load this conversation.')+'</div><button class="dm-retry" id="dmRetry" type="button">Try again</button></section>';
+ let data,participantRows=[];
+ const withChatTimeout=(request,label,ms)=>Promise.race([request,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' request timed out.')),ms))]);
+ const [messageResult,memberResult]=await Promise.allSettled([
+  withChatTimeout(db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),'Messages',15000),
+  withChatTimeout(db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id),'Conversation members',8000)
+ ]);
+ if(loadSequence!==chatLoadSequence||activeChat!==id)return;
+ const messageFailure=messageResult.status==='rejected'?messageResult.reason:messageResult.value?.error;
+ if(messageFailure){
+  const message=messageFailure?.message||'Could not load this conversation.';
+  view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(message)+'</div><button class="dm-retry" id="dmRetry" type="button">Try again</button></section>';
   $('#dmErrorBack').onclick=()=>messages($('#view'));
   $('#dmRetry').onclick=()=>openChat(id,openOptions);
   return;
  }
- let participants;
- try{participants=await loadChatParticipants(participantRows||[])}
- catch(profileError){view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div><button class="dm-retry" id="dmRetry" type="button">Try again</button></section>';$('#dmErrorBack').onclick=()=>messages($('#view'));$('#dmRetry').onclick=()=>openChat(id,openOptions);return}
+ data=messageResult.value.data||[];
+ if(memberResult.status==='fulfilled'&&!memberResult.value?.error)participantRows=memberResult.value.data||[];
+ else console.warn('Conversation members unavailable; opening messages without participant details:',memberResult.status==='rejected'?memberResult.reason:memberResult.value?.error);
+ let participants=[];
+ try{participants=await loadChatParticipants(participantRows)}
+ catch(profileError){
+  if(loadSequence!==chatLoadSequence||activeChat!==id)return;
+  console.warn('Chat profiles unavailable; showing messages without profile details:',profileError);
+ }
+ if(loadSequence!==chatLoadSequence||activeChat!==id)return;
  const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=people.length>2;
  markConversationNotificationsRead(id).catch(error=>console.warn('Could not mark chat notifications read:',error));
  const currentChatPrefs=chatPreference(id);const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(currentChatPrefs.nickname?.trim()||others[0]?.display_name||others[0]?.username||'Member');
