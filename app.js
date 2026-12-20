@@ -1092,18 +1092,31 @@ async function openChat(id,openOptions=false){
  document.querySelector('.layout')?.classList.add('dm-fullscreen-layout');
  activeChat=id;const view=$('#view');if(!view)return;view.innerHTML='<section class="dm-screen"><div class="dm-loading">Loading conversation…</div></section>';
  const loadingWatchdog=setTimeout(()=>{if(activeChat!==id||!view.querySelector('.dm-loading'))return;view.innerHTML='<section class="dm-screen"><div class="dm-load-failure"><p>Conversation is taking longer than expected.</p><p class="muted">Check your connection, then try again.</p><div class="dm-load-actions"><button type="button" id="dmRetryLoad">Try again</button><button type="button" id="dmExitLoad">Back to messages</button></div></div></section>';$('#dmRetryLoad')?.addEventListener('click',()=>openChat(id,openOptions));$('#dmExitLoad')?.addEventListener('click',()=>{activeChat=null;messages($('#view'))})},20000);
- const loadTimeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Chat data request timed out. Please check your connection and try again.')),12000));
- let loaded;
- try{loaded=await Promise.race([Promise.all([
-  db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),
-  db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id)
- ]),loadTimeout])}catch(loadError){
-  if(activeChat!==id)return;
-  view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(loadError.message||'Could not load this conversation.')+'</div><button type="button" id="dmRetryLoad" class="primary">Try again</button></section>';
+ // Load the two essential resources independently. A stalled membership lookup
+ // must not prevent messages from appearing, and each request gets its own limit.
+ const withChatTimeout=(request,label,ms)=>Promise.race([
+  request,
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' request timed out.')),ms))
+ ]);
+ const [messageResult,memberResult]=await Promise.allSettled([
+  withChatTimeout(db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),'Messages',12000),
+  withChatTimeout(db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id),'Conversation members',8000)
+ ]);
+ if(activeChat!==id)return;
+ const messageFailure=messageResult.status==='rejected'?messageResult.reason:messageResult.value?.error;
+ if(messageFailure){
+  clearTimeout(loadingWatchdog);
+  const message=messageFailure?.message||'Could not load this conversation.';
+  view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(message)+'</div><button type="button" id="dmRetryLoad" class="primary">Try again</button></section>';
   $('#dmErrorBack').onclick=()=>messages($('#view'));$('#dmRetryLoad').onclick=()=>openChat(id,openOptions);return;
  }
- const [{data,error},{data:participantRows, error:peopleError}]=loaded;
- if(error||peopleError){view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(error?.message||peopleError?.message)+'</div></section>';$('#dmErrorBack').onclick=()=>messages($('#view'));return}
+ const {data,error}=messageResult.value;
+ let participantRows=[];
+ if(memberResult.status==='fulfilled'&&!memberResult.value?.error){
+  participantRows=memberResult.value.data||[];
+ }else{
+  console.warn('Conversation members unavailable; opening messages without participant details:',memberResult.status==='rejected'?memberResult.reason:memberResult.value?.error);
+ }
  // Profile data is helpful for names and avatars, but it must never hold the
  // actual conversation hostage. Give it a short head start, then open the DM
  // with safe placeholders while the profile request finishes in the background.
