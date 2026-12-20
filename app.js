@@ -961,7 +961,7 @@ async function loadChatParticipants(rows){
  let timeoutId;
  try{
   const profileRequest=db.from('profiles').select('id,display_name,username,avatar_url').in('id',userIds);
-  const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Chat profiles did not respond. Please check your connection and try again.')),10000)});
+  const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Chat profiles are taking too long to respond.')),2500)});
   const {data,error}=await Promise.race([profileRequest,timeout]);
   if(error)throw error;
   const byId=new Map((data||[]).map(p=>[p.id,p]));
@@ -1097,7 +1097,7 @@ async function openChat(id,openOptions=false){
  const withChatTimeout=(request,label,ms)=>Promise.race([request,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' request timed out.')),ms))]);
  const [messageResult,memberResult]=await Promise.allSettled([
   withChatTimeout(db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),'Messages',15000),
-  withChatTimeout(db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id),'Conversation members',8000)
+  withChatTimeout(db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id),'Conversation members',1800)
  ]);
  if(loadSequence!==chatLoadSequence||activeChat!==id)return;
  const messageFailure=messageResult.status==='rejected'?messageResult.reason:messageResult.value?.error;
