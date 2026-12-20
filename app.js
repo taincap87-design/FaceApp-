@@ -33,7 +33,7 @@ const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=
 function avatar(person){
  const name=String(person?.display_name||person?.username||'Member').trim();
  const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]?.toUpperCase()||'').join('')||'M';
- const photo=person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="'+esc(name)+'" loading="lazy">':esc(initials);
+ const photo=person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="avatar-fallback" hidden>'+esc(initials)+'</span>':'<span class="avatar-fallback">'+esc(initials)+'</span>';
  return '<div class="avatar" aria-label="'+esc(name)+'">'+photo+'</div>';
 }
 function verifiedBadge(person){return person?.is_verified?'<span class="verified-badge" title="Verified account" aria-label="Verified account">✓</span>':''}
@@ -964,6 +964,7 @@ function getChatPreferences(){try{return JSON.parse(localStorage.getItem('faceap
 function saveChatPreferences(value){try{localStorage.setItem('faceapp_chat_preferences_'+user.id,JSON.stringify(value));return true}catch(error){showInlineActionMessage('Could not save chat preferences on this device.');return false}}
 function chatPreference(id){const all=getChatPreferences();return all[id]||{pinned:false,nickname:''}}
 async function messages(v){
+ if(window.__faceappInboxChannel){db.removeChannel(window.__faceappInboxChannel);window.__faceappInboxChannel=null}
  document.querySelector('.shell')?.classList.remove('dm-chat-active');document.querySelectorAll('.shell .top,.shell .mobile-nav').forEach(node=>{node.style.removeProperty('display');node.style.removeProperty('visibility');node.style.removeProperty('pointer-events')});
  document.querySelector('.layout')?.classList.remove('dm-fullscreen-layout');
  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;
@@ -1008,6 +1009,14 @@ async function messages(v){
   btn.onclick=()=>{if(btn.dataset.longPressed==='1')return;openChat(btn.dataset.chat)};
   bindLongPress(btn,()=>openChat(btn.dataset.chat,true));
  });
+ // Keep inbox previews in sync as soon as a new message is inserted.
+ window.__faceappInboxChannel=db.channel('faceapp-inbox-'+user.id+'-'+Date.now())
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{
+   if(!activeChat&&section==='Messages'&&document.querySelector('#conversationRows')){
+    clearTimeout(window.__faceappInboxRefreshTimer);
+    window.__faceappInboxRefreshTimer=setTimeout(()=>{if(!activeChat&&section==='Messages')messages($('#view'))},180);
+   }
+  }).subscribe();
 }
 function showInlineActionMessage(message,tone='info'){
  const host=document.querySelector('#view')||document.querySelector('main')||document.body;
