@@ -1104,10 +1104,21 @@ async function openChat(id,openOptions=false){
  }
  const [{data,error},{data:participantRows, error:peopleError}]=loaded;
  if(error||peopleError){view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(error?.message||peopleError?.message)+'</div></section>';$('#dmErrorBack').onclick=()=>messages($('#view'));return}
+ // Profile data is helpful for names and avatars, but it must never hold the
+ // actual conversation hostage. Give it a short head start, then open the DM
+ // with safe placeholders while the profile request finishes in the background.
+ const participantLoad=loadChatParticipants(participantRows||[]);
  let participants;
- try{participants=await loadChatParticipants(participantRows||[])}
- catch(profileError){view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div></section>';$('#dmErrorBack').onclick=()=>messages($('#view'));return}
- const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=people.length>2;
+ try{
+  participants=await Promise.race([
+   participantLoad,
+   new Promise(resolve=>setTimeout(()=>resolve(null),1800))
+  ]);
+ }catch(profileError){
+  console.warn('Chat profiles unavailable; opening messages without profile details:',profileError);
+ }
+ if(!participants)participants=(participantRows||[]).map(row=>({...row,profiles:null}));
+ const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=(participantRows||[]).length>2;
  // Do not block the first paint on read-receipt/notification bookkeeping.
  markConversationNotificationsRead(id).catch(error=>console.warn('Could not mark conversation notifications read:',error));
  const currentChatPrefs=chatPreference(id);const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(currentChatPrefs.nickname?.trim()||others[0]?.display_name||others[0]?.username||'Member');
