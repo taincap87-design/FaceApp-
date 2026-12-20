@@ -1091,49 +1091,16 @@ async function openChat(id,openOptions=false){
  document.querySelector('.shell')?.classList.add('dm-chat-active');document.querySelectorAll('.shell .top,.shell .mobile-nav').forEach(node=>{node.style.setProperty('display','none','important');node.style.setProperty('visibility','hidden','important');node.style.setProperty('pointer-events','none','important')});
  document.querySelector('.layout')?.classList.add('dm-fullscreen-layout');
  activeChat=id;const view=$('#view');if(!view)return;view.innerHTML='<section class="dm-screen"><div class="dm-loading">Loading conversation…</div></section>';
- const loadingWatchdog=setTimeout(()=>{if(activeChat!==id||!view.querySelector('.dm-loading'))return;view.innerHTML='<section class="dm-screen"><div class="dm-load-failure"><p>Conversation is taking longer than expected.</p><p class="muted">Check your connection, then try again.</p><div class="dm-load-actions"><button type="button" id="dmRetryLoad">Try again</button><button type="button" id="dmExitLoad">Back to messages</button></div></div></section>';$('#dmRetryLoad')?.addEventListener('click',()=>openChat(id,openOptions));$('#dmExitLoad')?.addEventListener('click',()=>{activeChat=null;messages($('#view'))})},20000);
- // Load the two essential resources independently. A stalled membership lookup
- // must not prevent messages from appearing, and each request gets its own limit.
- const withChatTimeout=(request,label,ms)=>Promise.race([
-  request,
-  new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' request timed out.')),ms))
+ const [{data,error},{data:participantRows, error:peopleError}]=await Promise.all([
+  db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),
+  db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id)
  ]);
- const [messageResult,memberResult]=await Promise.allSettled([
-  withChatTimeout(db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),'Messages',12000),
-  withChatTimeout(db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id),'Conversation members',8000)
- ]);
- if(activeChat!==id)return;
- const messageFailure=messageResult.status==='rejected'?messageResult.reason:messageResult.value?.error;
- if(messageFailure){
-  clearTimeout(loadingWatchdog);
-  const message=messageFailure?.message||'Could not load this conversation.';
-  view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(message)+'</div><button type="button" id="dmRetryLoad" class="primary">Try again</button></section>';
-  $('#dmErrorBack').onclick=()=>messages($('#view'));$('#dmRetryLoad').onclick=()=>openChat(id,openOptions);return;
- }
- const {data,error}=messageResult.value;
- let participantRows=[];
- if(memberResult.status==='fulfilled'&&!memberResult.value?.error){
-  participantRows=memberResult.value.data||[];
- }else{
-  console.warn('Conversation members unavailable; opening messages without participant details:',memberResult.status==='rejected'?memberResult.reason:memberResult.value?.error);
- }
- // Profile data is helpful for names and avatars, but it must never hold the
- // actual conversation hostage. Give it a short head start, then open the DM
- // with safe placeholders while the profile request finishes in the background.
- const participantLoad=loadChatParticipants(participantRows||[]);
+ if(error||peopleError){view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(error?.message||peopleError?.message)+'</div></section>';$('#dmErrorBack').onclick=()=>messages($('#view'));return}
  let participants;
- try{
-  participants=await Promise.race([
-   participantLoad,
-   new Promise(resolve=>setTimeout(()=>resolve(null),1800))
-  ]);
- }catch(profileError){
-  console.warn('Chat profiles unavailable; opening messages without profile details:',profileError);
- }
- if(!participants)participants=(participantRows||[]).map(row=>({...row,profiles:null}));
- const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=(participantRows||[]).length>2;
- // Do not block the first paint on read-receipt/notification bookkeeping.
- markConversationNotificationsRead(id).catch(error=>console.warn('Could not mark conversation notifications read:',error));
+ try{participants=await loadChatParticipants(participantRows||[])}
+ catch(profileError){view.innerHTML='<section class="dm-screen"><button class="dm-back" id="dmErrorBack" type="button">‹ Back</button><div class="notice">'+esc(profileError.message||'Could not load chat profiles.')+'</div></section>';$('#dmErrorBack').onclick=()=>messages($('#view'));return}
+ const people=(participants||[]).map(x=>x.profiles).filter(Boolean),others=people.filter(p=>p.id!==user.id),isGroup=people.length>2;
+ await markConversationNotificationsRead(id);
  const currentChatPrefs=chatPreference(id);const title=isGroup?others.map(p=>p.display_name||p.username||'Member').join(', '):(currentChatPrefs.nickname?.trim()||others[0]?.display_name||others[0]?.username||'Member');
  const identity=people.map(p=>'<div class="chat-person">'+avatar(p)+'<span><b>'+esc(p.display_name||p.username||'FaceApp member')+'</b><small>@'+esc(p.username||'member')+'</small></span></div>').join('');
  const primary=others[0]||people[0]||null;
@@ -1142,13 +1109,13 @@ async function openChat(id,openOptions=false){
  window.__faceappChatMessages=chatRows;
  const chatMessageIds=chatRows.map(m=>m.id);
  let initialMessageReactions=[];
+ if(chatMessageIds.length){const {data:reactionRows,error:reactionError}=await db.from('message_reactions').select('message_id,user_id,emoji,created_at').in('message_id',chatMessageIds);if(reactionError)console.warn('Could not load message reactions:',reactionError.message);else initialMessageReactions=reactionRows||[]}
  window.__faceappMessageReactions=initialMessageReactions;
- if(chatMessageIds.length){db.from('message_reactions').select('message_id,user_id,emoji,created_at').in('message_id',chatMessageIds).then(({data:reactionRows,error:reactionError})=>{if(activeChat!==id)return;if(reactionError)console.warn('Could not load message reactions:',reactionError.message);else{window.__faceappMessageReactions=reactionRows||[];chatMessageIds.forEach(renderMessageReactions)}}).catch(error=>console.warn('Could not load message reactions:',error))}
  window.__faceappChatPeople=people;
+ await markIncomingMessagesSeen(chatRows);
  const sentIds=chatRows.filter(m=>m.sender_id===user.id).map(m=>m.id);
  let seenMessageIds=new Set();
- markIncomingMessagesSeen(chatRows).catch(error=>console.warn('Could not update incoming message receipts:',error));
- if(sentIds.length){db.from('message_receipts').select('message_id').in('message_id',sentIds).then(({data:seenRows,error:seenError})=>{if(activeChat!==id||seenError)return;seenMessageIds=new Set((seenRows||[]).map(x=>x.message_id));sentIds.forEach(messageId=>{const status=document.querySelector('[data-message="'+messageId+'"] .message-seen-status');if(status)status.textContent=seenMessageIds.has(messageId)?'Seen':'Sent'})}).catch(error=>console.warn('Could not load message receipts:',error))}
+ if(sentIds.length){const {data:seenRows}=await db.from('message_receipts').select('message_id').in('message_id',sentIds);seenMessageIds=new Set((seenRows||[]).map(x=>x.message_id))}
  view.innerHTML='<section class="dm-screen"><header class="dm-topbar"><button class="dm-back" id="dmBack" type="button" aria-label="Back to messages">‹</button><div class="dm-top-identity">'+headerIdentity+(isGroup?'<h3>'+esc(title||'Group chat')+'</h3>':'')+'</div><div class="dm-call-actions">'+(isGroup?'':'<button type="button" class="dm-call-button dm-voice-call-button" id="dmVoiceCall" aria-label="Voice call" title="Voice call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.1 3.5h3l1.5 4.2-2 1.8a15 15 0 0 0 4.9 4.9l1.8-2 4.2 1.5v3c0 1.1-.9 2-2 2A15.5 15.5 0 0 1 5.1 5.5c0-1.1.9-2 2-2Z"/></svg></button><button type="button" class="dm-call-button dm-video-call-button" id="dmVideoCall" aria-label="Video call" title="Video call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="m15.5 10 5-3v10l-5-3"/></svg></button>')+'</div><div class="dm-menu-wrap"><button class="dm-menu-trigger" id="dmMenuTrigger" type="button" aria-label="Conversation options" aria-expanded="false">⋮</button><div class="dm-menu hidden" id="dmMenu"><button type="button" data-dm-action="pin">'+(currentChatPrefs.pinned?'Unpin chat':'Pin chat')+'</button>'+(isGroup?'':'<button type="button" data-dm-action="nickname">Set chat nickname</button>')+'<button type="button" data-dm-action="delete">Delete conversation</button>'+(isGroup?'':'<button type="button" data-dm-action="block">Block user</button><button type="button" data-dm-action="report">Report spam</button>')+'</div></div></header><div class="dm-chat-messages" id="chatMessages">'+chatRows.map(m=>messageHtml(m,seenMessageIds.has(m.id),people.find(p=>p.id===m.sender_id)||null)).join('')+'</div><div class="dm-reply-preview hidden" id="replyingTo"><div><b id="replyingToName">Replying to message</b><span id="replyingToText"></span></div><button type="button" id="cancelReply" aria-label="Cancel reply">×</button></div><div class="chat-typing hidden" id="chatTyping" aria-live="polite"><span></span><span></span><span></span><small>typing</small></div><form class="dm-chat-send" id="chatSend"><button class="chat-emoji" type="button" id="chatEmoji" aria-label="Open device emoji keyboard" aria-expanded="false" title="Emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.2s1.4 2 4 2 4-2 4-2M8.5 9.5h.01M15.5 9.5h.01"/></svg></button><button class="chat-attach" type="button" id="chatAttach" aria-label="Attach media">＋</button><input type="file" id="chatMediaPicker" accept="image/*,video/*" multiple hidden><input class="field" type="text" name="body" inputmode="text" enterkeyhint="send" autocomplete="off" placeholder="Message…" required><span class="chat-recording-status" id="chatRecordingStatus" hidden aria-live="polite"></span><button class="chat-mic" type="button" id="chatMic" aria-label="Record voice message" title="Record voice message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2M8.5 21.2h7"/></svg></button><button class="chat-submit" aria-label="Send message" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3L3 11.5Zm8.3 2.2L21 3"/></svg></button></form></section>';
  $('#dmBack').onclick=()=>{if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}activeChat=null;messages($('#view'))};
  const profileBtn=$('#dmPersonProfile');if(profileBtn&&primary)profileBtn.onclick=()=>openMemberProfile(primary.id,false);
