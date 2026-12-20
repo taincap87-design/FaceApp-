@@ -1074,6 +1074,7 @@ async function openChat(id,openOptions=false){
  document.querySelector('.shell')?.classList.add('dm-chat-active');document.querySelectorAll('.shell .top,.shell .mobile-nav').forEach(node=>{node.style.setProperty('display','none','important');node.style.setProperty('visibility','hidden','important');node.style.setProperty('pointer-events','none','important')});
  document.querySelector('.layout')?.classList.add('dm-fullscreen-layout');
  activeChat=id;const view=$('#view');if(!view)return;view.innerHTML='<section class="dm-screen"><div class="dm-loading">Loading conversation…</div></section>';
+ const loadingWatchdog=setTimeout(()=>{if(activeChat!==id||!view.querySelector('.dm-loading'))return;view.innerHTML='<section class="dm-screen"><div class="dm-load-failure"><p>Conversation is taking longer than expected.</p><p class="muted">Check your connection, then try again.</p><div class="dm-load-actions"><button type="button" id="dmRetryLoad">Try again</button><button type="button" id="dmExitLoad">Back to messages</button></div></div></section>';$('#dmRetryLoad')?.addEventListener('click',()=>openChat(id,openOptions));$('#dmExitLoad')?.addEventListener('click',()=>{activeChat=null;messages($('#view'))})},20000);
  const [{data,error},{data:participantRows, error:peopleError}]=await Promise.all([
   db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),
   db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id)
