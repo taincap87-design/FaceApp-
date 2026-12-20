@@ -1426,7 +1426,16 @@ async function applyAuthSession(session,eventName='INITIAL_SESSION'){
    // Restore the last visited section on reload and auth refresh.
    // Fall back to Home only when this account has no saved section.
    restoreSection();
-   initAppHistory();await loadProfile();
+   initAppHistory();
+   // Do not leave the initial FACEAPP boot screen indefinitely when the profile
+   // request stalls (for example, on a weak mobile connection).
+   let profileLoadTimer;
+   try{
+    await Promise.race([
+     loadProfile(),
+     new Promise((_,reject)=>{profileLoadTimer=setTimeout(()=>reject(new Error('Your profile is taking too long to load. Check your connection and try again.')),15000)})
+    ]);
+   }finally{clearTimeout(profileLoadTimer)}
   }else{section='Home';appHistoryReady=false;profile=null;profileSetupRequired=false}
   render();
  }catch(error){
