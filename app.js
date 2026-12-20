@@ -1353,11 +1353,6 @@ function renderAnimatedEmojiText(value){
   return '<img class="chat-inline-animated-emoji" src="'+src+'" alt="'+escapeHtml(part)+'" title="'+escapeHtml(part)+'" loading="lazy" decoding="async" onerror="this.replaceWith(document.createTextNode(this.alt))">';
  }).join('');
 }
-function messageHtml(m,seen=false,senderProfile=null){')).join('|')+')','gu'):null;
-  return faceAppEmojiAnimationByEmoji;
- });
- return faceAppEmojiAnimationCatalogPromise;
-}
 function renderAnimatedEmojiText(value){
  const text=String(value??'');
  if(!faceAppEmojiAnimationRegex)return esc(text);
