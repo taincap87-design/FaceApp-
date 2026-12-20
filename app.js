@@ -1313,7 +1313,11 @@ $('#chatSend').onsubmit=async e=>{
    const fromBase64=value=>Uint8Array.from(atob(value),character=>character.charCodeAt(0));
    const key=await crypto.subtle.importKey('raw',fromBase64(button.dataset.voiceKey),{name:'AES-GCM'},false,['decrypt']);
    const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromBase64(button.dataset.voiceIv)},key,encrypted);
-   activeVoiceUrl=URL.createObjectURL(new Blob([clear],{type:button.dataset.voiceType||'audio/webm'}));
+   const storedVoiceType=String(button.dataset.voiceType||'').split(';')[0].trim().toLowerCase();
+   const voiceUrlPath=String(button.dataset.voiceUrl||'').split('?')[0].toLowerCase();
+   const inferredVoiceType=voiceUrlPath.endsWith('.m4a')||voiceUrlPath.endsWith('.mp4')?'audio/mp4':voiceUrlPath.endsWith('.ogg')||voiceUrlPath.endsWith('.oga')?'audio/ogg':voiceUrlPath.endsWith('.wav')?'audio/wav':'audio/webm';
+   const playableVoiceType=storedVoiceType.startsWith('audio/')&&!['audio/octet-stream','audio/x-octet-stream'].includes(storedVoiceType)?storedVoiceType:inferredVoiceType;
+   activeVoiceUrl=URL.createObjectURL(new Blob([clear],{type:playableVoiceType}));
    activeVoiceAudio=new Audio(activeVoiceUrl);activeVoiceAudio.preload='auto';activeVoiceButton=button;
    activeVoiceAudio.onended=()=>{resetVoiceButton(button);if(activeVoiceUrl)URL.revokeObjectURL(activeVoiceUrl);activeVoiceAudio=null;activeVoiceButton=null;activeVoiceUrl=null};
    activeVoiceAudio.onerror=()=>{resetVoiceButton(button);showInlineActionMessage('Could not play this voice message.');activeVoiceAudio=null;activeVoiceButton=null;if(activeVoiceUrl)URL.revokeObjectURL(activeVoiceUrl);activeVoiceUrl=null};
