@@ -1,0 +1,44 @@
+name: FaceApp web validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "app.js"
+      - "calls.js"
+      - "story-music.js"
+      - "verification.js"
+      - "service-worker.js"
+      - ".github/workflows/web-validation.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "app.js"
+      - "calls.js"
+      - "story-music.js"
+      - "verification.js"
+      - "service-worker.js"
+      - ".github/workflows/web-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out FaceApp
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate web JavaScript syntax
+        run: |
+          node --check app.js
+          node --check calls.js
+          node --check story-music.js
+          node --check verification.js
+          node --check service-worker.js
