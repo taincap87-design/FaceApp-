@@ -1101,7 +1101,7 @@ async function openChat(id,openOptions=false){
  let data,participantRows=[];
  const withChatTimeout=(request,label,ms)=>Promise.race([request,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' request timed out.')),ms))]);
  const [messageResult,memberResult]=await Promise.allSettled([
-  withChatTimeout(db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150),'Messages',15000),
+  withChatTimeout(db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:false}).limit(150),'Messages',15000),
   withChatTimeout(db.from('conversation_members').select('conversation_id,user_id').eq('conversation_id',id),'Conversation members',1800)
  ]);
  if(loadSequence!==chatLoadSequence||activeChat!==id)return;
@@ -1113,7 +1113,7 @@ async function openChat(id,openOptions=false){
   $('#dmRetry').onclick=()=>openChat(id,openOptions);
   return;
  }
- data=messageResult.value.data||[];
+ data=(messageResult.value.data||[]).reverse();
  if(memberResult.status==='fulfilled'&&!memberResult.value?.error)participantRows=memberResult.value.data||[];
  else console.warn('Conversation members unavailable; opening messages without participant details:',memberResult.status==='rejected'?memberResult.reason:memberResult.value?.error);
  let participants=[];
@@ -1329,10 +1329,11 @@ $('#chatSend').onsubmit=async e=>{
  chatMessagePollTimer=setInterval(async()=>{
   if(activeChat!==id||!$('#chatMessages'))return;
   try{
-   const {data:latest,error}=await db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(150);
+   const {data:latest,error}=await db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:false}).limit(150);
    if(error)throw error;
    const list=$('#chatMessages');if(!list||activeChat!==id)return;
-   const missing=(latest||[]).filter(message=>!chatMessageIds.includes(message.id));
+   const orderedLatest=(latest||[]).reverse();
+   const missing=orderedLatest.filter(message=>!chatMessageIds.includes(message.id));
    if(!missing.length)return;
    const wasNearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<120;
    for(const message of missing){
@@ -1340,7 +1341,7 @@ $('#chatSend').onsubmit=async e=>{
     list.insertAdjacentHTML('beforeend',safeChatMessageHtml(message,false,(window.__faceappChatPeople||[]).find(person=>person.id===message.sender_id)||null));
     if(message.sender_id!==user.id)markMessageSeen(message).catch(error=>console.warn('Could not mark refreshed message seen:',error));
    }
-   window.__faceappChatMessages=latest||[];
+   window.__faceappChatMessages=orderedLatest;
    loadEncryptedChatMedia(list);bindChatMessageActions(list);
    if(wasNearBottom)list.scrollTop=list.scrollHeight;
    if(missing.some(message=>message.sender_id!==user.id))markConversationNotificationsRead(id).catch(error=>console.warn('Could not mark refreshed chat notifications read:',error));
