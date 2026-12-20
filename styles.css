@@ -3663,3 +3663,18 @@ html:not([data-theme="dark"]) .conversation-preview-label{color:#1769c2!importan
  .conversation-identity b{font-size:15px!important}
  .conversation-identity .conversation-preview{font-size:12px!important}
 }
+
+
+/* Restore the sender prefix in Messages previews (a later legacy rule hid it). */
+.dm-inbox .conversation-identity .conversation-preview{
+ display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+ align-items:baseline!important;gap:4px!important;
+}
+.dm-inbox .conversation-identity .conversation-preview-label{
+ display:inline!important;flex:0 0 auto!important;
+ color:var(--fa-blue)!important;font-size:12px!important;
+ font-weight:850!important;letter-spacing:0!important;line-height:1.35!important;
+}
+.dm-inbox .conversation-identity .conversation-preview-text{
+ display:inline!important;flex:1 1 auto!important;min-width:0!important;
+}
