@@ -733,3 +733,9 @@ html[data-theme="dark"] .dm-screen>.chat-typing{background:rgba(17,27,42,.78);bo
  .dm-emoji-tabs button{height:29px;flex-basis:32px;width:32px}
  .dm-emoji-choice{min-height:30px;font-size:22px}
 }
+/* Incoming-message toast follows the active appearance theme. */
+html[data-theme="dark"] .faceapp-message-toast{background:rgba(17,24,33,.96);color:#fff;border-color:var(--fa-line)}
+html[data-theme="dark"] .toast-message-copy,html[data-theme="dark"] .toast-message-copy strong{color:#fff}
+html[data-theme="dark"] .toast-message-copy small{color:#c4cfdd}
+html:not([data-theme="dark"]) .faceapp-message-toast{color:#111827}
+html:not([data-theme="dark"]) .toast-message-copy,html:not([data-theme="dark"]) .toast-message-copy strong{color:#111827}
