@@ -1481,7 +1481,7 @@ function showStartupFailure(error){
  const root=document.getElementById('app');if(!root)return;
  const message=String(error?.message||error||'FACEAPP could not finish loading.');
  root.innerHTML='<main role="alert" style="max-width:460px;margin:12vh auto;padding:28px 22px;text-align:center;font:500 15px system-ui;color:var(--ink,#111);background:var(--panel,#fff);border:1px solid var(--line,#ddd);border-radius:22px"><div style="font-size:13px;font-weight:900;letter-spacing:3px">FACEAPP</div><h2 style="margin:18px 0 8px;font-size:24px">We couldn’t load your account</h2><p style="color:var(--muted,#666);line-height:1.6">Your account is safe. This may be a temporary connection problem. Try loading again.</p><p style="font-size:12px;overflow-wrap:anywhere;color:var(--muted,#666)">'+esc(message)+'</p><button id="faceappStartupRetry" type="button" style="width:100%;padding:14px;border:0;border-radius:14px;background:#050505;color:#fff;font-weight:800">Try again</button><button id="faceappStartupSignout" type="button" style="margin-top:10px;padding:10px;border:0;background:transparent;color:inherit;font-weight:700">Sign out</button></main>';
- document.getElementById('faceappStartupRetry')?.addEventListener('click',()=>{const b=document.getElementById('faceappStartupRetry');if(b){b.disabled=true;b.textContent='Trying…'}applyAuthSession(startupSession,'RETRY').catch(showStartupFailure)});
+ document.getElementById('faceappStartupRetry')?.addEventListener('click',async()=>{const b=document.getElementById('faceappStartupRetry');if(b){b.disabled=true;b.textContent='Trying…'}try{const result=await Promise.race([db.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Session recovery timed out. Check your connection and try again.')),15000))]);if(result.error)throw result.error;await applyAuthSession(result.data?.session||startupSession||null,'RETRY')}catch(retryError){showStartupFailure(retryError)}});
  document.getElementById('faceappStartupSignout')?.addEventListener('click',async()=>{await db.auth.signOut();user=null;profile=null;authStateInitialized=false;authScreen()});
 }
 async function applyAuthSession(session,eventName='INITIAL_SESSION'){
@@ -1525,6 +1525,13 @@ db.auth.onAuthStateChange((event,session)=>{
  startupSession=session||null;
  setTimeout(()=>{applyAuthSession(session,event).catch(showStartupFailure)},0);
 });
-db.auth.getSession().then(async({data,error})=>{
- if(!authStateInitialized){if(error)console.error('Could not restore FaceApp session:',error);await applyAuthSession(data?.session||null,'INITIAL_SESSION')}
-}).catch(error=>{console.error('Could not restore FACEAPP session:',error);showStartupFailure(error)});
+Promise.race([
+ db.auth.getSession(),
+ new Promise((_,reject)=>setTimeout(()=>reject(new Error('FaceApp session restoration timed out. Your saved login has not been removed.')),15000))
+]).then(async({data,error})=>{
+ if(error)throw error;
+ if(!authStateInitialized)await applyAuthSession(data?.session||null,'INITIAL_SESSION');
+}).catch(error=>{
+ console.error('Could not restore FACEAPP session:',error);
+ if(!authStateInitialized)showStartupFailure(error);
+});
