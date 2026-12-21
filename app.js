@@ -1314,9 +1314,15 @@ $('#chatSend').onsubmit=async e=>{
    const key=await crypto.subtle.importKey('raw',fromBase64(button.dataset.voiceKey),{name:'AES-GCM'},false,['decrypt']);
    const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromBase64(button.dataset.voiceIv)},key,encrypted);
    const storedVoiceType=String(button.dataset.voiceType||'').split(';')[0].trim().toLowerCase();
+   const responseVoiceType=String(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
    const voiceUrlPath=String(button.dataset.voiceUrl||'').split('?')[0].toLowerCase();
-   const inferredVoiceType=voiceUrlPath.endsWith('.m4a')||voiceUrlPath.endsWith('.mp4')?'audio/mp4':voiceUrlPath.endsWith('.ogg')||voiceUrlPath.endsWith('.oga')?'audio/ogg':voiceUrlPath.endsWith('.wav')?'audio/wav':'audio/webm';
-   const playableVoiceType=storedVoiceType.startsWith('audio/')&&!['audio/octet-stream','audio/x-octet-stream'].includes(storedVoiceType)?storedVoiceType:inferredVoiceType;
+   const bytes=new Uint8Array(clear,0,Math.min(clear.byteLength,16));
+   const starts=(...values)=>values.every((value,index)=>bytes[index]===value);
+   const detectedVoiceType=starts(0x1a,0x45,0xdf,0xa3)?'audio/webm':starts(0x4f,0x67,0x67,0x53)?'audio/ogg':starts(0x52,0x49,0x46,0x46)&&bytes[8]===0x57&&bytes[9]===0x41&&bytes[10]===0x56&&bytes[11]===0x45?'audio/wav':bytes[4]===0x66&&bytes[5]===0x74&&bytes[6]===0x79&&bytes[7]===0x70?'audio/mp4':'';
+   const genericTypes=['','application/octet-stream','binary/octet-stream','audio/octet-stream','audio/x-octet-stream'];
+   const usableType=value=>value.startsWith('audio/')&&!genericTypes.includes(value);
+   const extensionVoiceType=voiceUrlPath.endsWith('.m4a')||voiceUrlPath.endsWith('.mp4')?'audio/mp4':voiceUrlPath.endsWith('.ogg')||voiceUrlPath.endsWith('.oga')?'audio/ogg':voiceUrlPath.endsWith('.wav')?'audio/wav':'audio/webm';
+   const playableVoiceType=detectedVoiceType||(usableType(storedVoiceType)?storedVoiceType:usableType(responseVoiceType)?responseVoiceType:extensionVoiceType);
    activeVoiceUrl=URL.createObjectURL(new Blob([clear],{type:playableVoiceType}));
    activeVoiceAudio=new Audio(activeVoiceUrl);activeVoiceAudio.preload='auto';activeVoiceButton=button;
    activeVoiceAudio.onended=()=>{resetVoiceButton(button);if(activeVoiceUrl)URL.revokeObjectURL(activeVoiceUrl);activeVoiceAudio=null;activeVoiceButton=null;activeVoiceUrl=null};
