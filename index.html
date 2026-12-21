@@ -1,7 +1,63 @@
 <!doctype html>
 <html lang="en"><head>
-  <meta name="google-site-verification" content="RWXwUaTe7o-uhQhtrNpbWvDmnxwIt_i1uFgPDv5Juuk" /><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#FFFFFF"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FaceApp"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./mobile/assets/faceapp-icon.png"><meta name="description" content="FaceApp is a social networking platform for connecting with friends and meeting new people."><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="https://faceapp.social/"><meta property="og:type" content="website"><meta property="og:site_name" content="FaceApp"><meta property="og:title" content="FaceApp"><meta property="og:description" content="Connect with friends and meet new people on FaceApp."><meta property="og:url" content="https://faceapp.social/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="FaceApp"><meta name="twitter:description" content="Connect with friends, share moments and meet new people on FACEAPP."><title>FaceApp</title><link rel="stylesheet" href="./styles.css?v=faceapp-emoji-render-sync-20261220-v9"><link rel="stylesheet" href="./verification.css?v=faceapp-admin-reels-20261209-v3"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>if(!window.supabase||!window.supabase.createClient){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>')}</script><style>#pwa-install{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:9999;border:1px solid #fff;border-radius:999px;padding:12px 18px;background:#fff;color:#050505;font:700 14px system-ui;box-shadow:0 8px 28px #0006;cursor:pointer}#pwa-install[hidden]{display:none}</style></head>
-<body><button id="pwa-install" type="button" hidden>Install FaceApp</button><div id="app"><div class="boot">FACEAPP</div></div><script>window.addEventListener("error",function(event){if(event.target&&event.target.tagName==="SCRIPT"){const root=document.getElementById("app");if(root&&root.querySelector(".boot"))root.innerHTML='<div style="max-width:420px;margin:15vh auto;padding:28px 22px;text-align:center;font:600 15px system-ui;color:#263247"><h2 style="font-size:24px">FACEAPP could not finish loading</h2><p>Please check your internet connection and try again.</p><button onclick="location.reload()" style="border:0;border-radius:24px;padding:13px 24px;background:#1877f2;color:#fff;font-weight:800">Try again</button></div>'}});</script><script src="./app.js?v=faceapp-call-lazy-setup-20261220-v11"></script><script src="./calls.js?v=faceapp-call-lazy-setup-20261220-v4"></script><script src="./story-music.js?v=faceapp-story-touch-editor-20261213-v3"></script><script src="./verification.js?v=faceapp-admin-reels-20261209-v2"></script><script>
+  <meta name="google-site-verification" content="RWXwUaTe7o-uhQhtrNpbWvDmnxwIt_i1uFgPDv5Juuk" /><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#FFFFFF"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FaceApp"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./mobile/assets/faceapp-icon.png"><meta name="description" content="FaceApp is a social networking platform for connecting with friends and meeting new people."><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="https://faceapp.social/"><meta property="og:type" content="website"><meta property="og:site_name" content="FaceApp"><meta property="og:title" content="FaceApp"><meta property="og:description" content="Connect with friends and meet new people on FaceApp."><meta property="og:url" content="https://faceapp.social/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="FaceApp"><meta name="twitter:description" content="Connect with friends, share moments and meet new people on FACEAPP."><title>FaceApp</title><link rel="stylesheet" href="./styles.css?v=faceapp-emoji-render-sync-20261220-v9"><link rel="stylesheet" href="./verification.css?v=faceapp-admin-reels-20261209-v3"><style>#pwa-install{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:9999;border:1px solid #fff;border-radius:999px;padding:12px 18px;background:#fff;color:#050505;font:700 14px system-ui;box-shadow:0 8px 28px #0006;cursor:pointer}#pwa-install[hidden]{display:none}</style></head>
+<body><button id="pwa-install" type="button" hidden>Install FaceApp</button><div id="app"><div class="boot">FACEAPP</div></div><script>window.addEventListener("error",function(event){if(event.target&&event.target.tagName==="SCRIPT"){const root=document.getElementById("app");if(root&&root.querySelector(".boot"))root.innerHTML='<div style="max-width:420px;margin:15vh auto;padding:28px 22px;text-align:center;font:600 15px system-ui;color:#263247"><h2 style="font-size:24px">FACEAPP could not finish loading</h2><p>Please check your internet connection and try again.</p><button onclick="location.reload()" style="border:0;border-radius:24px;padding:13px 24px;background:#1877f2;color:#fff;font-weight:800">Try again</button></div>'}});</script><script>
+(() => {
+  const root = document.getElementById("app");
+  const loaded = new Set();
+  let starting = false;
+  const showError = (message) => {
+    if (!root) return;
+    root.innerHTML = '<main role="alert" style="max-width:440px;margin:12vh auto;padding:26px 22px;text-align:center;font:500 15px system-ui;color:#182230"><h2 style="font-size:23px">FACEAPP could not finish loading</h2><p style="color:#667085;line-height:1.6">Your account and messages have not been deleted. Check your connection and try again.</p><p style="font-size:12px;overflow-wrap:anywhere;color:#667085"></p><button id="faceappBootRetry" type="button" style="border:0;border-radius:14px;padding:13px 22px;background:#111;color:#fff;font-weight:800">Try again</button></main>';
+    root.querySelector("p:nth-of-type(2)").textContent = message || "A startup service did not respond.";
+    root.querySelector("#faceappBootRetry").addEventListener("click", start);
+  };
+  const load = (src, timeout = 12000) => new Promise((resolve, reject) => {
+    if (loaded.has(src)) return resolve();
+    const script = document.createElement("script");
+    let settled = false;
+    const finish = (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (error) { script.remove(); reject(error); }
+      else { loaded.add(src); resolve(); }
+    };
+    script.src = src;
+    script.async = true;
+    script.onload = () => finish();
+    script.onerror = () => finish(new Error("Could not load " + new URL(src, location.href).hostname));
+    const timer = setTimeout(() => finish(new Error("Loading timed out: " + new URL(src, location.href).hostname)), timeout);
+    document.head.appendChild(script);
+  });
+  async function start() {
+    if (starting) return;
+    starting = true;
+    if (root) root.innerHTML = '<div class="boot">FACEAPP</div><p role="status" style="margin:8px 40px;color:#667085;font:13px system-ui">Connecting securely…</p>';
+    try {
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        try { await load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"); }
+        catch (firstError) { await load("https://unpkg.com/@supabase/supabase-js@2"); }
+      }
+      if (!window.supabase || typeof window.supabase.createClient !== "function") throw new Error("The secure connection library did not initialize.");
+      await load("./calls.js?v=faceapp-call-lazy-setup-20261220-v4");
+      await load("./story-music.js?v=faceapp-story-touch-editor-20261213-v3");
+      await load("./app.js?v=faceapp-startup-recovery-20261221-v12");
+      await load("./verification.js?v=faceapp-admin-reels-20261209-v2");
+    } catch (error) {
+      console.error("FACEAPP boot failed:", error);
+      showError(error?.message || "Please check your internet connection.");
+    } finally { starting = false; }
+  }
+  window.addEventListener("error", event => {
+    if (event.error && root?.querySelector(".boot")) {
+      console.error("FACEAPP script execution failed:", event.error);
+      showError(event.error.message || "A FaceApp script could not start.");
+    }
+  });
+  start();
+})();
+</script><script>
 (() => {
   const installButton = document.getElementById("pwa-install");
   let installPrompt = null;
