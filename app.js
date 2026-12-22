@@ -656,13 +656,13 @@ function openStoryViewer(items,index){
   const handleStoryTap=(event)=>{
    event.preventDefault();event.stopPropagation();
    const now=Date.now(),x=event.clientX||0,y=event.clientY||0;
-   if(storyTapPending&&now-storyTapPending.started<360&&Math.abs(x-storyTapPending.x)<60&&Math.abs(y-storyTapPending.y)<60){
+   if(storyTapPending&&now-storyTapPending.started<300&&Math.abs(x-storyTapPending.x)<60&&Math.abs(y-storyTapPending.y)<60){
     clearTimeout(storyTapTimer);storyTapTimer=null;storyTapPending=null;persistStoryLike(true);showDoubleTapHeart();return;
    }
    if(storyTapTimer)clearTimeout(storyTapTimer);
    const stage=layer.querySelector('.story-viewer-stage'),bounds=stage.getBoundingClientRect(),direction=x<bounds.left+bounds.width/2?'prev':'next';
    storyTapPending={started:now,x,y};
-   storyTapTimer=setTimeout(()=>{storyTapTimer=null;storyTapPending=null;if(direction==='next')advance();else goPrevious()},270);
+   storyTapTimer=setTimeout(()=>{storyTapTimer=null;storyTapPending=null;if(direction==='next')advance();else goPrevious()},320);
   };
   layer.querySelector('.story-viewer-stage').onclick=handleStoryTap;
   if(!isOwner){
