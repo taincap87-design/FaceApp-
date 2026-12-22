@@ -3695,3 +3695,14 @@ html:not([data-theme="dark"]) .conversation-preview-label{color:#1769c2!importan
 .dm-inbox .conversation-identity .conversation-preview-text{
  display:inline!important;flex:1 1 auto!important;min-width:0!important;
 }
+
+
+/* Reels liked state: fill the heart path itself (the base SVG path is outline-only). */
+.reel-view .reel-side-actions>button.faceapp-action-like[aria-pressed="true"]>svg>path,
+.reel-view .reel-side-actions>button.faceapp-action-like.is-liked>svg>path{
+  fill:#ff3158!important;
+  stroke:#ff3158!important;
+}
+.reel-view .reel-side-actions>button.faceapp-action-like>svg>path{
+  transition:fill .16s ease,stroke .16s ease;
+}
