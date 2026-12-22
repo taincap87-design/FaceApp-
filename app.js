@@ -1384,6 +1384,7 @@ function bindChatMessageActions(container){
  if(!container)return;
  container.querySelectorAll('[data-open-shared-post]').forEach(button=>{button.onclick=async()=>{const postId=button.dataset.openSharedPost;section='Home';await loadSection();setTimeout(()=>{const target=document.querySelector('[data-post="'+postId+'"]');if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('post-notification-highlight');setTimeout(()=>target.classList.remove('post-notification-highlight'),2200)}else showInlineActionMessage('This post may no longer be available in your feed.')},350)}});
  container.querySelectorAll('[data-open-shared-reel]').forEach(button=>{button.onclick=()=>{const reelId=button.dataset.openSharedReel;if(!reelId)return;openReelsAt(reelId)}});
+ container.querySelectorAll('[data-reply-target]').forEach(quote=>{quote.onclick=()=>{const id=quote.dataset.replyTarget;const target=container.querySelector('.chat-bubble[data-message="'+CSS.escape(id)+'"]');if(!target){showInlineActionMessage('The original message is not currently loaded. Scroll up to load older messages, then tap the reply again.');return}target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.remove('message-reply-target-highlight');void target.offsetWidth;target.classList.add('message-reply-target-highlight');setTimeout(()=>target.classList.remove('message-reply-target-highlight'),1800)}});
  container.querySelectorAll('.chat-bubble:not([data-tap-actions-bound])').forEach(bubble=>{
   bubble.dataset.tapActionsBound='1';
   let swipeStart=null;
@@ -1394,7 +1395,7 @@ function bindChatMessageActions(container){
   bubble.addEventListener('pointerup',event=>{
    if(!swipeStart)return;
    const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;swipeStart=null;
-   if(dx>36&&Math.abs(dy)<44){
+   if(dx>24&&Math.abs(dy)<52){
     const id=bubble.dataset.message;
     const message=(window.__faceappChatMessages||[]).find(m=>m.id===id)||{id,sender_id:bubble.classList.contains('mine')?user.id:null,body:bubble.innerText};
     bubble.dataset.suppressTapUntil=String(Date.now()+420);
@@ -1455,7 +1456,7 @@ function messageHtml(m,seen=false,senderProfile=null){
  const original=String(m.body||'').replace(/\\n/g,'\n');let body=original,replyHeaders=[],storyReply=null,replyDepth=0;
  while(replyDepth++<6){
   const match=body.match(/^FACEAPP_REPLY::([^:]+)::([^:]*?)::([^\n]*)\n([\s\S]*)$/);
-  if(match){let quotedName='Member',quotedText='';try{quotedName=decodeURIComponent(match[2])||'Member';quotedText=decodeURIComponent(match[3])}catch(e){}const target=(window.__faceappChatMessages||[]).find(row=>String(row.id)===String(match[1]));if(target){const resolvedQuote=messageReplyQuoteText(target.body);if(resolvedQuote)quotedText=resolvedQuote;}const responder=isMine?'You':(senderProfile?.display_name||senderProfile?.username||'A friend');let label;if(isMine){label='You replied to '+(target?.sender_id===user.id?'yourself':quotedName)+"’s message"}else if(target?.sender_id===user.id){label=responder+' replied to your message'}else{label=responder+' replied to '+quotedName+"'s message"}replyHeaders.push('<div class="message-reply-label">'+esc(label)+'</div>');if(quotedText)replyHeaders.push('<div class="message-reply-context"><span>'+esc(quotedText)+'</span></div>');body=match[4];continue}
+  if(match){let quotedName='Member',quotedText='';try{quotedName=decodeURIComponent(match[2])||'Member';quotedText=decodeURIComponent(match[3])}catch(e){}const target=(window.__faceappChatMessages||[]).find(row=>String(row.id)===String(match[1]));if(target){const resolvedQuote=messageReplyQuoteText(target.body);if(resolvedQuote)quotedText=resolvedQuote;}const responder=isMine?'You':(senderProfile?.display_name||senderProfile?.username||'A friend');let label;if(isMine){label='You replied to '+(target?.sender_id===user.id?'yourself':quotedName)+"’s message"}else if(target?.sender_id===user.id){label=responder+' replied to your message'}else{label=responder+' replied to '+quotedName+"'s message"}replyHeaders.push('<div class="message-reply-label">'+esc(label)+'</div>');if(quotedText)replyHeaders.push('<button type="button" class="message-reply-context" data-reply-target="'+esc(match[1])+'" aria-label="Jump to replied message"><span>'+esc(quotedText)+'</span></button>');body=match[4];continue}
   const storyReplyMatch=body.match(/^FACEAPP_STORY_REPLY::(image|video)::([^\n]+)\n([\s\S]*)$/);
   if(storyReplyMatch){const header=body.slice(0,body.indexOf('\n'));const fields=header.split('::');storyReply={kind:fields[1],url:fields[2],ownerId:fields.length>=5?fields[3]:'',ownerName:fields.length>=5?fields[4]:(fields[3]||''),reply:storyReplyMatch[3]};}
   break;
