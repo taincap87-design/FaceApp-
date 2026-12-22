@@ -259,6 +259,9 @@ h2,h3,h4{color:var(--fa-ink)}
 .notification-row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--fa-line);color:var(--fa-ink)}
 .notification-row:last-child{border-bottom:0}
 .notification-symbol{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:50%;background:#edf5ff;color:var(--fa-blue)}
+.notification-symbol svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme="dark"] .notification-symbol{color:#72b8ff}
+
 .notification-copy{flex:1;min-width:0}
 .notification-copy small{display:block;margin-top:3px;color:var(--fa-muted)}
 .notification-chevron{color:var(--fa-muted)}
