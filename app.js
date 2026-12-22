@@ -831,7 +831,18 @@ async function openNotificationTarget(n){
  const kind=String(n.kind||'').toLowerCase(),id=n.entity_id||n.post_id||n.story_id||null;
  await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',n.id).eq('user_id',user.id);
  refreshNavBadges();
- if(kind.includes('message')&&id){await openChat(id);return}
+ if(kind.includes('message')&&id){
+  let targetMessageId=null;
+  if(n.actor_id&&n.created_at){
+   const stamp=Date.parse(n.created_at);
+   if(Number.isFinite(stamp)){
+    const from=new Date(stamp-30000).toISOString(),to=new Date(stamp+30000).toISOString();
+    const {data:candidates,error}=await db.from('messages').select('id,created_at').eq('conversation_id',id).eq('sender_id',n.actor_id).gte('created_at',from).lte('created_at',to).order('created_at',{ascending:false}).limit(12);
+    if(!error&&candidates?.length)targetMessageId=candidates.reduce((best,row)=>Math.abs(Date.parse(row.created_at)-stamp)<Math.abs(Date.parse(best.created_at)-stamp)?row:best,candidates[0]).id;
+   }
+  }
+  await openChat(id,false,targetMessageId);return
+ }
  if(kind.includes('friend')||kind.includes('request')){
   if(id){const {data:request}=await db.from('friend_requests').select('sender_id,receiver_id').eq('id',id).maybeSingle();const personId=request?(request.sender_id===user.id?request.receiver_id:request.sender_id):id;if(personId){await openMemberProfile(personId);return}}
   navigateTo('Friends');return;
@@ -1093,7 +1104,7 @@ function bindLongPress(element,action){
   if(handled||element.dataset.longPressed==='1'){event.preventDefault();event.stopImmediatePropagation();handled=false;delete element.dataset.longPressed}
  },true);
 }
-async function openChat(id,openOptions=false){
+async function openChat(id,openOptions=false,targetMessageId=null){
  if(chatMessagePollTimer){clearInterval(chatMessagePollTimer);chatMessagePollTimer=null}
  const loadSequence=++chatLoadSequence;
  document.querySelector('.shell')?.classList.add('dm-chat-active');document.querySelectorAll('.shell .top,.shell .mobile-nav').forEach(node=>{node.style.setProperty('display','none','important');node.style.setProperty('visibility','hidden','important');node.style.setProperty('pointer-events','none','important')});
@@ -1161,6 +1172,9 @@ async function openChat(id,openOptions=false){
  if($('#cancelReply'))$('#cancelReply').onclick=clearReply;
  window.__faceappReplyToMessage=message=>{replyTarget=message;const person=(window.__faceappChatPeople||[]).find(p=>p.id===message.sender_id);if(replyName)replyName.textContent='Replying to '+(message.sender_id===user.id?'yourself':(person?.display_name||person?.username||'member'));if(replyText)replyText.textContent=messagePreviewText(message.body).slice(0,120);replyBar?.classList.remove('hidden');chatInput?.focus()};
  const box=$('#chatMessages');if(box)box.scrollTop=box.scrollHeight;
+ if(box&&targetMessageId){
+  setTimeout(()=>{if(activeChat!==id)return;const target=box.querySelector('.chat-bubble[data-message="'+CSS.escape(targetMessageId)+'"]');if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('message-reply-target-highlight');setTimeout(()=>target.classList.remove('message-reply-target-highlight'),2200)}else showInlineActionMessage('That message is older than the messages currently loaded. Open the chat and scroll up to find it.')},120);
+ }
   const typingNode=$('#chatTyping');let typingTimer=null,lastTypingSent=0,recentlySubmittedBody=null;
   const setComposerValue=(target,value)=>{if(!target)return;const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;if(setter)setter.call(target,value);else target.value=value;try{target.setSelectionRange(value.length,value.length)}catch(error){}target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}))};
   const sendTyping=async active=>{if(!chatChannel)return;try{await chatChannel.send({type:'broadcast',event:'typing',payload:{user_id:user.id,active}})}catch(error){}};
