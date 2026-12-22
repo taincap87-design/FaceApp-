@@ -1409,7 +1409,7 @@ function bindChatMessageActions(container){
   bubble.addEventListener('pointerup',event=>{
    if(!swipeStart)return;
    const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;swipeStart=null;
-   if(dx>24&&Math.abs(dy)<52){
+   if(dx>48&&Math.abs(dy)<42){
     const id=bubble.dataset.message;
     const message=(window.__faceappChatMessages||[]).find(m=>m.id===id)||{id,sender_id:bubble.classList.contains('mine')?user.id:null,body:bubble.innerText};
     bubble.dataset.suppressTapUntil=String(Date.now()+420);
