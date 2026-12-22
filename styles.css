@@ -731,6 +731,10 @@ html[data-theme="dark"] .authcard,html[data-theme="dark"] .face-menu-tile,html[d
 .dm-chat-messages .chat-bubble{max-width:min(82%,560px);padding:12px 15px;border:1px solid rgba(255,255,255,.68)!important;border-radius:20px 20px 20px 7px!important;background:rgba(255,255,255,.64)!important;color:var(--fa-ink)!important;box-shadow:0 8px 28px rgba(35,65,105,.075),inset 0 1px rgba(255,255,255,.75);backdrop-filter:blur(20px) saturate(155%);-webkit-backdrop-filter:blur(20px) saturate(155%)}
 .dm-chat-messages .chat-bubble.mine{border-radius:20px 20px 7px 20px!important;background:rgba(48,126,238,.22)!important;border-color:rgba(89,157,255,.42)!important;color:var(--fa-ink)!important}
 .dm-chat-messages .message-reply-context{background:rgba(60,135,235,.11)!important;border-radius:12px!important;padding:9px 11px!important}
+.dm-chat-messages button.message-reply-context{display:block;width:100%;text-align:left;border:0;cursor:pointer;color:inherit;font:inherit}
+.dm-chat-messages .chat-bubble.message-reply-target-highlight{animation:faceappReplyTargetFlash 1.8s ease;outline:2px solid var(--fa-blue,#2878e8);outline-offset:2px}
+@keyframes faceappReplyTargetFlash{0%,100%{box-shadow:0 0 0 0 rgba(45,145,255,0)}25%,65%{box-shadow:0 0 0 7px rgba(45,145,255,.22)}}
+
 .dm-reply-preview{margin:0 12px 7px;padding:10px 14px;border:1px solid rgba(255,255,255,.72);border-radius:16px;background:rgba(255,255,255,.58);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .dm-chat-send{display:flex;align-items:center;gap:9px;margin:0 10px calc(9px + env(safe-area-inset-bottom));padding:8px 9px;min-height:62px;border:1px solid rgba(255,255,255,.72)!important;border-radius:999px!important;background:rgba(255,255,255,.58)!important;box-shadow:0 8px 30px rgba(30,60,100,.10),inset 0 1px rgba(255,255,255,.85);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%)}
 .dm-chat-send .field{height:42px;min-height:42px;padding:0 8px!important;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;border-radius:0!important;font-size:15px;flex:1;min-width:0}
