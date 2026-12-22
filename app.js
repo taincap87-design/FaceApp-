@@ -623,7 +623,7 @@ async function stories(v){
 function openStoryViewer(items,index){
  let current=index,timer=null,closed=false,showToken=0;
  const layer=document.createElement('div');layer.className='story-viewer';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');document.body.appendChild(layer);
- let storyTapTimer=null;const close=()=>{closed=true;if(timer)clearTimeout(timer);if(storyTapTimer)clearTimeout(storyTapTimer);const media=layer.querySelector('video');if(media)media.pause();const audio=layer.querySelector('audio');if(audio)audio.pause();layer.remove();document.removeEventListener('keydown',keys)};
+ let storyTapTimer=null,storyTapPending=null;const close=()=>{closed=true;if(timer)clearTimeout(timer);if(storyTapTimer)clearTimeout(storyTapTimer);storyTapPending=null;const media=layer.querySelector('video');if(media)media.pause();const audio=layer.querySelector('audio');if(audio)audio.pause();layer.remove();document.removeEventListener('keydown',keys)};
  const advance=()=>{if(timer)clearTimeout(timer);if(current<items.length-1){current++;show()}else close()};
  const show=async()=>{
   if(timer)clearTimeout(timer);const token=++showToken,s=items[current];if(!s||closed)return;
@@ -653,16 +653,18 @@ function openStoryViewer(items,index){
    const stage=layer.querySelector('.story-viewer-stage');if(!stage)return;
    const heart=document.createElement('span');heart.className='story-reaction-float';heart.textContent='♥';heart.style.color='#ff315b';heart.style.left='calc(50% - 28px)';heart.style.bottom='24%';stage.appendChild(heart);setTimeout(()=>heart.remove(),700);
   };
-  const handleStoryTap=(direction,event)=>{
+  const handleStoryTap=(event)=>{
    event.preventDefault();event.stopPropagation();
    const now=Date.now(),x=event.clientX||0,y=event.clientY||0;
-   if(storyTapTimer&&now-storyTapTimer.started<360&&Math.abs(x-storyTapTimer.x)<60&&Math.abs(y-storyTapTimer.y)<60){
-    clearTimeout(storyTapTimer);storyTapTimer=null;persistStoryLike(true);showDoubleTapHeart();return;
+   if(storyTapPending&&now-storyTapPending.started<360&&Math.abs(x-storyTapPending.x)<60&&Math.abs(y-storyTapPending.y)<60){
+    clearTimeout(storyTapTimer);storyTapTimer=null;storyTapPending=null;persistStoryLike(true);showDoubleTapHeart();return;
    }
    if(storyTapTimer)clearTimeout(storyTapTimer);
-   const pending={started:now,x,y};storyTapTimer=setTimeout(()=>{storyTapTimer=null;if(direction==='next')advance();else goPrevious()},270);storyTapTimer.started=pending.started;storyTapTimer.x=x;storyTapTimer.y=y;
+   const stage=layer.querySelector('.story-viewer-stage'),bounds=stage.getBoundingClientRect(),direction=x<bounds.left+bounds.width/2?'prev':'next';
+   storyTapPending={started:now,x,y};
+   storyTapTimer=setTimeout(()=>{storyTapTimer=null;storyTapPending=null;if(direction==='next')advance();else goPrevious()},270);
   };
-  layer.querySelector('.story-tap-prev').onclick=e=>handleStoryTap('prev',e);layer.querySelector('.story-tap-next').onclick=e=>handleStoryTap('next',e);
+  layer.querySelector('.story-viewer-stage').onclick=handleStoryTap;
   if(!isOwner){
    const reply=document.createElement('form');reply.className='story-reply-form';reply.innerHTML='<input class="field" name="reply" maxlength="2000" placeholder="Send message…" autocomplete="off"><div class="story-emoji-rail" aria-label="Quick story reactions">'+['❤️','👍','😂','😮','😢','🙏','🔥','🥰','👏','😍','🎉','💯'].map(emoji=>'<button type="button" class="story-emoji-button" data-story-emoji="'+emoji+'" aria-label="React '+emoji+'">'+emoji+'</button>').join('')+'</div><button type="submit" aria-label="Send story reply">➤</button>';
    layer.appendChild(reply);
