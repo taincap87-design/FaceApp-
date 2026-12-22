@@ -625,7 +625,7 @@ function openStoryViewer(items,index){
   if(!isOwner){const {error:viewError}=await db.from('story_views').upsert({story_id:s.id,viewer_id:user.id},{onConflict:'story_id,viewer_id',ignoreDuplicates:true});if(viewError)console.warn('Story view could not be recorded:',viewError.message)}
   const [likesResult,viewsResult]=await Promise.all([db.from('story_likes').select('user_id').eq('story_id',s.id),isOwner?db.from('story_views').select('viewer_id,viewed_at').eq('story_id',s.id).order('viewed_at',{ascending:false}):Promise.resolve({data:[],error:null})]);
   if(closed||token!==showToken)return;
-  const likes=likesResult.data||[],liked=likes.some(x=>x.user_id===user.id),viewRows=viewsResult.data||[];
+  const likes=likesResult.data||[],liked=likes.some(x=>x.user_id===user.id),viewRows=(viewsResult.data||[]).filter(row=>row.viewer_id!==s.user_id);
   let viewerNames=[];
   if(isOwner&&viewRows.length){const ids=[...new Set(viewRows.map(row=>row.viewer_id))];const {data:people}=await db.from('profiles').select('id,display_name,username,avatar_url').in('id',ids);const byId=new Map((people||[]).map(person=>[person.id,person]));viewerNames=viewRows.map(row=>({row,person:byId.get(row.viewer_id)})).filter(x=>x.person)}
   if(closed||token!==showToken)return;
