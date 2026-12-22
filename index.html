@@ -40,7 +40,7 @@
         catch (firstError) { await load("https://unpkg.com/@supabase/supabase-js@2"); }
       }
       if (!window.supabase || typeof window.supabase.createClient !== "function") throw new Error("The secure connection library did not initialize.");
-      await load("./calls.js?v=faceapp-cloudflare-turn-20261222-v6");
+      await load("./calls.js?v=faceapp-call-channel-dedupe-20261222-v7");
       await load("./story-music.js?v=faceapp-story-touch-editor-20261213-v3");
       await load("./app.js?v=faceapp-startup-recovery-20261221-v12");
       await load("./verification.js?v=faceapp-admin-reels-20261209-v2");
