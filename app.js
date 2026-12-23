@@ -1298,7 +1298,7 @@ $('#chatSend').onsubmit=async e=>{
   if(form.dataset.sending==='true')return;
   const textBody=String(input?.value||'').trim();
   const voiceBlob=pendingVoiceBlob,voiceDuration=pendingVoiceDuration;
-  if(!voiceBlob&&!textBody)return;
+  if(!voiceBlob&&!textBody&&!pendingChatMediaFiles.length)return;
   form.dataset.sending='true';
   const sendButton=form.querySelector('button[type="submit"]');
   if(sendButton)sendButton.disabled=true;
