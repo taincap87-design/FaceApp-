@@ -473,6 +473,27 @@ html[data-theme="dark"] .notification-symbol{background:#172b45}
 html[data-theme="dark"] .faceapp-message-toast{background:rgba(17,24,33,.96);color:#fff;border-color:var(--fa-line)}
 html[data-theme="dark"] .faceapp-inline-status,html[data-theme="dark"] .notice{background:#111c2a;color:#e6edf7;border-color:var(--fa-line)}
 
+/* Natural DM bubble sizing: short messages stay compact; long messages wrap within a readable limit. */
+.dm-chat-messages .chat-bubble{
+  display:flow-root;
+  width:fit-content!important;
+  inline-size:fit-content!important;
+  min-width:0!important;
+  max-width:min(82%,560px)!important;
+  box-sizing:border-box;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.dm-chat-messages .chat-bubble.mine{align-self:flex-end}
+.dm-chat-messages .chat-bubble:not(.mine){align-self:flex-start}
+.dm-chat-messages .chat-bubble small,
+.dm-chat-messages .chat-bubble .message-seen-status{
+  width:auto;
+  max-width:100%;
+}
+@media(max-width:600px){
+  .dm-chat-messages .chat-bubble{max-width:min(84%,420px)!important}
+}
 /* FACEAPP menu and reels refinement */
 .face-menu-head{display:flex;align-items:center;gap:12px;padding:8px 2px 18px;border:0;background:transparent}
 .face-menu-head h1{margin:0;font-size:25px;font-weight:800;letter-spacing:-.5px}
