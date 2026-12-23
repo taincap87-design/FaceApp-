@@ -1077,6 +1077,7 @@ async function messages(v){
   }).subscribe();
 }
 function showInlineActionMessage(message,tone='info'){
+ if(/^attachment sent\.?$/i.test(String(message||'').trim()))return;
  const host=document.querySelector('#view')||document.querySelector('main')||document.body;
  let note=host.querySelector(':scope > .faceapp-inline-status');
  if(!note){note=document.createElement('div');note.className='faceapp-inline-status';note.setAttribute('role','status');note.setAttribute('aria-live','polite');host.prepend(note)}
