@@ -1206,6 +1206,38 @@ async function openChat(id,openOptions=false,targetMessageId=null){
  if($('#cancelReply'))$('#cancelReply').onclick=clearReply;
  window.__faceappReplyToMessage=message=>{replyTarget=message;const person=(window.__faceappChatPeople||[]).find(p=>p.id===message.sender_id);if(replyName)replyName.textContent='Replying to '+(message.sender_id===user.id?'yourself':(person?.display_name||person?.username||'member'));if(replyText)replyText.textContent=messagePreviewText(message.body).slice(0,120);replyBar?.classList.remove('hidden');chatInput?.focus()};
  const box=$('#chatMessages');if(box)box.scrollTop=box.scrollHeight;
+ // Load the complete conversation history in 150-message pages as the user scrolls upward.
+ let olderMessagesLoading=false,hasMoreOlderMessages=chatRows.length===150;
+ const loadOlderChatMessages=async()=>{
+  if(!box||olderMessagesLoading||!hasMoreOlderMessages||activeChat!==id||!chatRows.length)return;
+  olderMessagesLoading=true;
+  const oldest=window.__faceappChatMessages?.[0]||chatRows[0];
+  const previousHeight=box.scrollHeight,previousTop=box.scrollTop;
+  try{
+   const {data:older,error:olderError}=await withChatTimeout(db.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).lt('created_at',oldest.created_at).order('created_at',{ascending:false}).limit(150),'Older messages',15000);
+   if(olderError)throw olderError;
+   const page=older||[];
+   if(page.length<150)hasMoreOlderMessages=false;
+   if(!page.length)return;
+   const ordered=page.reverse().filter(message=>!chatMessageIds.includes(message.id));
+   if(!ordered.length){if(page.length===150)hasMoreOlderMessages=true;return}
+   const html=ordered.map(message=>safeChatMessageHtml(message,false,people.find(person=>person.id===message.sender_id)||null)).join('');
+   box.insertAdjacentHTML('afterbegin',html);
+   chatMessageIds.unshift(...ordered.map(message=>message.id));
+   window.__faceappChatMessages=[...ordered,...(window.__faceappChatMessages||[])];
+   loadEncryptedChatMedia(box);bindChatMessageActions(box);
+   box.scrollTop=previousTop+(box.scrollHeight-previousHeight);
+   const olderSentIds=ordered.filter(message=>message.sender_id===user.id).map(message=>message.id);
+   if(olderSentIds.length){
+    const receipts=await db.from('message_receipts').select('message_id').in('message_id',olderSentIds);
+    if(!receipts.error){const seen=new Set((receipts.data||[]).map(row=>row.message_id));for(const messageId of seen){const bubble=box.querySelector('[data-message="'+CSS.escape(messageId)+'"]');const status=bubble?.querySelector('.message-seen-status');if(status){status.classList.add('is-seen');status.classList.remove('is-sent');status.setAttribute('aria-label','Seen')}}}
+   }
+   const reactionRows=await db.from('message_reactions').select('message_id,user_id,emoji,created_at').in('message_id',ordered.map(message=>message.id));
+   if(!reactionRows.error&&reactionRows.data?.length){window.__faceappMessageReactions=[...(window.__faceappMessageReactions||[]),...reactionRows.data];ordered.forEach(message=>renderMessageReactions(message.id))}
+  }catch(olderLoadError){console.warn('Could not load older conversation messages:',olderLoadError);showInlineActionMessage('Could not load older messages. Scroll up to try again.','error')}
+  finally{olderMessagesLoading=false}
+ };
+ if(box)box.addEventListener('scroll',()=>{if(box.scrollTop<90)loadOlderChatMessages()},{passive:true});
  if(box&&targetMessageId){
   setTimeout(()=>{if(activeChat!==id)return;const target=box.querySelector('.chat-bubble[data-message="'+CSS.escape(targetMessageId)+'"]');if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('message-reply-target-highlight');setTimeout(()=>target.classList.remove('message-reply-target-highlight'),2200)}else showInlineActionMessage('That message is older than the messages currently loaded. Open the chat and scroll up to find it.')},120);
  }
